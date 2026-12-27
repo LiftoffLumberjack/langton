@@ -13,7 +13,7 @@ project:
     contact. From this follows a form of the reduction theorem of the article (Theorem B), for every number K of squares:
     if a finite list of nodes fulfils certain conditions, the ant ends on the highway from every start with at most K
     black squares. The conditions speak of finitely many steps and finitely many points only. No list of nodes has been
-    shown to fulfil them in Lean, not even for K = 1. The computation itself, about 4.6 million million walks, is not
+    shown to fulfil them in Lean, not even for K = 1. The computation itself, about 5 million million walks, is not
     formalized, nor are equal lists next to a gap without contact in one node. So the theorem on four squares is not
     proved in Lean.
   authors: ["Bartosz Naskręcki"]
@@ -32,19 +32,19 @@ sources:
     relationship: formalizes
     note: >-
       The names are the labels in the source of the article. In Challenge.lean: the step from the tree of starts to all
-      starts (after lem:tree), lem:strip (the end of the walk), lem:clean, lem:retreat, lem:fair, lem:box and lem:end.
-      Proved in the development and not listed there: lem:new (fresh), lem:contact, lem:order, lem:ends, lem:cleanorder,
-      lem:persist, lem:child, lem:mixed and lem:long (parts 1 and 3), and prop:settled for the reasons "lists" and
+      starts (after Lemma 2.2 (lem:tree)), Lemma 3.1 (lem:strip) (the end of the walk), Lemma 4.3 (lem:clean), Lemma 6.2 (lem:retreat), Lemma 6.4 (lem:fair), Lemma 7.1 (lem:box) and Lemma 8.1 (lem:end).
+      Proved in the development and not listed there: Lemma 6.1 (lem:new) (fresh), Lemma 4.8 (lem:contact), Lemma 5.2 (lem:order), Lemma 4.4 (lem:ends), Lemma 4.5 (lem:cleanorder),
+      Lemma 5.3 (lem:persist), Lemma 4.6 (lem:child), Lemma 5.4 (lem:mixed) and Lemma 5.5 (lem:long) (parts 1 and 3), and Proposition 9.2 (prop:settled) for the reasons "lists" and
       "clean zone" (many, decides_of_ready, highway_of_clean) and for "no contact" and "clean zone"
       (highway_of_reasons, new_of_reasons), some of them in a weaker form; the table in README.md says for every
       statement what is missing. The finite facts from which the reasons follow are structures with a decision
       procedure: Facts for "no contact" and "clean zone", NodeFacts for "lists" and "clean zone". For each of them one
-      infinite family with two squares is checked by the kernel (Example, ListExample). Theorem B (thm:B) is
+      infinite family with two squares is checked by the kernel (Example, ListExample). Theorem B (Theorem B (thm:B)) is
       Certified.highway in Sheets.lean, for nodes with the reasons "no contact" and "clean zone" or "lists" and "clean
       zone". That a split node lies in later nodes and that the nodes contain every start with a next square are
-      checks at finitely many points, by lem:box. The step before it is tree_highway_of in NodeTree.lean, where these
+      checks at finitely many points, by Lemma 7.1 (lem:box). The step before it is tree_highway_of in NodeTree.lean, where these
       are hypotheses on whole families. Clean values are defined with one step more than in the article (README.md,
-      "Clean values"). Not formalized: lem:passages, part 2 of lem:mixed and lem:long, prop:settled with all kinds of
+      "Clean values"). Not formalized: Lemma 4.2 (lem:passages), part 2 of Lemma 5.4 (lem:mixed) and Lemma 5.5 (lem:long), Proposition 9.2 (prop:settled) with all kinds of
       reasons at once, the programs, and the theorem on four squares, which is a computation.
 
 related_formalizations: []
@@ -104,13 +104,13 @@ alignment:
   statements:
     - {source: "the highway", lean: "AntSurgery.reference_period", module: "Challenge", status: "proved"}
     - {source: "the highway", lean: "AntSurgery.reference_moves", module: "Challenge", status: "proved"}
-    - {source: "after lem:tree", lean: "AntSurgery.tree_highway", module: "Challenge", status: "proved"}
-    - {source: "lem:strip (3)", lean: "AntSurgery.strip_along", module: "Challenge", status: "proved"}
-    - {source: "lem:clean", lean: "AntSurgery.clean", module: "Challenge", status: "proved"}
-    - {source: "lem:retreat", lean: "AntSurgery.retreat", module: "Challenge", status: "proved"}
-    - {source: "lem:fair (1)", lean: "AntSurgery.close_has", module: "Challenge", status: "proved"}
-    - {source: "lem:fair (1)", lean: "AntSurgery.fair_start", module: "Challenge", status: "proved"}
-    - {source: "lem:fair (1)", lean: "AntSurgery.fair_close", module: "Challenge", status: "proved"}
-    - {source: "lem:fair (2)", lean: "AntSurgery.fair_longer", module: "Challenge", status: "proved"}
-    - {source: "lem:box", lean: "AntSurgery.box", module: "Challenge", status: "proved"}
-    - {source: "lem:end", lean: "AntSurgery.ending", module: "Challenge", status: "proved"}
+    - {source: "after Lemma 2.2 (lem:tree)", lean: "AntSurgery.tree_highway", module: "Challenge", status: "proved"}
+    - {source: "Lemma 3.1 (lem:strip) (3)", lean: "AntSurgery.strip_along", module: "Challenge", status: "proved"}
+    - {source: "Lemma 4.3 (lem:clean)", lean: "AntSurgery.clean", module: "Challenge", status: "proved"}
+    - {source: "Lemma 6.2 (lem:retreat)", lean: "AntSurgery.retreat", module: "Challenge", status: "proved"}
+    - {source: "Lemma 6.4 (lem:fair) (1)", lean: "AntSurgery.close_has", module: "Challenge", status: "proved"}
+    - {source: "Lemma 6.4 (lem:fair) (1)", lean: "AntSurgery.fair_start", module: "Challenge", status: "proved"}
+    - {source: "Lemma 6.4 (lem:fair) (1)", lean: "AntSurgery.fair_close", module: "Challenge", status: "proved"}
+    - {source: "Lemma 6.4 (lem:fair) (2)", lean: "AntSurgery.fair_longer", module: "Challenge", status: "proved"}
+    - {source: "Lemma 7.1 (lem:box)", lean: "AntSurgery.box", module: "Challenge", status: "proved"}
+    - {source: "Lemma 8.1 (lem:end)", lean: "AntSurgery.ending", module: "Challenge", status: "proved"}

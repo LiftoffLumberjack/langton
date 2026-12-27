@@ -74,6 +74,18 @@ Without a card, `rest` compiles for processors, with the same result:
     c++ -std=c++20 -O3 -march=native -w -pthread -DPLANE=32768 -o rest rest.cpp
     CHIP=0 FAR=4000 THREADS=50 TEST=100 ./rest 4 aside.$PART
 
+## What is not in this folder
+
+A reader can repeat the run and the tests below, but not everything that the article mentions. Missing are:
+
+* the outputs of the 1,024 parts, the lists of cases that the first program put aside, and the scripts that compared and added them. `runs.json` holds the sums only;
+* the test programs of the referees, their random samples, the earlier versions with mistakes, and the copies of the programs with extra counters (three conditions named after Theorem C);
+* the programs for the numbers 68, 170 and 288 in Section 10;
+* the lists and commands for Proposition 13.1 and for the starts with five squares among the first 700. 77 of the starts with ten squares used there are not published yet;
+* two Lean proofs that the article calls "not published yet".
+
+If you want to check something that needs one of these files, ask in the open thread of the repository.
+
 ## Test the bookkeeping
 
 `complete.cpp` takes random nodes of the tree and random lengths of their gaps, walks these starts with the simulator in `ant.h`, which shares nothing with the programs, and looks up every new square: is it in one of the cases? The answer "NOT COVERED" must be 0.
