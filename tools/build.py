@@ -14,6 +14,7 @@ import io
 import json
 import re
 import shutil
+import subprocess
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -370,6 +371,20 @@ def sizes_folder():
     return next((d for d in (ROOT / "sizes", ROOT / "public/sizes") if d.exists()), None)
 
 
+def library_folder():
+    """The Lean library with its reading page, as soon as it is there."""
+    return next((d for d in (ROOT / "lean", ROOT / "publish/lean") if (d / "reader/build.py").exists()), None)
+
+
+def library(kind):
+    """What the page says about the Lean library: a door in the head, a line above the results, a tool."""
+    if not library_folder():
+        return ""
+    return {"door": '<a href="lean/">Lean library</a>',
+            "note": '<p class="row"><a class="go" href="lean/">Read the main proofs beside their Lean code</a></p>',
+            "tool": f'<li>{link("lean/", "LangtonAnt, a Lean library")}<span>Definitions, facts and complete proofs about the ant that you can use in your own Lean project, with a page that explains each proof line by line.</span></li>'}[kind]
+
+
 def theorem_link():
     """The page with the proof, as soon as it is there."""
     sizes = sizes_folder()
@@ -579,7 +594,7 @@ def front(boards, people):
         return f'<li>{date}<a href="{e(r["link"])}">{e(r["says"].replace("{best}", str(best["count"])))}</a><small>{by}</small></li>'
     new, main = ('<ul class="lines">' + "".join(row(r) for r in part) + "</ul>" for part in (data["new"][:6], data["main"]))
     asks = '<ul class="wonder">' + "".join(f'<li><a href="#open-{e(q["id"])}">{e(q["question"])}</a></li>' for q in asked(boards)["open"]) + "</ul>"
-    tools = '<ul class="kit">' + "".join(f'<li>{link(t["url"], t["name"])}<span>{e(t["says"])}</span></li>' for t in data["tools"]) + "</ul>"
+    tools = '<ul class="kit">' + library("tool") + "".join(f'<li>{link(t["url"], t["name"])}<span>{e(t["says"])}</span></li>' for t in data["tools"]) + "</ul>"
     return {"new": new, "main": main, "asked": asks, "tools": tools}
 
 
@@ -648,13 +663,13 @@ def page(boards, people, private):
         "low": rows_n[0]["count"], "high": rows_n[-1]["count"],
         "compare": compare(boards), "ten_title": ten_title, "ten": tens, "eleven_title": eleven_title, "eleven": elevens, "twelve_title": twelve_title, "twelve": twelves, "race_title": title, "race": rows,
         "people": people_list(people), "links": links(), "mentions": links("mentions"), "mentions_read": since(json.loads((DATA / "mentions.json").read_text())["read"]), "climb": climb(boards), "results": results(boards, people), "open": questions(boards, people),
-        "theorem_link": theorem_link(), "busy": slow, "busy_asked": asked_by, "repo": REPO, "thread": THREAD,
+        "theorem_link": theorem_link(), "library_door": library("door"), "library_note": library("note"), "busy": slow, "busy_asked": asked_by, "repo": REPO, "thread": THREAD,
         "fold_board": small["id"], "fold_count": small["count"],
         "footer_links": " ".join([link(REPO, "Source and data"), link("data/boards.json", "All starts as JSON"),
                                   link(f"{REPO}/blob/main/tools/fold.py", "The checking program")]),
     }
     raw = {"sign", "details", "road", "near", "history", "new", "main", "asked", "tools", "groups", "compare", "ten", "eleven", "twelve", "race", "people", "links", "mentions", "private_notice", "footer_links",
-           "climb", "results", "open", "theorem_link", "busy"}
+           "climb", "results", "open", "theorem_link", "library_door", "library_note", "busy"}
     text = (SITE / "page.html").read_text()
     for key, value in fields.items():
         text = text.replace("{{" + key + "}}", str(value) if key in raw else e(value))
@@ -679,6 +694,8 @@ def write(out, private):
         shutil.copy(sizes / "index.html", out / "sizes/index.html")
         if (sizes / "proof").exists():
             shutil.copytree(sizes / "proof", out / "sizes/proof", dirs_exist_ok=True)
+    if library_folder():
+        subprocess.run([sys.executable, "-B", library_folder() / "reader/build.py", "--strict", "--out", out / "lean"], check=True)
     for name in ("site.css", "mark.svg"):
         shutil.copy(SITE / name, out / name)
     (out / "js").mkdir(exist_ok=True)

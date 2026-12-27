@@ -631,11 +631,15 @@
        "https://doi.org/10.5281/zenodo.23675960"
       ],
       [
-       "Second proof",
-       "https://github.com/Aether-254/langtonsant"
+       "Lean, Hao Ke",
+       "https://github.com/kehao95/langtons-ant-core/blob/e999076d7820bb7ce29bef71c57ea79d301da340/one_black/lean/OneBlack.lean"
+      ],
+      [
+       "Lean, Aether-254",
+       "https://github.com/Aether-254/langtonsant/blob/1d7e0f29cfb63e51075e4fb0878c2222c5b8f140/SingleBlackTheorem.lean"
       ]
      ],
-     "note": "The second proof, of November 2026, needs no compiled code."
+     "note": "Hao Ke first proved it on paper with a checking program, and one day later in Lean. Aether-254's own Lean proof, of November 2026, needs no compiled code."
     },
     {
      "id": "two",
