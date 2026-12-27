@@ -1,6 +1,23 @@
 {
  "leads": [
   {
+   "url": "https://github.com/hggy6frdch-hue/langton-wall-memory",
+   "title": "hggy6frdch-hue/langton-wall-memory",
+   "source": "GitHub repositories",
+   "seen": "2026-12-27T00:56:35Z",
+   "status": "new",
+   "best": 19,
+   "changed": "2026-12-27T00:47:50Z"
+  },
+  {
+   "url": "https://github.com/nasqret/langton/issues/1#issuecomment-8107885555",
+   "title": "Answer by hggy6frdch-hue in our repository",
+   "source": "GitHub issues and answers to us",
+   "seen": "2026-12-27T00:56:35Z",
+   "status": "new",
+   "best": null
+  },
+  {
    "url": "https://github.com/nasqret/langton/issues/1#issuecomment-8107327148",
    "title": "Answer by henriquebalieiro in our repository",
    "source": "GitHub issues and answers to us",
@@ -25,15 +42,6 @@
    "status": "new",
    "best": 12,
    "changed": "2026-12-27T00:09:32Z"
-  },
-  {
-   "url": "https://github.com/hggy6frdch-hue/langton-wall-memory",
-   "title": "hggy6frdch-hue/langton-wall-memory",
-   "source": "GitHub repositories",
-   "seen": "2026-12-27T00:17:56Z",
-   "status": "new",
-   "best": 19,
-   "changed": "2026-12-27T00:11:50Z"
   },
   {
    "url": "https://github.com/nasqret/langton/issues/1#issuecomment-8107177293",
