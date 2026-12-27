@@ -729,10 +729,10 @@
       ],
       [
        "Independent check, by Oliver Boersma",
-       "https://github.com/oliverboersma/langtons-ant-4x4/tree/fc71d43caa52e8aeecf24ce58a554c67753505cc/three-far"
+       "https://github.com/oliverboersma/langtons-ant-4x4/tree/16cbf8a4b5e64e96dff368a16a043f1392220398/three-far"
       ]
      ],
-     "note": "Oliver Boersma has checked the first sentence with a program that shares no code with the one by Qunxing. Every start with at most three black squares reaches the highway there as well. It does not check the bound. Both are proofs by computer, and nobody outside the two projects has reviewed them yet.",
+     "note": "Oliver Boersma has confirmed both sentences with a program that shares no code with the one by Qunxing. It does not check Qunxing’s exact formula for each R. Our run for four black squares covers the first sentence once more. We have added up the table of Oliver Boersma’s 1,200 jobs, read the part of the program that checks the bound, and walked the start that reaches it. All are proofs by computer, and no person has reviewed them yet.",
      "top": true
     },
     {

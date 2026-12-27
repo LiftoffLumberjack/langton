@@ -1,8 +1,10 @@
 """The table of the busy ant: every start is run again, and no final number is smaller than a known start."""
 
 import json
+import os
 import sys
 import unittest
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -18,6 +20,10 @@ def far(start):
     return max(max(abs(x), abs(y)) for x, y in start["black"])
 
 
+def onset(black):
+    return highway.check(highway.make({"ant": [0, 0], "heading": 0, "black": black}))
+
+
 class Busy(unittest.TestCase):
     def test_every_start(self):
         for s in DATA["starts"]:
@@ -26,7 +32,13 @@ class Busy(unittest.TestCase):
                 self.assertIn(s["by"], PEOPLE)
                 self.assertRegex(s["when"], r"^2026-12-\d\d$|^20\d\d-\d\d-\d\d$")
                 self.assertTrue(s["source"].startswith("https://"))
-                self.assertEqual(highway.check(highway.make({"ant": [0, 0], "heading": 0, "black": s["black"]})), s["steps"])
+
+        # the walks do not depend on each other: the long ones first, three at a time
+        starts = sorted(DATA["starts"], key=lambda s: -s["steps"])
+        with ProcessPoolExecutor(min(3, os.cpu_count() or 1)) as pool:
+            for s, steps in zip(starts, pool.map(onset, [s["black"] for s in starts], chunksize=1)):
+                with self.subTest(s["black"]):
+                    self.assertEqual(steps, s["steps"])
 
     def test_places(self):
         final = [(n, r) for x in DATA["exact"] for n in x["n"] for r in x["R"]]

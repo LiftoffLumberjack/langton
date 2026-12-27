@@ -420,9 +420,9 @@
   },
   {
    "id": "lean3",
-   "question": "Can the theorem on three squares be checked in Lean?",
-   "known": "One and two squares are done. The proof for three combines a written argument with large computations.",
-   "settle": "A complete proof in Lean, or an independent program that confirms the computations.",
+   "question": "Can the theorem on three squares be proved in Lean?",
+   "known": "One and two squares are done. For three there are programs that share no code, by Qunxing and by Oliver Boersma, and they agree. The proof combines a written argument with large computations.",
+   "settle": "A complete proof in Lean.",
    "links": [
     [
      "The proof",
@@ -604,6 +604,16 @@
    "link": [
     "Article",
     "few-squares/four.pdf"
+   ]
+  },
+  {
+   "question": "Does an independent program confirm the theorem on three squares?",
+   "answer": "Yes.",
+   "text": "Oliver Boersma’s program confirms that the highway always comes, and Qunxing’s bound on when it comes at the latest. No person has reviewed either program yet.",
+   "when": "2026-12-27",
+   "link": [
+    "Result",
+    "#proved-three"
    ]
   }
  ]
