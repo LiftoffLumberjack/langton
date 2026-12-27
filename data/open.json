@@ -602,7 +602,7 @@
   {
    "question": "Can an ant with another rule get away at a steady speed without a highway?",
    "answer": "No.",
-   "text": "T. S. McNamara found the argument, and Oliver Boersma proved it in Lean, for every rule of right and left turns.",
+   "text": "T. S. McNamara found the argument, and Oliver Boersma proved it in Lean, for every rule of right and left turns and every finite start.",
    "when": "2026-12-27",
    "link": [
     "Result",

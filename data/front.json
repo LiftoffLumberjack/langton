@@ -12,7 +12,7 @@
   },
   {
    "when": "2026-12-27",
-   "says": "No ant with a rule of right and left turns gets away at a steady speed without a highway.",
+   "says": "From a finite start, no ant with a rule of right and left turns gets away at a steady speed without a highway.",
    "by": [
     "mcnamara",
     "boersma"
