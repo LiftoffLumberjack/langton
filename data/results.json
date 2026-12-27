@@ -22,7 +22,8 @@
        "https://github.com/404RubberDuck/langton-ant"
       ]
      ],
-     "note": "The first one has 741 black squares."
+     "note": "The first one has 741 black squares.",
+     "top": true
     },
     {
      "id": "9",
@@ -55,7 +56,8 @@
        "https://hexagonmath.org/abs/2612.08547v1"
       ]
      ],
-     "note": "Henrique Balieiro found two more starts from the first five squares of the first one, and proved all three in Lean. Our own program confirms all three. We have read the Lean statements, but not built the proofs."
+     "note": "Henrique Balieiro found two more starts from the first five squares of the first one, and proved all three in Lean. Our own program confirms all three. We have read the Lean statements, but not built the proofs.",
+     "top": true
     },
     {
      "id": "10",
@@ -124,7 +126,8 @@
       ]
      ],
      "also": "with OpenAI’s Codex",
-     "note": "It starts from the 12 squares of Peiyuan Cai. Offroad-ant’s starts add the numbers 10 and 11."
+     "note": "It starts from the 12 squares of Peiyuan Cai. Offroad-ant’s starts add the numbers 10 and 11.",
+     "top": true
     },
     {
      "id": "spare",
@@ -185,7 +188,8 @@
        "#open-cover"
       ]
      ],
-     "note": "Two steps came before it, both with a Lean proof: the known start with 15 squares, and then three starts with 14 that come from offroad-ant’s starts with 11. From the start with 15 one more black square, as far out as one likes, can send the ant off in any of the four diagonal directions, and exactly 174 steps after the ant meets it the highway begins. Every number of black squares from 15 up has a start that covers the plane. We have read the main statements in Lean, not built the files. A program of our own, written from scratch, confirms the 13 for the whole plane. For the 14 and the 15 our own simulations agree in large squares around the ant. The author’s programs, outside Lean, also show that no start with 12 squares keeps 11 of these 13, and a second program of ours confirms this."
+     "note": "Two steps came before it, both with a Lean proof: the known start with 15 squares, and then three starts with 14 that come from offroad-ant’s starts with 11. From the start with 15 one more black square, as far out as one likes, can send the ant off in any of the four diagonal directions, and exactly 174 steps after the ant meets it the highway begins. Every number of black squares from 15 up has a start that covers the plane. We have read the main statements in Lean, not built the files. A program of our own, written from scratch, confirms the 13 for the whole plane. For the 14 and the 15 our own simulations agree in large squares around the ant. The author’s programs, outside Lean, also show that no start with 12 squares keeps 11 of these 13, and a second program of ours confirms this.",
+     "top": true
     },
     {
      "id": "unvisited",
@@ -525,7 +529,8 @@
        "https://github.com/Aether-254/langtonsant/blob/62a2aad21133a14f97b8fd9c74bfee2c83e7bbcb/research/spiral-joints/corners/buried/README.md"
       ]
      ],
-     "note": "The numbers are distances between pairs of marks in one wall of an L-shaped spiral. The corner that points inwards moves along this wall and uses up one pair after the other. After the last pair the spiral grows regularly for ever. The start that says “Hi” has 6,944 black squares. We ran it with our own program, which proves that it is a regular spiral from step 30,611,692 on. We have read the Lean statements, but not built the proof."
+     "note": "The numbers are distances between pairs of marks in one wall of an L-shaped spiral. The corner that points inwards moves along this wall and uses up one pair after the other. After the last pair the spiral grows regularly for ever. The start that says “Hi” has 6,944 black squares. We ran it with our own program, which proves that it is a regular spiral from step 30,611,692 on. We have read the Lean statements, but not built the proof.",
+     "top": true
     },
     {
      "id": "squares",
@@ -555,7 +560,8 @@
        "Lean proof",
        "https://github.com/Peiyuan-Cai/langton-ant-spiral/blob/main/lean/RectResults.lean"
       ]
-     ]
+     ],
+     "top": true
     },
     {
      "id": "flips",
@@ -599,7 +605,8 @@
        "https://github.com/Aether-254/langtonsant/blob/main/BlankHighway.lean"
       ]
      ],
-     "note": "The number was known from simulations long before, and OEIS credits J. Propp. Aether-254 proved in Lean on 21 November 2026 that the highway from the empty grid lasts for ever."
+     "note": "The number was known from simulations long before, and OEIS credits J. Propp. Aether-254 proved in Lean on 21 November 2026 that the highway from the empty grid lasts for ever.",
+     "top": true
     },
     {
      "id": "one",
@@ -667,7 +674,8 @@
        "https://github.com/oliverboersma/langtons-ant-4x4/tree/fc71d43caa52e8aeecf24ce58a554c67753505cc/three-far"
       ]
      ],
-     "note": "Oliver Boersma has checked the first sentence with a program that shares no code with the one by Qunxing. Every start with at most three black squares reaches the highway there as well. It does not check the bound. Both are proofs by computer, and nobody outside the two projects has reviewed them yet."
+     "note": "Oliver Boersma has checked the first sentence with a program that shares no code with the one by Qunxing. Every start with at most three black squares reaches the highway there as well. It does not check the bound. Both are proofs by computer, and nobody outside the two projects has reviewed them yet.",
+     "top": true
     },
     {
      "id": "six",
@@ -699,7 +707,8 @@
        "https://github.com/nasqret/langton/issues/1#issuecomment-8054887165"
       ]
      ],
-     "note": "The slowest start has six squares. Our own program confirms it, and gets the same numbers for all 33,599,736 starts with up to four squares. It also ran three million of the others, chosen at random. Nobody has repeated the whole count yet, and it has not been refereed. The first count, of 9 December, was about the 11 × 11 square: 4,050,906,850 patterns, after at most 312,896 steps. Its note gives 312,897, because it numbers the step at which the pattern begins, and we count the moves before."
+     "note": "The slowest start has six squares. Our own program confirms it, and gets the same numbers for all 33,599,736 starts with up to four squares. It also ran three million of the others, chosen at random. Nobody has repeated the whole count yet, and it has not been refereed. The first count, of 9 December, was about the 11 × 11 square: 4,050,906,850 patterns, after at most 312,896 steps. Its note gives 312,897, because it numbers the step at which the pattern begins, and we count the moves before.",
+     "top": true
     },
     {
      "id": "seven",
@@ -727,7 +736,8 @@
        "https://github.com/nasqret/langton/issues/1#issuecomment-8067856279"
       ]
      ],
-     "note": "With up to seven squares it takes at most 374,658 steps, with eight at most 434,979. The slowest start has nine. Our own program confirms the slowest starts, and ran a million others with eight and a million with nine, chosen at random. Nobody has repeated the whole count yet, and it has not been refereed."
+     "note": "With up to seven squares it takes at most 374,658 steps, with eight at most 434,979. The slowest start has nine. Our own program confirms the slowest starts, and ran a million others with eight and a million with nine, chosen at random. Nobody has repeated the whole count yet, and it has not been refereed.",
+     "top": true
     },
     {
      "id": "eleven",
@@ -755,7 +765,8 @@
        "https://github.com/To-marigi/langtons-ant-highway/blob/e47a2ea/PREREG_box11_k8.md"
       ]
      ],
-     "note": "With up to seven squares it takes at most 440,236 steps. The slowest start has eight. Our own program confirms both, and ran a million others with seven and a million with eight, chosen at random. Nobody has repeated the whole count yet, and it has not been refereed."
+     "note": "With up to seven squares it takes at most 440,236 steps. The slowest start has eight. Our own program confirms both, and ran a million others with seven and a million with eight, chosen at random. Nobody has repeated the whole count yet, and it has not been refereed.",
+     "top": true
     },
     {
      "id": "around",
@@ -884,7 +895,8 @@
        "https://github.com/nasqret/langton/issues/1#issuecomment-8107177293"
       ]
      ],
-     "note": "whosedreams ran the first place of the ant on 21 October, Mira the second on 26 November 2026. Kenichi Osaki ran all 36 and finds the same longest delays for these two. Our own program confirms the slowest start for each of the 36 places, and ran a million others, chosen at random. Nobody has repeated the whole count yet, and it has not been refereed. Help is wanted: Oliver Boersma has written a proof in Lean, but its computation has not been done. It has 1,536 independent parts of about 80 minutes each on one core. Whoever has cores to spare can ask for a range of parts in the thread."
+     "note": "whosedreams ran the first place of the ant on 21 October, Mira the second on 26 November 2026. Kenichi Osaki ran all 36 and finds the same longest delays for these two. Our own program confirms the slowest start for each of the 36 places, and ran a million others, chosen at random. Nobody has repeated the whole count yet, and it has not been refereed. Help is wanted: Oliver Boersma has written a proof in Lean, but its computation has not been done. It has 1,536 independent parts of about 80 minutes each on one core. Whoever has cores to spare can ask for a range of parts in the thread.",
+     "top": true
     },
     {
      "id": "exits",
@@ -1170,7 +1182,8 @@
        "https://github.com/iasonS/langtons-ant/tree/main/highway-104"
       ]
      ],
-     "note": "The second proof, of 1 December 2026, takes another road. In it a verified checker settles 12,753 cases."
+     "note": "The second proof, of 1 December 2026, takes another road. In it a verified checker settles 12,753 cases.",
+     "top": true
     },
     {
      "id": "138",
@@ -1194,7 +1207,8 @@
        "https://github.com/Aether-254/langtonsant/tree/16fa61424ab47da054113529a3523a26758ece2d/research/period-138"
       ]
      ],
-     "note": "The bound comes from two Lean theorems together. The first leaves only the known highway below 138 steps. The second leaves only 104, 136, 140, 144 and 148 steps below 150. We have read both statements, but not built the proofs."
+     "note": "The bound comes from two Lean theorems together. The first leaves only the known highway below 138 steps. The second leaves only 104, 136, 140, 144 and 148 steps below 150. We have read both statements, but not built the proofs.",
+     "top": true
     },
     {
      "id": "even",
@@ -1224,7 +1238,8 @@
        "Paper",
        "https://atharva12456.github.io/langtons-ant-highway/paper.pdf"
       ]
-     ]
+     ],
+     "top": true
     },
     {
      "id": "speed",
@@ -1243,7 +1258,8 @@
        "Speed and highways",
        "https://imfinn.github.io/langton-ant/positive-speed/"
       ]
-     ]
+     ],
+     "top": true
     },
     {
      "id": "line",
@@ -1288,7 +1304,8 @@
        "https://github.com/barislabs/langtons-ant-unbounded"
       ]
      ],
-     "note": "In Lean since December 2026."
+     "note": "In Lean since December 2026.",
+     "top": true
     },
     {
      "id": "parity",
@@ -1330,7 +1347,8 @@
        "Earlier upper bound by Hao Ke",
        "https://doi.org/10.5281/zenodo.23844652"
       ]
-     ]
+     ],
+     "top": true
     },
     {
      "id": "growth",
@@ -1345,7 +1363,8 @@
        "Proof",
        "https://github.com/Peiyuan-Cai/langton-ant-spiral/blob/main/bounds/isolation/README.md"
       ]
-     ]
+     ],
+     "top": true
     },
     {
      "id": "regular",
@@ -1442,7 +1461,8 @@
        "https://github.com/josh150/rrrll-finite-starts/blob/main/PROOF.md"
       ]
      ],
-     "note": "In our own runs from 60 random starts it got about three squares farther each time the number of steps grew tenfold."
+     "note": "In our own runs from 60 random starts it got about three squares farther each time the number of steps grew tenfold.",
+     "top": true
     },
     {
      "id": "farther",
@@ -1462,7 +1482,8 @@
        "#proved-stay"
       ]
      ],
-     "note": "RRRLL really is this slow, so one cannot say more for all rules. For Langton's ant itself, Hao Ke and imfinn had proved such bounds before."
+     "note": "RRRLL really is this slow, so one cannot say more for all rules. For Langton's ant itself, Hao Ke and imfinn had proved such bounds before.",
+     "top": true
     },
     {
      "id": "count",
@@ -1546,7 +1567,8 @@
        "https://timclicks.github.io/turmite-autoresearch/2026/10/23/proving-an-ant-never-stops/"
       ]
      ],
-     "note": "So it never builds a highway, and its distance grows like the square root of the number of steps. On the empty grid it comes to this sweep by itself, after 12.7 billion steps that look like chaos. Our own program confirms this."
+     "note": "So it never builds a highway, and its distance grows like the square root of the number of steps. On the empty grid it comes to this sweep by itself, after 12.7 billion steps that look like chaos. Our own program confirms this.",
+     "top": true
     },
     {
      "id": "late",
@@ -1566,7 +1588,8 @@
        "https://github.com/lcww1/turmite-highway-atlas/blob/147e1e777d38cc9388c87bdc48cb22e107da1326/data/period-220/README.md"
       ]
      ],
-     "note": "The squares repeat from step 1,076,356,698, the directions one step later, and the colours from step 1,076,356,750. Our own program finds the same three steps and proves that the highway lasts."
+     "note": "The squares repeat from step 1,076,356,698, the directions one step later, and the colours from step 1,076,356,750. Our own program finds the same three steps and proves that the highway lasts.",
+     "top": true
     },
     {
      "id": "four-colours",

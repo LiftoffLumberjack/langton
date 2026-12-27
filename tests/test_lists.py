@@ -54,6 +54,33 @@ class Lists(unittest.TestCase):
         for q in data["settled"]:
             self.links([q["link"]])
 
+    def test_front_page(self):
+        data, rows = json.loads((ROOT / "data/front.json").read_text()), {r["id"]: r for t in build.proved(BOARDS)["topics"] for r in t["results"]}
+        self.assertEqual(data["record"], min(b["count"] for b in BOARDS))
+        self.assertEqual([r["when"] for r in data["new"]], sorted((r["when"] for r in data["new"]), reverse=True))
+        for r in data["new"] + data["main"]:
+            with self.subTest(r["says"]):
+                self.assertLessEqual(set(r["by"]), set(PEOPLE))
+                self.assertTrue(r["link"] in PLACES | {"#busy", "#first"} | {f"#{b['id']}" for b in BOARDS}, r["link"])
+        self.assertTrue(all(rows[r["link"][8:]].get("top") for r in data["main"] if r["link"].startswith("#proved-")))
+        shown = build.front(BOARDS, PEOPLE)
+        self.assertEqual(shown["asked"].count("<li>"), len(build.asked(BOARDS)["open"]))
+        low = data["record"] - 1
+        new = next(b for b in BOARDS if b["count"] == low + 1) | {"id": str(low), "count": low, "credit": "Somebody", "published": "2027-01-01T00:00:00Z"}
+        self.assertIn(f"{build.words(low)} black squares are enough: a new record.", build.front([*BOARDS, new], PEOPLE)["new"])
+        self.assertIn(f'href="#{low}"', build.front([*BOARDS, new], PEOPLE)["new"])
+
+    def test_archive_has_every_result(self):
+        page = build.history(BOARDS, PEOPLE)
+        for t in build.proved(BOARDS)["topics"]:
+            for r in t["results"]:
+                self.assertEqual(page.count(f'href="#proved-{r["id"]}"'), 1)
+
+    def test_every_link_inside_the_page_arrives(self):
+        page = build.page(build.load(False), PEOPLE, False)
+        ids = set(re.findall(r'\bid="?([^\s">]+)', page)) | {b["id"] for b in BOARDS} | {str(r["count"]) for r in build.firsts(BOARDS)}
+        self.assertEqual({h for h in re.findall(r'href="#([^"]+)"', page) if h not in ids}, set())
+
     def test_mentions_and_links(self):
         for name in ("mentions", "links"):
             entries = [x for g in json.loads((ROOT / f"data/{name}.json").read_text())["groups"] for x in g["links"]]

@@ -134,7 +134,10 @@ def climb(boards):
 
 # --- pieces of the page ----------------------------------------------------------
 
-def sign(boards):
+SIGN = 5               # so many of the smallest starts stand on the sign
+
+
+def sign(boards, long=False):
     """The start that settled the question, then the smallest starts."""
     def row(b, plate, chosen):
         date = day(b["published"], year=False) if b["published"] else "Not published"
@@ -147,7 +150,8 @@ def sign(boards):
     best = boards[0]
     rest = [row(b, "Record" if (b["count"], b["published"]) == (best["count"], best["published"]) else "", b is best)
             for b in boards if not b.get("first") and not b.get("beside")]
-    return "\n    ".join(["<h2>First start without a highway</h2>"] + first + ["<h2>Smallest starts since</h2>"] + rest)
+    more = f'<a class="on" href="#first">All starts, number by number</a>'
+    return "\n    ".join(["<h2>First start without a highway</h2>"] + first + ["<h2>Smallest starts since</h2>"] + (rest if long else rest[:SIGN] + [more]))
 
 
 def coordinates(b):
@@ -318,22 +322,27 @@ def road(rows, boards, people):
             cells.append(f'<li class="done"><i></i><b>{n}</b><span>{who}</span></li>')
         elif n < best:
             cells.append(f'<li class="open"><i></i><b>{n}</b><span>Free</span></li>')
-    by_id = {b["id"]: b for b in boards}
-    near = "".join(slot(r, people, seed_svg(by_id[r["board"]] if "board" in r else r)) for r in rows if r["count"] < NEAR)
-    here = sum(r["count"] < NEAR for r in rows)
-    wide = here if here <= ROAD else (here + 1) // 2                # one row, or two of the same length
     free = words(best - 4).lower()
     smaller = "place is" if best == 5 else "places are"
     return (f'<ol class="road" style="--n:{len(cells)}">{"".join(cells)}</ol>\n'
-            f'  <div class="under" style="--free:{len(cells) - 4}fr"><p><b>Always a highway.</b> Proved for one black square by Hao Ke, for two by imfinn and for three by Qunxing.</p>\n'
+            f'  <div class="under" style="--free:{len(cells) - 4}fr"><div><p><b>Always a highway.</b> Proved for one black square by Hao Ke, for two by imfinn and for three by Qunxing.</p>'
+            f'<p><b>From {best} up.</b> Every number has a start that never builds a highway. <a href="#first">See the first one for each number</a></p></div>\n'
             f'  <div class="invite"><h3>These {free} {smaller} free</h3>'
             f"<p>Nobody has published a start with 4 to {best - 1} black squares that avoids the highway, or a proof that there is none. "
             f"Find one and the place carries your name.</p>"
             f"<p>Two hints: it does not fit into a 5 × 5 square together with the ant ({link(people['boersma']['links'][0][1], 'proof')}). "
-            f"With six squares or fewer, it does not fit into the 13 × 13 box around the ant, with seven not into the 11 × 11 box, and with eight or nine not into the 9 × 9 box ({link(people['tomarigi']['links'][0][1], 'computer counts')}).</p>"
+            f"With six squares or fewer, it does not fit into the 13 × 13 box around the ant, and with seven or eight not into the 11 × 11 box ({link(people['tomarigi']['links'][0][1], 'computer counts')}).</p>"
             f'<p class="row"><a class="go" href="#check">Check your start</a><a class="go" href="{REPO}/issues/new">Send it to us on GitHub</a>'
-            f'<a class="go" href="{THREAD}">Talk to the others</a></p></div></div>\n'
-            f'  <ol class="slots near" style="--n:{wide}">{near}</ol>')
+            f'<a class="go" href="{THREAD}">Talk to the others</a></p></div></div>')
+
+
+def nearest(rows, boards, people):
+    """The first two dozen numbers, each with a picture of its own."""
+    by_id = {b["id"]: b for b in boards}
+    near = "".join(slot(r, people, seed_svg(by_id[r["board"]] if "board" in r else r)) for r in rows if r["count"] < NEAR)
+    here = sum(r["count"] < NEAR for r in rows)
+    wide = here if here <= ROAD else (here + 1) // 2                # one row, or two of the same length
+    return f'<ol class="slots near" style="--n:{wide}">{near}</ol>'
 
 
 def groups(rows, people):
@@ -350,7 +359,7 @@ def groups(rows, people):
         marks = "".join(f"M{r['count'] - low} 0h1v1h-1z" for r in part if r["kind"] != "ours")
         lines = high // 10 - low // 10 + 1
         cells = "".join(slot(r, people, f'<i style="--x:{r["count"] % 10};--y:{r["count"] // 10 - low // 10}"></i>') for r in part)
-        out.append(f'<details><summary><b>{low} to {high}</b>'
+        out.append(f'<details class="hundred"><summary><b>{low} to {high}</b>'
                    f'<svg viewBox="0 0 {high - low + 1} 1" preserveAspectRatio="none" aria-hidden="true"><path d="{marks}"/></svg>'
                    f'<span>{", ".join(said)}</span></summary>'
                    f'<ol class="slots" style="--s:url(img/firsts-{low}.png);--l:{lines};--from:{low % 5 + 1 if low % 5 else 1}">{cells}</ol></details>')
@@ -374,7 +383,7 @@ def firsts_text(rows):
     return (f"Each place belongs to the first start published with exactly that many black squares. From {low} to {high} every place is taken: "
             f"{len(rows) - ours} by published starts, and {ours} by starts we built for this page because we found none. "
             f"Click a number to watch it and to see its squares, its source and its proof. "
-            f"Past {high} the theorem above gives a start for every number.")
+            f"Past {high} a theorem gives a start for every number.")
 
 
 def compare(boards):
@@ -440,6 +449,7 @@ def people_list(people):
             f'<div class="roll">{low}</div>')
 
 
+SHORT = 120            # a longer note is folded
 CHECKED = {"lean": "Lean", "native": "Lean", "program": "Program", "paper": "On paper"}
 
 
@@ -453,7 +463,7 @@ def since(text):
 
 
 def also(items):
-    return " and ".join(items)
+    return " and ".join([", ".join(items[:-1]), items[-1]] if len(items) > 2 else items)
 
 
 def proved(boards):
@@ -481,8 +491,9 @@ def results(boards, people):
     rows = [r for t in topics for r in t["results"]]
     total = {k: sum(CHECKED[r["how"]] == k for r in rows) for k in ("Lean", "Program", "On paper")}
     said = {"Lean": "Checked in Lean", "Program": "Checked by a program", "On paper": "On paper"}
-    buttons = f'<button type="button" data-how="" aria-pressed="true">All {len(rows)}</button>' + "".join(
-        f'<button type="button" data-how="{k}" aria-pressed="false">{said[k]} {n}</button>' for k, n in total.items())
+    main = sum(bool(r.get("top")) for r in rows)
+    buttons = (f'<button type="button" data-how="top" aria-pressed="true">Main results {main}</button><button type="button" data-how="" aria-pressed="false">All {len(rows)}</button>' + "".join(
+        f'<button type="button" data-how="{k}" aria-pressed="false">{said[k]} {n}</button>' for k, n in total.items()))
     body = []
     for t in topics:
         about = f'<small>{e(t["about"])}</small>' if "about" in t else ""
@@ -490,35 +501,45 @@ def results(boards, people):
         for r in t["results"]:
             how = CHECKED[r["how"]]
             by = " ".join([also([f'<a href="#who-{w}">{e(people[w]["short"])}</a>' for w in r["by"]]), e(r.get("also", ""))]).strip()
-            note = f'<small>{e(r["note"])}</small>' if "note" in r else ""
+            note, refs = f'<small>{e(r["note"])}</small>' if "note" in r else "", r["links"]
+            rest = refs[2:] if len(refs) > 3 else []                       # two sources beside the result, the others with the note
+            if rest or len(r.get("note", "")) > SHORT:
+                note = f'<details class="more"><summary>More</summary>{note}' + (f'<p class="refs">{"".join(link(u, x) for x, u in rest)}</p>' if rest else "") + "</details>"
             extra = "<small>with compiled code</small>" if r["how"] == "native" else ""
             was = "".join(f'<span id="proved-{e(w)}"></span>' for w in r.get("was", []))   # ids of entries that were merged into this one: old links still lead here
-            body.append(f'<tr id="proved-{e(r["id"])}" data-how="{how}"><td>{was}{e(r["says"])}{note}</td><td>{by}<small>{since(r["when"])}</small></td>'
-                        f'<td class="how {r["how"]}"><b>{how}</b>{extra}</td><td class="refs">{"".join(link(u, x) for x, u in r["links"])}</td></tr>')
+            body.append(f'<tr id="proved-{e(r["id"])}" data-how="{how}"{" data-top" if r.get("top") else ""}><td>{was}{e(r["says"])}{note}</td><td>{by}<small>{since(r["when"])}</small></td>'
+                        f'<td class="how {r["how"]}"><b>{how}</b>{extra}</td><td class="refs">{"".join(link(u, x) for x, u in refs[:len(refs) - len(rest)])}</td></tr>')
         body.append("</tbody>")
     return (f'<div class="choose" role="group" aria-label="How the proof was checked">{buttons}</div>\n'
-            f'  <table class="results"><thead><tr><th scope="col">Result</th><th scope="col">Proved by</th><th scope="col">Check</th><th scope="col">Source</th></tr></thead>'
+            f'  <table class="results" data-show="top"><thead><tr><th scope="col">Result</th><th scope="col">Proved by</th><th scope="col">Check</th><th scope="col">Source</th></tr></thead>'
             f'{"".join(body)}</table>')
+
+
+FROM = "2026-12-16"    # the day of the first start; older results stand together in the archive
 
 
 def names(ids, people):
     return also([f'<a href="#who-{w}">{e(people[w]["short"])}</a>' for w in ids])
 
 
+def tried(q):
+    return f'<dt>Tried</dt><dd><ul>{"".join(f"<li>{e(t)}</li>" for t in q["tried"])}</ul></dd>' if "tried" in q else ""
+
+
 def questions(boards, people):
     """What is open, and what has been settled."""
     data = asked(boards)
     asks = "".join(
-        f'<article id="open-{e(q["id"])}"><h3>{e(q["question"])}</h3><dl><dt>Known</dt><dd>{e(q["known"])}</dd><dt>Would settle it</dt><dd>{e(q["settle"])}</dd></dl>'
+        f'<details class="ask" id="open-{e(q["id"])}"><summary><h3>{e(q["question"])}</h3></summary><dl><dt>Known</dt><dd>{e(q["known"])}</dd>{tried(q)}<dt>Would settle it</dt><dd>{e(q["settle"])}</dd></dl>'
         f'<p class="refs">{"".join(link(u, t) for t, u in q["links"])}'
         + (f'<span>Asked by {names([q["asked"]], people)}</span>' if "asked" in q else "")
         + (f'<span>Working on it: {names(q["working"], people)}</span>' if "working" in q else "")
-        + (f'<button type="button" data-watch="{e(q["watch"])}">Watch this start</button>' if "watch" in q else "") + "</p></article>"
+        + (f'<button type="button" data-watch="{e(q["watch"])}">Watch this start</button>' if "watch" in q else "") + "</p></details>"
         for q in data["open"])
     done = "".join(f'<li><b>{e(q["question"])}</b> {e(q["answer"])} {e(q["text"])} {since(q["when"])}. {link(q["link"][1], q["link"][0])}</li>' for q in data["settled"])
-    asks += (f'<article class="invite"><h3>Your question</h3><p>What puzzles you about the ant? Do you know the answer to one of these questions, '
+    yours = (f'<article class="invite"><h3>Your question</h3><p>What puzzles you about the ant? Do you know the answer to one of these questions, '
              f'or are you working on one? Tell the others, and your name goes next to it.</p><p class="row"><a class="go" href="{THREAD}">Open thread on GitHub</a></p></article>')
-    return f'<div class="asks">{asks}</div>\n  <h3>Settled</h3><ul class="plain settled">{done}</ul>'
+    return f'<div class="asks">{asks}</div>\n  {yours}\n  <h3>Settled</h3><ul class="plain settled">{done}</ul>'
 
 
 def busy(people):
@@ -544,6 +565,48 @@ def busy(people):
     return (f'<div class="scroll"><table class="busy"><thead><tr><th scope="col" rowspan="2">At most<br>n squares</th><th scope="colgroup" colspan="{len(data["columns"])}">None more than R rows or columns away</th></tr>'
             f'<tr>{head}</tr></thead><tbody>{"".join(body)}</tbody></table></div>\n'
             f'  <p class="note">Click a number to watch that start. A plain number is final: every start has been counted, or there is a proof. A number with ≥ is the best so far, and its place is open. {len(final)} of {places} places are final.{" Being counted now: " + now + "." if now else ""}</p>'), data["asked"]
+
+
+def front(boards, people):
+    """What stands on the front page: the newest results, the main ones, every open question in one line, and tools for others."""
+    data, best = json.loads((DATA / "front.json").read_text()), min((b for b in boards if b["published"]), key=lambda b: (b["count"], b["published"]))
+    if best["count"] < data["record"]:   # a new record joins by itself
+        data["new"].insert(0, {"when": best["published"][:10], "says": f"{words(best['count'])} black squares are enough: a new record.", "by": [], "also": best["credit"], "link": f"#{best['id']}"})
+
+    def row(r):
+        by = " ".join(x for x in (names(r["by"], people), e(r.get("also", ""))) if x)
+        date = f'<time datetime="{r["when"]}">{day(r["when"] + "T12:00:00Z", year=False)}</time>' if "when" in r else ""
+        return f'<li>{date}<a href="{e(r["link"])}">{e(r["says"].replace("{best}", str(best["count"])))}</a><small>{by}</small></li>'
+    new, main = ('<ul class="lines">' + "".join(row(r) for r in part) + "</ul>" for part in (data["new"][:6], data["main"]))
+    asks = '<ul class="wonder">' + "".join(f'<li><a href="#open-{e(q["id"])}">{e(q["question"])}</a></li>' for q in asked(boards)["open"]) + "</ul>"
+    tools = '<ul class="kit">' + "".join(f'<li>{link(t["url"], t["name"])}<span>{e(t["says"])}</span></li>' for t in data["tools"]) + "</ul>"
+    return {"new": new, "main": main, "asked": asks, "tools": tools}
+
+
+def history(boards, people):
+    """Everything with a date, newest day first: results, and the starts that others published."""
+    days, early = {}, []
+    for r in (r for t in proved(boards)["topics"] for r in t["results"]):
+        by = " ".join(x for x in (names(r["by"], people), e(r.get("also", ""))) if x)
+        line = f'<li><a href="#proved-{e(r["id"])}">{e(r["says"])}</a><small>{by}</small></li>'
+        if len(r["when"]) == 10 and r["when"] >= FROM:
+            days.setdefault(r["when"], ([], {}))[0].append(line)
+        else:
+            early.append((r["when"], f'<li><time>{since(r["when"])}</time><a href="#proved-{e(r["id"])}">{e(r["says"])}</a><small>{by}</small></li>'))
+    for r in firsts(boards):
+        if r["kind"] != "ours":
+            who = days.setdefault(f"{when(r['time']):%Y-%m-%d}", ([], {}))[1]
+            who.setdefault(finder(r, people), []).append(r["count"])
+    out = []
+    for d in sorted(days, reverse=True):
+        lines, who = days[d]
+        n = sum(len(v) for v in who.values())
+        said = also([f"{k} {w}{'s' * (k != 1)}" for k, w in ((len(lines), "result"), (n, "start")) if k])
+        starts = "".join(f'<li>First with ' + also([f'<a href="#{c}">{c}</a>' for c in sorted(v)]) + f" squares<small>{e(w)}</small></li>" for w, v in who.items())
+        out.append(f'<details class="day"><summary><b>{day(d + "T12:00:00Z")}</b><span>{said}</span></summary><ul class="lines">{"".join(lines)}{starts}</ul></details>')
+    early = "".join(x for _, x in sorted(early, reverse=True))
+    out.append(f'<details class="day"><summary><b>Before {day(FROM + "T12:00:00Z")}</b><span>{early.count("<li>")} results</span></summary><ul class="lines">{early}</ul></details>')
+    return "\n  ".join(out)
 
 
 def links(name="links"):
@@ -578,9 +641,10 @@ def page(boards, people, private):
                         "Watch it and the smallest starts found since, see who found them and check every proof in your browser."),
         "private_notice": '<p class="private">Private build. It contains unpublished starts.</p>' if private else "",
         "best": best["id"],
-        "sign": sign(boards).replace("\n    ", "\n    "),
+        "sign": sign(boards, private),
         "details": "\n".join(detail(b, i == 0) for i, b in enumerate(boards)),
-        "firsts_text": firsts_text(rows_n), "road": road(rows_n, boards, people), "groups": groups(rows_n, people),
+        "firsts_text": firsts_text(rows_n), "road": road(rows_n, boards, people), "near": nearest(rows_n, boards, people), "history": history(boards, people), **front(boards, people),
+        "results_count": sum(len(t["results"]) for t in proved(boards)["topics"]), "groups": groups(rows_n, people),
         "low": rows_n[0]["count"], "high": rows_n[-1]["count"],
         "compare": compare(boards), "ten_title": ten_title, "ten": tens, "eleven_title": eleven_title, "eleven": elevens, "twelve_title": twelve_title, "twelve": twelves, "race_title": title, "race": rows,
         "people": people_list(people), "links": links(), "mentions": links("mentions"), "mentions_read": since(json.loads((DATA / "mentions.json").read_text())["read"]), "climb": climb(boards), "results": results(boards, people), "open": questions(boards, people),
@@ -589,7 +653,7 @@ def page(boards, people, private):
         "footer_links": " ".join([link(REPO, "Source and data"), link("data/boards.json", "All starts as JSON"),
                                   link(f"{REPO}/blob/main/tools/fold.py", "The checking program")]),
     }
-    raw = {"sign", "details", "road", "groups", "compare", "ten", "eleven", "twelve", "race", "people", "links", "mentions", "private_notice", "footer_links",
+    raw = {"sign", "details", "road", "near", "history", "new", "main", "asked", "tools", "groups", "compare", "ten", "eleven", "twelve", "race", "people", "links", "mentions", "private_notice", "footer_links",
            "climb", "results", "open", "theorem_link", "busy"}
     text = (SITE / "page.html").read_text()
     for key, value in fields.items():
@@ -639,7 +703,7 @@ def write(out, private):
         {"about": "Starts from which Langton's ant never builds a highway: the first one and those with fewer than 100 black squares. "
                   "White: turn right. Black: turn left. x grows to the east, y to the north. Headings 0 to 3 are north, east, south, west.",
          "boards": listing}, ensure_ascii=False, indent=1) + "\n")
-    for name in ("race.json", "people.json", "links.json", "ten.json", "eleven.json", "twelve.json", "firsts.json", "delay.json", "busy.json", "mentions.json"):
+    for name in ("race.json", "people.json", "links.json", "ten.json", "eleven.json", "twelve.json", "firsts.json", "delay.json", "busy.json", "mentions.json", "front.json"):
         shutil.copy(DATA / name, out / "data" / name)
     for name, data in (("results.json", proved(boards)), ("open.json", asked(boards))):
         (out / "data" / name).write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n")

@@ -18,32 +18,29 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&amp;display=swap">
 <link rel="stylesheet" href="site.css">
-<script>document.documentElement.className = 'js'</script>
+<script>document.documentElement.className = 'js'; document.documentElement.dataset.room = 'home'</script>
 <script type="module" src="js/page.js"></script>
 </head>
 <body id="top">
 <a class="skip" href="#viewer">Skip to the board</a>
 <header class="top">
   <a class="brand" href="#top"><img src="mark.svg" alt="" width="36" height="36">No highway</a>
-  <nav aria-label="Sections">
-    <a href="#every">Every number</a>
-    <a href="#proved">What is proved</a>
-    <a href="#open">What is open</a>
-    <a href="#busy">Busy ant</a>
-    <a href="#check">Check a start</a>
-    <a href="#race">Race</a>
-    <a href="#compare">Compare</a>
-    <a href="#people">People</a>
-    <a href="#mentions">Mentions</a>
-    <a href="#updates">Updates</a>
-    <a href="#links">Links</a>
+  <nav aria-label="Rooms of this page">
+    <a href="#top" data-door="home">Overview</a>
+    <a href="#first" data-door="starts">Starts</a>
+    <a href="#proved" data-door="results">Results</a>
+    <a href="#open" data-door="open">Open questions</a>
+    <a href="#busy" data-door="busy">Busy ant</a>
+    <a href="#check" data-door="check">Check a start</a>
+    <a href="#people" data-door="people">People</a>
+    <a href="#archive" data-door="archive">Archive</a>
   </nav>
 </header>
 {{private_notice}}
 <main>
 <p class="flag" id="flag" hidden>The latest sweep found a start with <b id="flagcount"></b> black squares that passes our check. Nobody has reviewed it yet. <a href="#updates">See the lead</a></p>
 
-<section class="cockpit" aria-label="Boards">
+<section data-room="home" class="cockpit" aria-label="Boards">
   <div class="intro">
     <h1>Langton's ant without a highway</h1>
     <p>The ant turns right on a white square and left on a black one, flips the square and steps forward. From an empty grid it ends up on the highway, the same 104 turns repeated forever. For over thirty years nobody knew a finite start that avoids it.</p>
@@ -92,7 +89,8 @@
   </div>
 </section>
 
-<section class="details" aria-label="About this start">
+<section data-room="home" class="details" id="about">
+<details class="fold small"><summary><h2>About this start</h2><span>its story, its proof and its coordinates</span></summary>
 {{details}}
 <article class="board" id="bnumber" hidden>
   <h2 data-field="title"></h2>
@@ -120,10 +118,108 @@
     </div>
   </div>
 </article>
+</details>
 </section>
 
-<section id="every">
-  <h2>Every number from 12 up works</h2>
+<section data-room="home" id="standing">
+  <h2>How few black squares are enough?</h2>
+  {{road}}
+</section>
+
+<section data-room="home" class="pairs">
+  <div id="new">
+    <h2>New</h2>
+    {{new}}
+    <p class="note"><a href="#archive">Everything by date</a>. Last sweep of the web: <span class="swept">loading</span>.</p>
+  </div>
+  <div id="main">
+    <h2>What we know</h2>
+    {{main}}
+    <p class="note"><a href="#proved">All {{results_count}} results, with how each proof was checked</a></p>
+  </div>
+</section>
+
+<section data-room="home" id="asked">
+  <h2>What nobody knows yet</h2>
+  {{asked}}
+  <p class="note">Pick one and make it yours. <a href="{{thread}}">The open thread on GitHub</a> is where everybody meets.</p>
+</section>
+
+<section data-room="home" id="tools">
+  <h2>Tools for your own research</h2>
+  <p>We use these ourselves. They are free, and they work for any question in mathematics, not only for the ant.</p>
+  {{tools}}
+</section>
+
+<section data-room="starts" id="first">
+  <h2>Starts that never build a highway</h2>
+  <p>{{firsts_text}}</p>
+  {{near}}
+  <div class="jump">
+    <h3>24 to {{high}}</h3>
+    <form id="jump"><label for="jumpto">Go to a number</label><input id="jumpto" type="number" min="{{low}}" max="{{high}}" step="1" inputmode="numeric" required><button type="submit">Show</button></form>
+    <p class="legend"><span class="key other"></span>published by others <span class="key ours"></span>built for this page</p>
+  </div>
+  {{groups}}
+  <p class="note" id="sizes"><b>What counts.</b> A single walk passes through many numbers of black squares. Run backwards, the 12 squares of Peiyuan Cai pass through every number from 12 to 741, and <a href="sizes/">a page of its own shows all of these boards</a>. So for the empty places we built starts with a walk of their own: on the whole walk, before and after, no board has fewer black squares, and if you remove any single square the highway comes back. Other people’s starts are shown as they published them, at the time of the post or commit, in UTC. We proved every board in this table with two programs. <a href="data/firsts.json">All of them as JSON</a></p>
+  <p class="note">Do you know an earlier one? <a href="{{repo}}/issues/new">Tell us</a> and the place goes to its finder.</p>
+</section>
+
+<section data-room="starts" id="compare">
+<details class="fold"><summary><h2>Compare the starts</h2><span>box, pattern, growth and checks of the smallest starts</span></summary>
+  <div class="scroll"><table class="compare">
+    <thead><tr>
+      <th scope="col" aria-sort="ascending"><button type="button">Squares</button></th>
+      <th scope="col"><button type="button">Found by</button></th>
+      <th scope="col"><button type="button">Published, UTC</button></th>
+      <th scope="col"><button type="button">Box</button></th>
+      <th scope="col"><button type="button">Pattern sets in at step</button></th>
+      <th scope="col"><button type="button">Squares gained per double lap</button></th>
+      <th scope="col"><button type="button">Squares that can go</button></th>
+      <th scope="col">Checked by</th>
+    </tr></thead>
+    <tbody>
+{{compare}}
+    </tbody>
+  </table></div>
+  <p class="note">A double lap is two circuits of the spiral. “Squares that can go” counts the starting squares you can remove one at a time without bringing the highway back.</p>
+</details>
+</section>
+
+<section data-room="starts" id="ten">
+<details class="fold"><summary><h2>{{ten_title}}</h2><span>click a picture to watch it</span></summary>
+  <p>The first two are by offroad-ant. The other seventeen are by Henrique Balieiro, who had found fourteen of them before those two came out. All nineteen begin with the same three squares that the ant meets, and end in spirals of a few different kinds. We proved for each one that the highway never comes. Click a picture to watch it.</p>
+  <div class="thumbs" data-starts="data/ten.json">{{ten}}</div>
+  <p class="note"><a href="data/ten.json">All coordinates as JSON</a></p>
+</details>
+</section>
+
+<section data-room="starts" id="eleven">
+<details class="fold"><summary><h2>{{eleven_title}}</h2><span>click a picture to watch it</span></summary>
+  <p>All of them are by offroad-ant. The first eleven share eight squares with the first two starts with 10. The last four begin differently, and three of these four end in spirals that leave fewer black squares behind. We proved for each one that the highway never comes. Click a picture to watch it.</p>
+  <div class="thumbs" data-starts="data/eleven.json">{{eleven}}</div>
+  <p class="note"><a href="data/eleven.json">All coordinates as JSON</a></p>
+</details>
+</section>
+
+<section data-room="starts" id="twelve">
+<details class="fold"><summary><h2>{{twelve_title}}</h2><span>click a picture to watch it</span></summary>
+  <p>Peiyuan Cai found the first one. The other 52, by offroad-ant, share its first six squares. They end in spirals of a few different kinds. We proved for each one that the highway never comes. Click a picture to watch it.</p>
+  <div class="thumbs" data-starts="data/twelve.json">{{twelve}}</div>
+  <p class="note"><a href="data/twelve.json">All coordinates as JSON</a></p>
+</details>
+</section>
+
+<section data-room="starts" id="race">
+<details class="fold"><summary><h2>{{race_title}}</h2><span>the race, start by start, in December 2026</span></summary>
+  <p>Every small square below is one black square of a published start. Each row links to its source. Grey rows were not records when they appeared.</p>
+  {{race}}
+  <p class="note">Times are those of the post or commit, in UTC. Counts above 100 are given as their authors report them. We checked the first start and every one under 100 ourselves.</p>
+</details>
+</section>
+
+<section data-room="starts" id="every">
+<details class="fold"><summary><h2>Every number from 12 up works</h2><span>why every number works, proved in Lean</span></summary>
   <div class="proof">
     <div class="steps">
       <p class="theorem">For every whole number <i>n</i> ≥ 12 there is a start with exactly <i>n</i> black squares from which the turns of the ant never become periodic. In particular, the ant never builds a highway.</p>
@@ -145,23 +241,10 @@
       <button type="button" id="climbgo">Watch the ant from here</button>
     </figure>
   </div>
+</details>
 </section>
 
-<section id="first">
-  <h2>The first start for each number of squares</h2>
-  <p>{{firsts_text}}</p>
-  {{road}}
-  <div class="jump">
-    <h3>24 to {{high}}</h3>
-    <form id="jump"><label for="jumpto">Go to a number</label><input id="jumpto" type="number" min="{{low}}" max="{{high}}" step="1" inputmode="numeric" required><button type="submit">Show</button></form>
-    <p class="legend"><span class="key other"></span>published by others <span class="key ours"></span>built for this page</p>
-  </div>
-  {{groups}}
-  <p class="note" id="sizes"><b>What counts.</b> A single walk passes through many numbers of black squares. Run backwards, the 12 squares of Peiyuan Cai pass through every number from 12 to 741, and <a href="sizes/">a page of its own shows all of these boards</a>. So for the empty places we built starts with a walk of their own: on the whole walk, before and after, no board has fewer black squares, and if you remove any single square the highway comes back. Other people’s starts are shown as they published them, at the time of the post or commit, in UTC. We proved every board in this table with two programs. <a href="data/firsts.json">All of them as JSON</a></p>
-  <p class="note">Do you know an earlier one? <a href="{{repo}}/issues/new">Tell us</a> and the place goes to its finder.</p>
-</section>
-
-<section id="proved">
+<section data-room="results" id="proved">
   <h2>What is proved</h2>
   <p>Results about the ant by everyone in this community, with their sources. The mark tells how each proof was checked. As far as we know, none of the results from 2026 has been refereed yet.</p>
   {{results}}
@@ -169,14 +252,14 @@
   <p class="note">A result gets an entry here if it answers an open question, brings a new method or beats a listed number, and not if it follows directly from what is already listed. Is your result missing, or is something wrong? <a href="{{thread}}">Tell us in the open thread</a>. <a href="data/results.json">The list as JSON</a></p>
 </section>
 
-<section id="open">
+<section data-room="open" id="open">
   <h2>What is open</h2>
   <p>For decades the big question was the highway conjecture: from every finite start, the ant ends up on the highway. It is false. These questions are open, as far as we know. Pick one and make it yours.</p>
   {{open}}
   <p class="note"><a href="data/open.json">The questions as JSON</a></p>
 </section>
 
-<section id="busy">
+<section data-room="busy" id="busy">
   <h2>The busy ant</h2>
   <p>How long can the ant go before it settles, if it begins with only a few black squares? <a href="{{busy_asked}}">Malo Tarpin asked</a> for such a “busy ant number” on 26 December 2026. A square far out on the highway can hold it off as long as you like, so the distance has to count too:</p>
   <p class="theorem">J(n, R) is the largest number of steps before the highway begins, over all starts that reach the highway and have at most n black squares, none of them more than R rows or columns away from the ant.</p>
@@ -188,7 +271,7 @@
   <p class="note"><a href="data/busy.json">All starts and counts as JSON</a>, <a href="{{repo}}/blob/main/tools/busy.cpp">a small program that counts</a>, <a href="{{repo}}/tree/main/tools/busy-count">a fast one for graphics cards, with its tables and checks</a></p>
 </section>
 
-<section id="check">
+<section data-room="check" id="check">
   <h2>Check a start of your own</h2>
   <p>Paste the black squares of any start. Your browser runs the ant and then either finds the highway or proves that it never comes. Files in the <a href="https://github.com/oliverboersma/langtons-ant-4x4/blob/main/certificates/FORMAT.md">common format for highways</a> work too. The onset, where the highway begins, is the least number of steps T from which the square, the direction on arrival and the colour all repeat.</p>
   <form id="try" data-repo="https://github.com/nasqret/langton">
@@ -208,55 +291,7 @@
   </form>
 </section>
 
-<section id="race">
-  <h2>{{race_title}}</h2>
-  <p>Every small square below is one black square of a published start. Each row links to its source. Grey rows were not records when they appeared.</p>
-  {{race}}
-  <p class="note">Times are those of the post or commit, in UTC. Counts above 100 are given as their authors report them. We checked the first start and every one under 100 ourselves.</p>
-</section>
-
-<section id="compare">
-  <h2>Compare the starts</h2>
-  <div class="scroll"><table class="compare">
-    <thead><tr>
-      <th scope="col" aria-sort="ascending"><button type="button">Squares</button></th>
-      <th scope="col"><button type="button">Found by</button></th>
-      <th scope="col"><button type="button">Published, UTC</button></th>
-      <th scope="col"><button type="button">Box</button></th>
-      <th scope="col"><button type="button">Pattern sets in at step</button></th>
-      <th scope="col"><button type="button">Squares gained per double lap</button></th>
-      <th scope="col"><button type="button">Squares that can go</button></th>
-      <th scope="col">Checked by</th>
-    </tr></thead>
-    <tbody>
-{{compare}}
-    </tbody>
-  </table></div>
-  <p class="note">A double lap is two circuits of the spiral. “Squares that can go” counts the starting squares you can remove one at a time without bringing the highway back.</p>
-</section>
-
-<section id="ten">
-  <h2>{{ten_title}}</h2>
-  <p>The first two are by offroad-ant. The other seventeen are by Henrique Balieiro, who had found fourteen of them before those two came out. All nineteen begin with the same three squares that the ant meets, and end in spirals of a few different kinds. We proved for each one that the highway never comes. Click a picture to watch it.</p>
-  <div class="thumbs" data-starts="data/ten.json">{{ten}}</div>
-  <p class="note"><a href="data/ten.json">All coordinates as JSON</a></p>
-</section>
-
-<section id="eleven">
-  <h2>{{eleven_title}}</h2>
-  <p>All of them are by offroad-ant. The first eleven share eight squares with the first two starts with 10. The last four begin differently, and three of these four end in spirals that leave fewer black squares behind. We proved for each one that the highway never comes. Click a picture to watch it.</p>
-  <div class="thumbs" data-starts="data/eleven.json">{{eleven}}</div>
-  <p class="note"><a href="data/eleven.json">All coordinates as JSON</a></p>
-</section>
-
-<section id="twelve">
-  <h2>{{twelve_title}}</h2>
-  <p>Peiyuan Cai found the first one. The other 52, by offroad-ant, share its first six squares. They end in spirals of a few different kinds. We proved for each one that the highway never comes. Click a picture to watch it.</p>
-  <div class="thumbs" data-starts="data/twelve.json">{{twelve}}</div>
-  <p class="note"><a href="data/twelve.json">All coordinates as JSON</a></p>
-</section>
-
-<section id="proof">
+<section data-room="check" id="proof">
   <h2>How a finite check settles an infinite walk</h2>
   <div class="proof">
     <div class="steps">
@@ -285,22 +320,21 @@
   </table></div>
 </section>
 
-<section id="people">
+<section data-room="people" id="people">
   <h2>People</h2>
   <p>Would you like to work on this too, or to talk to the people below? <a href="{{thread}}">Join the open thread on GitHub</a>.</p>
   {{people}}
 </section>
 
-<section id="mentions">
-  <h2>Who mentions this page</h2>
-  <p>Translations, articles, papers and projects that copy, use or mention it, as of {{mentions_read}}. The programs and the data are free to use, so copies and translations are welcome. Is one missing? <a href="{{thread}}">Tell us in the open thread</a>. We cannot search posts on X, so please name those.</p>
-  {{mentions}}
-  <p class="note"><a href="data/mentions.json">The list as JSON</a></p>
+<section data-room="archive" id="archive">
+  <h2>Archive</h2>
+  <p>Every result on this page and the first published start for each number of squares, newest day first. Dates are those of the paper, post or commit.</p>
+  {{history}}
 </section>
 
-<section id="updates">
-  <h2>Updates</h2>
-  <p>A program looks for new starts every two hours. <span class="live">Last sweep: <b class="swept">loading</b>.</span> Anything new shows up here first and joins the list above after someone has read the source and the start has passed our check.</p>
+<section data-room="archive" id="updates">
+<details class="fold"><summary><h2>Updates</h2><span>a program looks for new starts every two hours</span></summary>
+  <p>A program looks for new starts every two hours. <span class="live">Last sweep: <b class="swept">loading</b>.</span> Anything new shows up here first and joins the page after someone has read the source and the start has passed our check.</p>
   <div class="updates">
     <div>
       <h3>New leads</h3>
@@ -313,11 +347,21 @@
       <div class="scroll"><table class="sources"><thead><tr><th scope="col">Source</th><th scope="col">Items</th><th scope="col">Last sweep</th></tr></thead><tbody id="sources"></tbody></table></div>
     </div>
   </div>
+</details>
 </section>
 
-<section id="links">
-  <h2>Links</h2>
+<section data-room="archive" id="mentions">
+<details class="fold"><summary><h2>Who mentions this page</h2><span>translations, articles, papers and projects</span></summary>
+  <p>Translations, articles, papers and projects that copy, use or mention it, as of {{mentions_read}}. The programs and the data are free to use, so copies and translations are welcome. Is one missing? <a href="{{thread}}">Tell us in the open thread</a>. We cannot search posts on X, so please name those.</p>
+  {{mentions}}
+  <p class="note"><a href="data/mentions.json">The list as JSON</a></p>
+</details>
+</section>
+
+<section data-room="archive" id="links">
+<details class="fold"><summary><h2>Links</h2><span>papers, programs and videos about the ant</span></summary>
   {{links}}
+</details>
 </section>
 </main>
 
