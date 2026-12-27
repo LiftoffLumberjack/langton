@@ -169,7 +169,7 @@
        "#open-cover"
       ]
      ],
-     "note": "We have read the main statements of the Lean file, not built it. Its large checks use native_decide. A program of our own, written from scratch, confirms the claim for the whole plane: it finds the list of visits for every kind of place and checks that each visit follows from the one before. The author’s programs, outside Lean, also show that no start with 12 squares keeps 11 of these 13. We have not checked that part."
+     "note": "We have read the main statements of the Lean file, not built it. Its large checks use native_decide. A program of our own, written from scratch, confirms the claim for the whole plane: it finds the list of visits for every kind of place and checks that each visit follows from the one before. The author’s programs, outside Lean, also show that no start with 12 squares keeps 11 of these 13. A second program of our own confirms this too."
     },
     {
      "id": "coverfourteen",
