@@ -608,11 +608,15 @@
    "short": "cyj-hashtag",
    "about": "GitHub name",
    "role": "lower",
-   "did": "Found a black line that the ant sweeps for ever, as long as one end finds a new black square in every cycle, and asks for an end that needs none. That would give a second highway.",
+   "did": "Found a black line that the ant sweeps for ever, as long as one end finds a new black square in every cycle, and asks for an end that needs none. That would give a second highway. Built the smallest double spiral so far, with 2,560 black squares.",
    "links": [
     [
      "GitHub",
      "https://github.com/cyj-hashtag"
+    ],
+    [
+     "The double spiral with 2,560 squares",
+     "https://github.com/nasqret/langton/issues/1#issuecomment-8124010722"
     ],
     [
      "The line",
