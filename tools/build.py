@@ -569,9 +569,9 @@ def busy(people):
         for r in data["columns"]:
             i, s = max(((i, s) for i, s in enumerate(data["starts"]) if len(s["black"]) <= n and far[i] <= r), key=lambda z: (z[1]["steps"], -len(z[1]["black"])))
             sure = final.get((n, r))
-            said = (f"{sure['how']}, {people[sure['by']]['name']}, {since(sure['when'])}. " if sure else "Open, the best so far. ") + f"Start by {people[s['by']]['name']}, {since(s['when'])}"
+            said = (f"{sure['how']}, {people[sure['by']]['name']}, {since(sure['when'])}. " if sure else "Open, the best so far. ") + f"Start by {people[s['by']]['name']}, " + (f"found from a start by {people[s['after']]['name']}, " if "after" in s else "") + since(s["when"])
             row.append(f'<td{"" if sure else " class=open"}><button type="button" data-slow="{i}" title="{e(said)}">{"" if sure else "≥ "}{num(s["steps"])}</button>'
-                       f'<small>{e(people[s["by"]]["short"])}</small></td>')
+                       f'<small>{e(people[s["by"]]["short"])}{", " + e(people[s["after"]]["short"]) if "after" in s else ""}</small></td>')
         body.append(f'<tr>{"".join(row)}</tr>')
     places, now = data["rows"] * len(data["columns"]), {}
     for x in data["counting"]:
