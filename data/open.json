@@ -218,10 +218,14 @@
   },
   {
    "id": "endings",
-   "question": "Are the known highway and the known kind of spiral all there is?",
-   "known": "blueprint202609 conjectures that they are. Every finite start would end on the highway of 104 steps, or in a spiral that goes round once per lap, has the known wall and moves out two squares per lap. In the long run, the greatest distance from the start would be 1/52 of the number of steps on the highway, and a quarter of its square root in a spiral. The conjecture is split into four claims, and none of them is proved. F: from some step on, the laps of every start are regular. W: a growing spiral has no other wall. W′: its laps stop crossing each other. Hw: there is no second highway. What follows from F alone is proved in Lean. The other conclusions are arguments on paper. Kenichi Osaki has reviewed three of them, and the sketch that the four claims together say the same as the conjecture. No gap was found in the three, but one needs a small addition. For the sketch the conjecture had to be worded more exactly. blueprint202609 has done that since, and has written the sketch out as a proof on paper, which nobody else has checked yet. In 75,143 runs with a changed board, blueprint202609 saw no other ending, and 988 known spirals fit the new wording. All spirals on this page fit too, but our checker can prove no other kind, so that says little.",
-   "settle": "Proofs of all four claims, or one start that breaks the conjecture.",
+   "question": "Which kinds of growing spirals are there?",
+   "known": "Two are known. In the first kind the ant goes round once, and every side has moved out by two squares. In the second, Benjamin Gundersen's double spiral, that takes two laps, and the laps change places for ever. So a conjecture of blueprint202609 does not hold as it stood: that every finite start ends on the highway of 104 steps or in a spiral of the first kind. It was split into four claims. The double spiral refutes one of them, W′: that the laps stop crossing each other. The other three are open. F: from some step on, the laps of every start are regular. W: a growing spiral has no other wall. Hw: there is no second highway. What follows from F alone is proved in Lean. blueprint202609 has also worked out on paper how fast a spiral grows if r runs along every side keep moving: its greatest distance from the start, divided by the square root of the number of steps, tends to 1/(4√r). The first kind has r = 1, the double spiral r = 2.",
+   "settle": "A spiral with r = 3 or more, or a proof that there is none. Proofs of F, W and Hw, or a start that breaks one of them.",
    "links": [
+    [
+     "The double spiral",
+     "#proved-double"
+    ],
     [
      "The conjecture, by blueprint202609",
      "https://github.com/blueprint202609/langton-ant-19/tree/main/classification"
@@ -239,8 +243,8 @@
      "#open-walls"
     ],
     [
-     "Claim W′",
-     "#open-crossing"
+     "Claim W′, refuted",
+     "#proved-double"
     ],
     [
      "Claim Hw",
@@ -253,6 +257,10 @@
     [
      "In the open thread",
      "https://github.com/nasqret/langton/issues/1#issuecomment-8074828047"
+    ],
+    [
+     "The double spiral in the open thread",
+     "https://github.com/nasqret/langton/issues/1#issuecomment-8114601453"
     ]
    ],
    "asked": "blueprint"
@@ -422,31 +430,6 @@
    "asked": "naskrecki"
   },
   {
-   "id": "crossing",
-   "question": "Can the laps of a growing spiral keep crossing each other?",
-   "known": "Two laps cross at a corner if one of its two walls has moved out since the lap before and the other one in. A straight wall alone would allow it: along it the laps can go four squares out and two back, in turn, as blueprint202609 found. No corner is known that does this again and again. blueprint202609 made about 170,000 changes near 60 corners of real spirals and found none.",
-   "settle": "A finite start whose laps cross for ever, or a proof that there is none.",
-   "links": [
-    [
-     "What crossing means, by blueprint202609",
-     "https://github.com/blueprint202609/langton-ant-19/blob/main/classification/README.md#the-four-unproven-claims"
-    ],
-    [
-     "The search",
-     "https://github.com/blueprint202609/langton-ant-19/tree/86a0d70e4d39507433d5c80e7520f1a9f6d7a588/classification/results/assumptions/wprime"
-    ],
-    [
-     "Why it matters",
-     "#open-endings"
-    ],
-    [
-     "In the open thread",
-     "https://github.com/nasqret/langton/issues/1#issuecomment-8074828047"
-    ]
-   ],
-   "asked": "blueprint"
-  },
-  {
    "id": "lean3",
    "question": "Can the theorem on three squares be checked in Lean?",
    "known": "One and two squares are done. The proof for three combines a written argument with large computations.",
@@ -602,6 +585,26 @@
    "link": [
     "Result",
     "#proved-box6"
+   ]
+  },
+  {
+   "question": "Can the laps of a growing spiral keep crossing each other?",
+   "answer": "Yes.",
+   "text": "In Benjamin Gundersen’s double spiral the two laps of every pair change places again and again.",
+   "when": "2026-12-27",
+   "link": [
+    "Result",
+    "#proved-double"
+   ]
+  },
+  {
+   "question": "Are the known highway and the known kind of spiral all there is?",
+   "answer": "No.",
+   "text": "blueprint202609 had conjectured it. The double spiral ends in neither.",
+   "when": "2026-12-27",
+   "link": [
+    "Result",
+    "#proved-double"
    ]
   }
  ]

@@ -268,6 +268,42 @@
      "note": "So a start with eight squares cannot join the way of one of the three at this point and that early. Later meetings and other parts of the way are open. The search goes backwards from the turns, over the whole plane. We repeated it with a program of our own, which visits the same 66,655,866 cases, and carried it on to turn 784."
     },
     {
+     "id": "double",
+     "says": "A spiral can need two laps to grow as much as the first one does in one. Its laps then cross each other for ever. A start with 8,318 black squares does this. Its greatest distance from the start, divided by the square root of the number of steps, tends to 1/√32. For the spirals known before, this number is 1/4.",
+     "by": [
+      "gundersen"
+     ],
+     "when": "2026-12-27",
+     "how": "lean",
+     "links": [
+      [
+       "The double spiral",
+       "https://github.com/404RubberDuck/langton-ant-research/tree/619c3193a6d0965a8d3f2414e0a1348cce75ced7/two-lap-spiral"
+      ],
+      [
+       "Animation",
+       "https://github.com/404RubberDuck/langton-ant-research/blob/619c3193a6d0965a8d3f2414e0a1348cce75ced7/two-lap-spiral/spiral.gif"
+      ],
+      [
+       "Lean statement",
+       "https://github.com/404RubberDuck/langton-ant-research/blob/619c3193a6d0965a8d3f2414e0a1348cce75ced7/two-lap-spiral/lean/Twin.lean"
+      ],
+      [
+       "What it refutes, in Lean",
+       "https://github.com/404RubberDuck/langton-ant-research/blob/619c3193a6d0965a8d3f2414e0a1348cce75ced7/two-lap-spiral/lean/Classification.lean"
+      ],
+      [
+       "The value 1/√32 foreseen, by blueprint202609, in Japanese",
+       "https://github.com/blueprint202609/langton-ant-19/blob/672bd0f72cbb617dd7e74e202886397d6bf7c8c0/classification/CLASSIFICATION.ja.md#L424-L426"
+      ],
+      [
+       "In the open thread",
+       "https://github.com/nasqret/langton/issues/1#issuecomment-8114601453"
+      ]
+     ],
+     "note": "This refutes a conjecture of blueprint202609. The same draft had worked out how fast such a spiral would grow, but knew of none. cyj-hashtag and we have each confirmed the walk and the growth from the 8,318 squares, with programs of our own. We have read the Lean statements, but not built the proofs."
+    },
+    {
      "id": "outlines",
      "says": "The spiral need not be a plain square. It can look like an L, a T, a plus or a staircase.",
      "by": [

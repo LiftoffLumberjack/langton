@@ -3,6 +3,14 @@
  "new": [
   {
    "when": "2026-12-27",
+   "says": "A new kind of spiral: it takes two laps to grow, and its laps cross each other for ever.",
+   "by": [
+    "gundersen"
+   ],
+   "link": "#proved-double"
+  },
+  {
+   "when": "2026-12-27",
    "says": "An ant that visits every square of the plane needs only 13 black squares.",
    "by": [
     "payden"
@@ -24,14 +32,6 @@
     "tarpin"
    ],
    "link": "#busy"
-  },
-  {
-   "when": "2026-12-26",
-   "says": "No start with up to eight squares in the 11 × 11 square around the ant avoids the highway.",
-   "by": [
-    "tomarigi"
-   ],
-   "link": "#proved-eleven"
   },
   {
    "when": "2026-12-26",
