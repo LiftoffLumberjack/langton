@@ -63,7 +63,7 @@ the axis and its direction, and the ant starts below the strip in this direction
 | `lem:fair` (1) | `fair_start`, `close_has`, `fair_close` | `Limits` | same | |
 | `lem:fair` (2) | `fair_longer` | `Limits` | same | |
 | `lem:box` | `box` | `Books` | same | |
-| `lem:end` | `ending` | `Ending` | weaker | all black squares of the start have to lie behind the ant, also those that it visits for the first time inside of the three periods |
+| `lem:end` | `ending` | `Ending` | same | |
 | `prop:settled`, only lists (L) | `many` (`Decides`), `decides_of_ready` | `Many`, `Nodes` | same | for any number of gaps on both axes. The two lines must have been crossed equally often whenever the ant stands outside of the part; with the numbers of the visits this holds (`Gap.steady_of_numbers`) |
 | `prop:settled`, only clean zones (Z) | `highway_of_clean`, `decides_of_clean` | `Windows` | same* | for any number of gaps; for the new squares both lines must have been crossed equally often when the last square of the start is met, which `Gap.even_last` proves from the distance 9 |
 | `prop:settled`, (L) and (Z) together | `highway_of_ready`, `decides_of_ready` | `Nodes` | same* | with `Gap.steady_of_clean` and `Gap.clear_of_clean` for the zones |

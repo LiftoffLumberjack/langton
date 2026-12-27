@@ -46,12 +46,13 @@ theorem follow (a : World) (T p n : Nat) (h : Fin 4) (head : (trail h p).2 = (ru
       omega
 
 /-- If the ant has the turns of the highway in the steps `T, …, T + L - 1`, for at least three periods,
-and is then more than 9 values (18 levels) further out than everything that was black at the start or
-visited before step `T`, it has them for ever. -/
-theorem stays (S : List Square) (T p L : Nat) (h : Fin 4) (long : 312 ≤ L)
+and is then more than 9 values (18 levels) ahead of each square visited before `T` and each initial
+black square not visited before `T + L`, the turns continue for ever. -/
+theorem stays_unseen (S : List Square) (T p L : Nat) (h : Fin 4) (long : 312 ≤ L)
     (head : (trail h p).2 = (run T (start S)).dir)
     (turns : ∀ i, i < L → reads (start S) (T + i) = colour (p + i))
-    (old : ∀ z ∈ S, level h z + 18 < level h (run (T + L) (start S)).pos)
+    (old : ∀ z ∈ S, (∀ n, n < T + L → (run n (start S)).pos ≠ z) →
+      level h z + 18 < level h (run (T + L) (start S)).pos)
     (seen : ∀ n, n < T → level h (run n (start S)).pos + 18 < level h (run (T + L) (start S)).pos) (i : Nat) :
     reads (start S) (T + i) = colour (p + i) := by
   induction i using Nat.strongRecOn with
@@ -88,12 +89,9 @@ theorem stays (S : List Square) (T p L : Nat) (h : Fin 4) (long : 312 ≤ L)
       rw [Ne, same l i (by omega) (Nat.le_refl _)]
       exact none _ (by omega) (by omega)
     · -- The square is new and white.
-      rw [col, read_new]
-      · apply decide_eq_false
-        intro black
-        have := old _ black
-        omega
-      · intro m hm e
+      have fresh : ∀ m, m < T + i →
+          (run m (start S)).pos ≠ (run (T + i) (start S)).pos := by
+        intro m hm e
         by_cases before : m < T
         · have := seen m before
           rw [e] at this
@@ -103,6 +101,20 @@ theorem stays (S : List Square) (T p L : Nat) (h : Fin 4) (long : 312 ≤ L)
           by_cases window : p + i ≤ p + l + 312
           · exact none _ (by omega) window e
           · exact apart h _ _ (by omega) e
+      rw [col, read_new _ _ fresh]
+      apply decide_eq_false
+      intro black
+      have low := old _ black (fun n hn => fresh n (by omega))
+      omega
+
+/-- Compatibility for callers whose bound already includes all initial marks. -/
+theorem stays (S : List Square) (T p L : Nat) (h : Fin 4) (long : 312 ≤ L)
+    (head : (trail h p).2 = (run T (start S)).dir)
+    (turns : ∀ i, i < L → reads (start S) (T + i) = colour (p + i))
+    (old : ∀ z ∈ S, level h z + 18 < level h (run (T + L) (start S)).pos)
+    (seen : ∀ n, n < T → level h (run n (start S)).pos + 18 < level h (run (T + L) (start S)).pos) (i : Nat) :
+    reads (start S) (T + i) = colour (p + i) :=
+  stays_unseen S T p L h long head turns (fun z hz _ => old z hz) seen i
 
 end
 

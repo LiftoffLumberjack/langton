@@ -27,14 +27,15 @@ theorem level_axis (h : Fin 4) (s : Int) (axis : s = 1 ∨ s = -1) (u : Square �
 
 public section
 
-/-- **Lemma 8.1.** Three periods of the highway far away from everything black at the start or
-visited before: then the ant stays on it. -/
+/-- **Lemma 8.1.** Three periods of the highway far away from everything that the ant has visited before, and from the
+black squares of the start that it has not visited by the end of these periods: then the ant stays on it. -/
 theorem ending (S : List Square) (T p : Nat)
     (turns : ∀ i, i < 312 → reads (start S) (T + i) = reads (start []) (9977 + p + i))
     (s : Int) (axis : s = 1 ∨ s = -1) (u : Square → Int)
     (which : u = (fun z => s * (z.1 + z.2)) ∨ u = fun z => s * (z.1 - z.2))
     (moves : u (run (T + 104) (start S)).pos = u (run T (start S)).pos + 4)
-    (old : ∀ z ∈ S, u z + 9 < u (run (T + 312) (start S)).pos)
+    (old : ∀ z ∈ S, (∀ n, n < T + 312 → (run n (start S)).pos ≠ z) →
+      u z + 9 < u (run (T + 312) (start S)).pos)
     (seen : ∀ n, n < T → u (run n (start S)).pos + 9 < u (run (T + 312) (start S)).pos) :
     Highway (start S) := by
   have cols : ∀ i, i < 312 → reads (start S) (T + i) = colour (p + i) := by
@@ -47,8 +48,8 @@ theorem ending (S : List Square) (T p : Nat)
   have four : u (drift h) = 4 := by
     rcases which with rfl | rfl <;> rcases axis with rfl | rfl <;> simp only at moves way ⊢ <;> omega
   have twice := level_axis h s axis u which four
-  have all := stays S T p 312 h (Nat.le_refl _) head cols
-    (fun z hz => by rw [twice, twice]; have := old z hz; omega)
+  have all := stays_unseen S T p 312 h (Nat.le_refl _) head cols
+    (fun z hz fresh => by rw [twice, twice]; have := old z hz fresh; omega)
     (fun n hn => by rw [twice, twice]; have := seen n hn; omega)
   refine ⟨T + (104 - p % 104), fun i => ?_⟩
   rw [Nat.add_assoc, all, empty_colours]
