@@ -52,6 +52,30 @@
    ]
   },
   {
+   "id": "cover",
+   "question": "How few black squares make the ant visit every square of the plane?",
+   "known": "14 are enough, as Payden Miller has proved with OpenAI Codex. On the highway the ant leaves most of the plane unvisited, so a start that ends there does not count, and up to three squares are too few. A growing spiral is not enough either: in our simulations the ant misses whole diagonal rows from each of the starts with 9 to 12 black squares on this page.",
+   "settle": "A start with 13 or fewer black squares and a proof that the ant visits every square, or a proof that 13 are too few.",
+   "links": [
+    [
+     "The starts with 14",
+     "#proved-coverfourteen"
+    ],
+    [
+     "The start with 15",
+     "#proved-everysquare"
+    ],
+    [
+     "What the first start with 10 misses",
+     "#proved-unvisited"
+    ]
+   ],
+   "asked": "naskrecki",
+   "working": [
+    "payden"
+   ]
+  },
+  {
    "id": "four",
    "question": "Do four black squares always lead to the highway?",
    "known": "Three do. If the ant never reads one of the four, that square can be dropped, so only starts that use all four are left. In the 21 × 21 square around the ant there is no exception. Henrique Balieiro also ran 15.1 billion starts along the ant's way, most of them with a square outside that area, and all of them reach the highway. Our own program confirms it.",
