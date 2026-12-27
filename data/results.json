@@ -766,19 +766,27 @@
     },
     {
      "id": "six",
-     "says": "Up to six black squares in the 13 × 13 square around the ant, after at most 422,491 steps. These are 30,697,042,546 patterns.",
+     "says": "Up to six black squares that fit into a 13 × 13 square together with the ant, after at most 500,300 steps. Up to shifts and quarter turns these are 965,044,147,810 starts.",
      "by": [
       "tomarigi"
      ],
-     "when": "2026-12-25",
+     "when": "2026-12-27",
      "how": "program",
      "links": [
       [
        "What was run",
+       "https://github.com/nasqret/langton/issues/1#issuecomment-8123068995"
+      ],
+      [
+       "Results, with a table of the 169 places",
+       "https://github.com/To-marigi/langtons-ant-highway/tree/fb924ffcd544f6f453389240863386f4f696abe0/box13_k6_places"
+      ],
+      [
+       "The ant in the centre: what was run",
        "https://github.com/nasqret/langton/issues/1#issuecomment-8070265941"
       ],
       [
-       "Results",
+       "The ant in the centre: results",
        "https://github.com/To-marigi/langtons-ant-highway/tree/main/box13_k6"
       ],
       [
@@ -794,7 +802,7 @@
        "https://github.com/nasqret/langton/issues/1#issuecomment-8054887165"
       ]
      ],
-     "note": "The slowest start has six squares. Our own program confirms it, and gets the same numbers for all 33,599,736 starts with up to four squares. It also ran three million of the others, chosen at random. Nobody has repeated the whole count yet, and it has not been refereed. The first count, of 9 December, was about the 11 × 11 square: 4,050,906,850 patterns, after at most 312,896 steps. Its note gives 312,897, because it numbers the step at which the pattern begins, and we count the moves before.",
+     "note": "The slowest start has six squares, and our own program confirms its 500,300 steps. Nobody has repeated the count yet, and it has not been refereed. The first part, of 25 December, had the ant in the centre: 30,697,042,546 patterns, after at most 422,491 steps. Of that part our own program ran all 33,599,736 starts with up to four squares and three million of the others, chosen at random, and got the same numbers. The first count, of 9 December, was about the 11 × 11 square: 4,050,906,850 patterns, after at most 312,896 steps. Its note gives 312,897, because it numbers the step at which the pattern begins, and we count the moves before.",
      "top": true
     },
     {
