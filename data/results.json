@@ -157,8 +157,12 @@
      "also": "with OpenAI Codex",
      "links": [
       [
-       "Preprint, with the Lean proof attached",
+       "Preprint",
        "https://projectdiderot.com/papers/81a84fab-8908-4a5d-8168-65761587f607"
+      ],
+      [
+       "Lean proof, programs and data",
+       "https://github.com/LiftoffLumberjack/langtons-ant-verification/tree/0fa40981f132a683b465a10cf1723b7c35cc2732"
       ],
       [
        "First posted here",
@@ -169,7 +173,7 @@
        "https://nasqret.github.io/langton/data/boards/15.json"
       ]
      ],
-     "note": "One place is (12, 17): the ant meets it at step 5,483 and leaves to the northeast. In eight other families of places the extra square only shifts the walk by a few steps, and the ant still visits everything. It is also proved that every number of black squares from 15 up has a start that covers the plane, and that for every k some start misses exactly k squares. We have read the main statements of the Lean file, not built it. Its large checks use native_decide. Our own program agrees with the numbers of visits out to 745 rows and columns, and with the first 41 places of all twelve families. Not in Lean: at least 3 of 32 single squares lead to the highway, in the long run over larger and larger boxes. Within 50 rows and columns 10,098 of 10,186 do."
+     "note": "One place is (12, 17): the ant meets it at step 5,483 and leaves to the northeast. In eight other families of places the extra square only shifts the walk by a few steps, and the ant still visits everything. It is also proved that every number of black squares from 15 up has a start that covers the plane, and that for every k some start misses exactly k squares. We have read the main statements of the Lean file, not built it. Its large checks use native_decide. Our own program agrees with the numbers of visits out to 745 rows and columns, and with the first 41 places of all twelve families. Not in Lean: at least 3 of 32 single squares lead to the highway, in the long run over larger and larger boxes. We have not checked this bound. Within 50 rows and columns 10,098 of 10,186 do, and our own program finds the same numbers, for each direction as well."
     },
     {
      "id": "unvisited",
