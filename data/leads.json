@@ -1,6 +1,49 @@
 {
  "leads": [
   {
+   "url": "https://github.com/LiftoffLumberjack/langtons-ant-verification",
+   "title": "LiftoffLumberjack/langtons-ant-verification",
+   "source": "GitHub repositories",
+   "seen": "2026-12-27T02:34:59Z",
+   "status": "new",
+   "best": 14,
+   "changed": "2026-12-27T02:21:16Z"
+  },
+  {
+   "url": "https://github.com/Aether-254/langtonsant",
+   "title": "Aether-254/langtonsant",
+   "source": "GitHub repositories",
+   "seen": "2026-12-27T02:34:59Z",
+   "status": "new",
+   "best": 12,
+   "changed": "2026-12-27T02:07:19Z"
+  },
+  {
+   "url": "https://github.com/nasqret/langton/issues/1#issuecomment-8109840317",
+   "title": "Answer by cyj-hashtag in our repository",
+   "source": "GitHub issues and answers to us",
+   "seen": "2026-12-27T02:34:59Z",
+   "status": "new",
+   "best": null,
+   "mentions": 8
+  },
+  {
+   "url": "https://github.com/nasqret/langton/issues/1#issuecomment-8109733720",
+   "title": "Answer by LiftoffLumberjack in our repository",
+   "source": "GitHub issues and answers to us",
+   "seen": "2026-12-27T02:34:59Z",
+   "status": "new",
+   "best": null
+  },
+  {
+   "url": "https://github.com/nasqret/langton/issues/1#issuecomment-8109517603",
+   "title": "Answer by NovaNine in our repository",
+   "source": "GitHub issues and answers to us",
+   "seen": "2026-12-27T02:34:59Z",
+   "status": "new",
+   "best": null
+  },
+  {
    "url": "https://github.com/nasqret/langton/issues/1#issuecomment-8109217338",
    "title": "Answer by cyj-hashtag in our repository",
    "source": "GitHub issues and answers to us",
@@ -15,14 +58,6 @@
    "seen": "2026-12-27T01:51:01Z",
    "status": "new",
    "best": null
-  },
-  {
-   "url": "https://github.com/LiftoffLumberjack/langtons-ant-verification",
-   "title": "LiftoffLumberjack/langtons-ant-verification",
-   "source": "GitHub repositories",
-   "seen": "2026-12-27T01:43:00Z",
-   "status": "new",
-   "best": 15
   },
   {
    "url": "https://github.com/hggy6frdch-hue/langton-wall-memory",
@@ -370,15 +405,6 @@
    "seen": "2026-12-26T15:15:49Z",
    "status": "reviewed",
    "best": null
-  },
-  {
-   "url": "https://github.com/Aether-254/langtonsant",
-   "title": "Aether-254/langtonsant",
-   "source": "GitHub repositories",
-   "seen": "2026-12-26T14:52:32Z",
-   "status": "reviewed",
-   "best": 12,
-   "changed": "2026-12-26T14:46:17Z"
   },
   {
    "url": "https://github.com/nasqret/langton/issues/1#issuecomment-8095681227",
