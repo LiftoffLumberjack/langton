@@ -82,7 +82,7 @@ A reader can repeat the run and the tests below, but not everything that the art
 * the test programs of the referees, their random samples, the earlier versions with mistakes, and the copies of the programs with extra counters (three conditions named after Theorem C);
 * the programs for the numbers 68, 170 and 288 in Section 10;
 * the lists and commands for Proposition 13.1 and for the starts with five squares among the first 700. 77 of the starts with ten squares used there are not published yet;
-* two Lean proofs that the article calls "not published yet".
+* the Lean proof on the squares (-10, 5), (-6, 10), (-2, 1) and any fourth one, which the article calls "not published yet".
 
 If you want to check something that needs one of these files, ask in the open thread of the repository.
 
