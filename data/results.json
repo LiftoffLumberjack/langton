@@ -1418,6 +1418,30 @@
      ]
     },
     {
+     "id": "steer",
+     "says": "Four more black squares can send every finite start to the highway, even one that grows a spiral. They lie so far out that the ant's first moves stay the same, as many moves as you like.",
+     "by": [
+      "ke"
+     ],
+     "when": "2026-10-15",
+     "how": "program",
+     "links": [
+      [
+       "Paper page",
+       "https://www.kehao.me/papers/langtons-ant-four-cell-port/"
+      ],
+      [
+       "Zenodo",
+       "https://doi.org/10.5281/zenodo.23844695"
+      ],
+      [
+       "Proof",
+       "https://github.com/kehao95/langtons-ant-core/blob/b3429c25/four_cell_port/PROOF.md"
+      ]
+     ],
+     "note": "Sooner or later the ant leaves every box. The four squares lie just outside a large box, at the place where the ant leaves it for the first time. From there it never comes back across that line. Three black squares are not enough for this: an ant that enters a white half of the plane with at most three black squares leaves it again after at most 918 steps. We have confirmed the four squares and the 918 steps with a program of our own."
+    },
+    {
      "id": "stay",
      "says": "For every N ≥ 26 some start keeps the ant inside an N × N square for at least 5(N − 8)³/16 steps. No start keeps it there for more than exponentially many.",
      "by": [
