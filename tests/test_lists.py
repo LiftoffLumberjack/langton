@@ -36,6 +36,10 @@ class Lists(unittest.TestCase):
                 self.assertRegex(r["when"], r"^\d{4}(-\d\d(-\d\d)?)?$")
                 self.assertTrue(r["says"].endswith("."))
                 self.links(r["links"])
+        page = build.results(BOARDS, PEOPLE)
+        for old in [w for r in rows for w in r.get("was", [])]:   # merged entries: old links from the thread must still arrive
+            self.assertNotIn(old, {r["id"] for r in rows})
+            self.assertEqual(page.count(f'id="proved-{old}"'), 1)
 
     def test_questions(self):
         data = build.asked(BOARDS)

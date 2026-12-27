@@ -4,7 +4,7 @@
   {
    "id": "smallest",
    "question": "How few black squares can avoid the highway?",
-   "known": "The smallest known start has {best}. Every number from {best} up works. With up to three black squares the ant always reaches the highway. So the answer is between 4 and {best}. If four, five or six squares are enough, one of them lies more than six squares away from the ant, along a row or a column. With seven or eight squares one lies more than five away. Kenichi Osaki ran all the other starts, and now counts the 13 × 13 square with up to six black squares and the ant on any of its squares. Cai's 12 cannot be shortened by taking two squares away and adding one. Taking three away and adding two is open in general. Baris Ari proved for two large groups of such starts that they all reach the highway. For 51 starts with 12 squares, Aether-254 took two squares away and added one on the way of the ant, and always came to the highway. Our own program confirms it. The starts with 11 and 10 squares are not near these, they share at most three squares with any of them. Aussiemini showed that a start with eight squares shares at most six with each of the three starts with nine, if the ant starts in the same place. Henrique Balieiro took the first four squares of 164 known starts, thirteen different sets, and added four others in 65.7 billion ways, within limits that are named there. cyj-hashtag did the same with the first four squares of 9d to 9g, which are not among the thirteen. All 329,313,806 starts with eight squares that the ant reads by step 2,000, inside a square of 64 × 64, reach the highway. Larger searches by cyj-hashtag use filters and go further, and the exact one is now running up to step 5,100. No start with eight squares came out of any of this. These are searches, not a proof.",
+   "known": "The smallest known start has {best}. Every number from {best} up works. With up to three black squares the ant always reaches the highway. So the answer is between 4 and {best}. If four, five or six squares are enough, one of them lies more than six squares away from the ant, along a row or a column. With seven or eight squares one lies more than five away. Kenichi Osaki ran all the other starts, and now counts the 13 × 13 square with up to six black squares and the ant on any of its squares. Cai's 12 cannot be shortened by taking two squares away and adding one. Taking three away and adding two is open in general. Baris Ari proved for two large groups of such starts that they all reach the highway. For 51 starts with 12 squares, Aether-254 took two squares away and added one on the way of the ant, and always came to the highway. Our own program confirms it. The starts with 11 and 10 squares are not near these, they share at most three squares with any of them. Aussiemini showed that a start with eight squares shares at most six with each of the three starts with nine, if the ant starts in the same place. Henrique Balieiro took the first four squares of 164 known starts, thirteen different sets, and added four others in 65.7 billion ways, within limits that are named there. cyj-hashtag did the same with the first four squares of 9d to 9g, which are not among the thirteen. All 3,362,328,530 starts with eight squares that the ant reads by step 5,100, inside a square of 64 × 64, reach the highway. A search by cyj-hashtag with only the first three of these squares fixed uses a filter and found nothing either. No start with eight squares came out of any of this. These are searches, not a proof.",
    "settle": "A start with {below} or fewer, or a proof that there is none.",
    "links": [
     [
@@ -45,6 +45,10 @@
     ],
     [
      "A search for eight squares, by cyj-hashtag",
+     "https://github.com/nasqret/langton/issues/1#issuecomment-8111445930"
+    ],
+    [
+     "The method and the searches with a filter",
      "https://github.com/nasqret/langton/issues/1#issuecomment-8109840317"
     ]
    ],
@@ -63,16 +67,8 @@
    "settle": "A start with 12 or fewer black squares and a proof that the ant visits every square, or a proof that 12 are too few.",
    "links": [
     [
-     "The start with 13",
+     "The starts with 13, 14 and 15",
      "#proved-coverthirteen"
-    ],
-    [
-     "Three starts with 14",
-     "#proved-coverfourteen"
-    ],
-    [
-     "The start with 15",
-     "#proved-everysquare"
     ],
     [
      "What the first start with 10 misses",

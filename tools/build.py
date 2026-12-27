@@ -492,7 +492,8 @@ def results(boards, people):
             by = " ".join([also([f'<a href="#who-{w}">{e(people[w]["short"])}</a>' for w in r["by"]]), e(r.get("also", ""))]).strip()
             note = f'<small>{e(r["note"])}</small>' if "note" in r else ""
             extra = "<small>with compiled code</small>" if r["how"] == "native" else ""
-            body.append(f'<tr id="proved-{e(r["id"])}" data-how="{how}"><td>{e(r["says"])}{note}</td><td>{by}<small>{since(r["when"])}</small></td>'
+            was = "".join(f'<span id="proved-{e(w)}"></span>' for w in r.get("was", []))   # ids of entries that were merged into this one: old links still lead here
+            body.append(f'<tr id="proved-{e(r["id"])}" data-how="{how}"><td>{was}{e(r["says"])}{note}</td><td>{by}<small>{since(r["when"])}</small></td>'
                         f'<td class="how {r["how"]}"><b>{how}</b>{extra}</td><td class="refs">{"".join(link(u, x) for x, u in r["links"])}</td></tr>')
         body.append("</tbody>")
     return (f'<div class="choose" role="group" aria-label="How the proof was checked">{buttons}</div>\n'

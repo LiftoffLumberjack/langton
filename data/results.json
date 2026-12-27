@@ -148,17 +148,33 @@
     },
     {
      "id": "coverthirteen",
+     "was": [
+      "coverfourteen",
+      "everysquare"
+     ],
      "says": "13 black squares are enough to make the ant visit every square of the plane. Every square is visited between one and 12 times.",
      "by": [
       "payden"
      ],
      "when": "2026-12-27",
-     "how": "lean",
+     "how": "native",
      "also": "with OpenAI Codex",
      "links": [
       [
-       "The start, Lean proof and programs",
+       "13 squares: start, Lean proof and programs",
        "https://github.com/LiftoffLumberjack/langtons-ant-verification/tree/a884922fba245fbdceed1df11dccb74a337a000e/Thirteen"
+      ],
+      [
+       "14 squares: starts, Lean proofs and programs",
+       "https://github.com/LiftoffLumberjack/langtons-ant-verification/tree/d8b49566164f041a7d7fefd5ad083ee94b1346c6/Fourteen"
+      ],
+      [
+       "15 squares: preprint",
+       "https://projectdiderot.com/papers/81a84fab-8908-4a5d-8168-65761587f607"
+      ],
+      [
+       "15 squares: Lean proof and programs",
+       "https://github.com/LiftoffLumberjack/langtons-ant-verification/tree/0fa40981f132a683b465a10cf1723b7c35cc2732"
       ],
       [
        "First posted here",
@@ -169,61 +185,7 @@
        "#open-cover"
       ]
      ],
-     "note": "We have read the main statements of the Lean file, not built it. Its large checks use native_decide. A program of our own, written from scratch, confirms the claim for the whole plane: it finds the list of visits for every kind of place and checks that each visit follows from the one before. The author’s programs, outside Lean, also show that no start with 12 squares keeps 11 of these 13. A second program of our own confirms this too."
-    },
-    {
-     "id": "coverfourteen",
-     "says": "There are three starts with 14 black squares from which the ant visits every square of the plane. They were the first with fewer than 15.",
-     "by": [
-      "payden"
-     ],
-     "when": "2026-12-27",
-     "how": "lean",
-     "also": "with OpenAI Codex",
-     "links": [
-      [
-       "Starts, Lean proofs and programs",
-       "https://github.com/LiftoffLumberjack/langtons-ant-verification/tree/d8b49566164f041a7d7fefd5ad083ee94b1346c6/Fourteen"
-      ],
-      [
-       "First posted here",
-       "https://github.com/nasqret/langton/issues/1#issuecomment-8109733720"
-      ],
-      [
-       "The start with 13",
-       "#proved-coverthirteen"
-      ]
-     ],
-     "note": "The three starts come from offroad-ant’s starts with 11 black squares. Without the black square on (−12, −1) the first one has 13 squares, not the 13 of the entry above, and then the ant misses exactly one square of the plane, (−10, −2). We have read the main statements of the Lean file, not built it. Its large checks use native_decide. Our own program agrees for all four starts: in the square of 1,001 × 1,001 around the first square nothing else is missed."
-    },
-    {
-     "id": "everysquare",
-     "says": "From the start with 15 black squares the ant visits every square of the plane: the first one 13 times, every other one between one and 12 times. A single extra black square can end this, as far out as one likes. For each of the four diagonal directions there are infinitely many places for it, and exactly 174 steps after the ant meets it the highway begins.",
-     "by": [
-      "payden"
-     ],
-     "when": "2026-12-27",
-     "how": "lean",
-     "also": "with OpenAI Codex",
-     "links": [
-      [
-       "Preprint",
-       "https://projectdiderot.com/papers/81a84fab-8908-4a5d-8168-65761587f607"
-      ],
-      [
-       "Lean proof, programs and data",
-       "https://github.com/LiftoffLumberjack/langtons-ant-verification/tree/0fa40981f132a683b465a10cf1723b7c35cc2732"
-      ],
-      [
-       "First posted here",
-       "https://github.com/nasqret/langton/issues/1#issuecomment-8108760461"
-      ],
-      [
-       "The start",
-       "https://nasqret.github.io/langton/data/boards/15.json"
-      ]
-     ],
-     "note": "One place is (12, 17): the ant meets it at step 5,483 and leaves to the northeast. In eight other families of places the extra square only shifts the walk by a few steps, and the ant still visits everything. It is also proved that every number of black squares from 15 up has a start that covers the plane, and that for every k some start misses exactly k squares. We have read the main statements of the Lean file, not built it. Its large checks use native_decide. Our own program agrees with the numbers of visits out to 745 rows and columns, and with the first 41 places of all twelve families. Not in Lean: at least 3 of 32 single squares lead to the highway, in the long run over larger and larger boxes. We have not checked this bound. Within 50 rows and columns 10,098 of 10,186 do, and our own program finds the same numbers, for each direction as well."
+     "note": "Two steps came before it, both with a Lean proof: the known start with 15 squares, and then three starts with 14 that come from offroad-ant’s starts with 11. From the start with 15 one more black square, as far out as one likes, can send the ant off in any of the four diagonal directions, and exactly 174 steps after the ant meets it the highway begins. Every number of black squares from 15 up has a start that covers the plane. We have read the main statements in Lean, not built the files. A program of our own, written from scratch, confirms the 13 for the whole plane. For the 14 and the 15 our own simulations agree in large squares around the ant. The author’s programs, outside Lean, also show that no start with 12 squares keeps 11 of these 13, and a second program of ours confirms this."
     },
     {
      "id": "unvisited",
