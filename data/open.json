@@ -10,6 +10,7 @@
     "Cai's 12 cannot be shortened by taking two squares away and adding one. Taking three away and adding two is open in general. Baris Ari proved for two large groups of such starts that they all reach the highway.",
     "For 51 starts with 12 squares, Aether-254 took two squares away and added one on the way of the ant, and always came to the highway. Our own program confirms it. The starts with 11 and 10 squares are not near these, they share at most three squares with any of them.",
     "Aussiemini showed that a start with eight squares shares at most six with each of the three starts with nine, if the ant starts in the same place.",
+    "Payden Miller, with OpenAI Codex: if a start with eight squares ever makes the turns of one of the seven starts with nine, from turn 400 or an earlier one on for ever, then at that moment the two boards differ in at least four squares. For 9f and 9g one of these lies within 23 squares of the start. We confirm the second part and one step of the first.",
     "Henrique Balieiro took the first four squares of 164 known starts, thirteen different sets, and added four others in 65.7 billion ways, within limits that are named there.",
     "cyj-hashtag did the same with the first four squares of 9d to 9g, which are not among the thirteen. All 3,362,328,530 starts with eight squares that the ant reads by step 5,100, inside a square of 64 × 64, reach the highway.",
     "A search by cyj-hashtag with only the first three of these squares fixed uses a filter and found nothing either."
@@ -53,6 +54,10 @@
      "https://github.com/Aether-254/langtonsant/tree/main/research/small-starts"
     ],
     [
+     "Joining a start with nine, by Payden Miller",
+     "https://github.com/LiftoffLumberjack/langtons-ant-verification/blob/9fabf9b8f2e9891ed61905d11d624ec8e616d749/FourDifferences/Findings.md"
+    ],
+    [
      "A search for eight squares, by Henrique Balieiro",
      "https://github.com/henriquebalieiro/langton-ant-10-squares/blob/0f800d63a9d4305bd7c0290d707642234ae13b97/searches/README.md"
     ],
@@ -76,7 +81,7 @@
   {
    "id": "cover",
    "question": "How few black squares make the ant visit every square of the plane?",
-   "known": "13 are enough, as Payden Miller has proved with OpenAI Codex. On the highway the ant leaves most of the plane unvisited, so a start that ends there does not count, and up to four squares are too few. A growing spiral is not enough either: in our simulations the ant misses whole diagonal rows from almost every start with 9 to 12 black squares on this page. Payden Miller found the three exceptions, all among offroad-ant’s starts with 11 squares. From them the ant misses only the squares (−10, −2), (−3, 3) and (−2, 9). For the whole plane this is proved in Lean with compiled code, and our own program agrees in a square of 801 × 801. Aussiemini has searched near the 13: a start with at most 12 black squares, all within 10 of the ant, that shares ten or more of them does not visit every square. We have counted these 26,290,277 starts again and agree.",
+   "known": "13 are enough, as Payden Miller has proved with OpenAI Codex. On the highway the ant leaves most of the plane unvisited, so a start that ends there does not count, and up to four squares are too few. A growing spiral is not enough either: in our simulations the ant misses whole diagonal rows from almost every start with 9 to 12 black squares on this page. Payden Miller found the three exceptions, all among offroad-ant’s starts with 11 squares. From them the ant misses only the squares (−10, −2), (−3, 3) and (−2, 9). For the whole plane this is proved in Lean with compiled code, and our own program agrees in a square of 801 × 801. Aussiemini has searched near the 13: a start with at most 12 black squares, all within 10 of the ant, that shares ten or more of them does not visit every square. We have counted these 26,290,277 starts again and agree. A search backwards from 1,080,569,236 boards near one of the starts with 14 found none with 12 or fewer either, in a program by Aussiemini and in one of ours.",
    "settle": "A start with 12 or fewer black squares and a proof that the ant visits every square, or a proof that 12 are too few.",
    "links": [
     [
@@ -90,6 +95,10 @@
     [
      "Only three squares missed, by Payden Miller",
      "https://github.com/nasqret/langton/issues/1#issuecomment-8111844503"
+    ],
+    [
+     "Backwards from boards near a start with 14, by Aussiemini",
+     "https://github.com/nasqret/langton/issues/1#issuecomment-8124160083"
     ],
     [
      "12 squares near the 13, by Aussiemini",
