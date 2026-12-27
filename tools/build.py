@@ -691,7 +691,8 @@ def write(out, private):
     few = next((d for d in (ROOT / "few-squares", ROOT / "publish/few-squares") if d.exists()), None)
     if few:
         (out / "few-squares").mkdir(exist_ok=True)
-        shutil.copy(few / "four.pdf", out / "few-squares/four.pdf")
+        for name in ("four.pdf", "four-short.pdf"):
+            shutil.copy(few / name, out / "few-squares" / name)
     sizes = sizes_folder()
     if sizes:
         (out / "sizes").mkdir(exist_ok=True)

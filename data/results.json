@@ -750,6 +750,10 @@
        "few-squares/four.pdf"
       ],
       [
+       "Short formal version, 10 pages",
+       "few-squares/four-short.pdf"
+      ],
+      [
        "Programs and tests",
        "https://github.com/nasqret/langton/tree/main/few-squares"
       ],
