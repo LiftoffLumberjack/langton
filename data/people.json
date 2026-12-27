@@ -619,6 +619,24 @@
      "https://github.com/nasqret/langton/issues/1#issuecomment-8100774038"
     ]
    ]
+  },
+  {
+   "id": "payden",
+   "name": "Payden Miller",
+   "short": "Payden Miller",
+   "about": "LiftoffLumberjack on GitHub",
+   "role": "lower",
+   "did": "Started a project with OpenAI Codex on the start with 15 squares. It proves in Lean that the ant visits every square of the plane, and that one more black square, at places as far out as one likes, sends it off in any of the four diagonal directions.",
+   "links": [
+    [
+     "Preprint",
+     "https://projectdiderot.com/papers/81a84fab-8908-4a5d-8168-65761587f607"
+    ],
+    [
+     "GitHub",
+     "https://github.com/LiftoffLumberjack"
+    ]
+   ]
   }
  ]
 }
