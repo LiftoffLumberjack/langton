@@ -1,6 +1,32 @@
 {
  "leads": [
   {
+   "url": "https://github.com/henriquebalieiro/langton-ant-10-squares",
+   "title": "henriquebalieiro/langton-ant-10-squares",
+   "source": "GitHub repositories",
+   "seen": "2026-12-27T21:34:00Z",
+   "status": "new",
+   "best": 9,
+   "changed": "2026-12-27T21:30:29Z"
+  },
+  {
+   "url": "https://github.com/LiftoffLumberjack/langtons-ant-verification",
+   "title": "LiftoffLumberjack/langtons-ant-verification",
+   "source": "GitHub repositories",
+   "seen": "2026-12-27T21:34:00Z",
+   "status": "new",
+   "best": 9,
+   "changed": "2026-12-27T21:10:49Z"
+  },
+  {
+   "url": "https://github.com/nasqret/langton/issues/1#issuecomment-8130583551",
+   "title": "Answer by LiftoffLumberjack in our repository",
+   "source": "GitHub issues and answers to us",
+   "seen": "2026-12-27T21:34:00Z",
+   "status": "new",
+   "best": null
+  },
+  {
    "url": "https://github.com/oliverboersma/langtons-ant-4x4",
    "title": "oliverboersma/langtons-ant-4x4",
    "source": "GitHub repositories",
@@ -8,15 +34,6 @@
    "status": "new",
    "best": 12,
    "changed": "2026-12-27T20:38:58Z"
-  },
-  {
-   "url": "https://github.com/henriquebalieiro/langton-ant-10-squares",
-   "title": "henriquebalieiro/langton-ant-10-squares",
-   "source": "GitHub repositories",
-   "seen": "2026-12-27T20:46:14Z",
-   "status": "new",
-   "best": 9,
-   "changed": "2026-12-27T20:37:22Z"
   },
   {
    "url": "https://github.com/nasqret/langton/issues/1#issuecomment-8129541917",
@@ -33,15 +50,6 @@
    "seen": "2026-12-27T19:23:12Z",
    "status": "new",
    "best": null
-  },
-  {
-   "url": "https://github.com/LiftoffLumberjack/langtons-ant-verification",
-   "title": "LiftoffLumberjack/langtons-ant-verification",
-   "source": "GitHub repositories",
-   "seen": "2026-12-27T19:09:48Z",
-   "status": "new",
-   "best": 9,
-   "changed": "2026-12-27T19:06:23Z"
   },
   {
    "url": "https://github.com/hggy6frdch-hue/langton-wall-memory",
