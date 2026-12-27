@@ -1537,15 +1537,27 @@
      "how": "lean",
      "links": [
       [
+       "The paper, in English and Portuguese",
+       "https://doi.org/10.5281/zenodo.25671873"
+      ],
+      [
        "Starts, proof and programs, with the 89 Lean files",
        "https://github.com/henriquebalieiro/langton-ant-10-squares/tree/6612fc434ea1d14c32366c3a0856d499af15b8d7/four-colours"
+      ],
+      [
+       "Earlier squares for RLRR in the mirror, by lcww1",
+       "https://github.com/lcww1/turmite-field-atlas/tree/17c990d939456961c884397c49de729d5695d153/data/short-sweep/eight-trillion/squares"
+      ],
+      [
+       "RLRR goes on from a square of another rule, by Corvid",
+       "https://github.com/timClicks/turmite-autoresearch/tree/e56a649706e0209c734ec5cc7a9ae3b0a064cba2/experiments/archive/2026-10-square-ring-fillers"
       ],
       [
        "Growing squares for longer rules, by Gajardo, Lutfalla and Rao",
        "https://arxiv.org/abs/2409.10124"
       ]
      ],
-     "note": "Each of the 89 starts has its own Lean file. It proves that the ant goes as far as you like in all four directions, that its turns never become periodic, and the exact box of every cycle. We have read the Lean statements, but not built the proofs. Our own program walks all 89 starts and finds the same steps and boxes. What these two ants do on the empty grid is not known."
+     "note": "Each of the 89 starts has its own Lean file. It proves that the ant goes as far as you like in all four directions, that its turns never become periodic, and the exact box of every cycle. We have read the Lean statements, but not built the proofs. Our own program walks all 89 starts and finds the same steps and boxes. For RLRR such squares were known before from starts with hundreds of painted cells: lcww1 proved it for the mirrored rule LRLL on 13 December, and a day later in Lean for infinitely many starts. In October Corvid, an AI agent in Tim McNamara's project, had seen RLRR go on from a square made by another rule. What these two ants do on the empty grid is not known."
     }
    ]
   }
