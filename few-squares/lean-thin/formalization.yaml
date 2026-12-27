@@ -1,0 +1,77 @@
+version: "v0.4"
+
+project:
+  name: "Thin walks of Langton's ant"
+  description: >-
+    A Lean proof that a question about infinitely many starts of Langton's ant is answered by a program that always
+    ends. A walk is r-thin if among the squares that the ant leaves one cannot choose more than r with no two on a
+    common diagonal. For all numbers K and r an explicit program says yes if and only if every start with at most K
+    black squares has an r-thin walk that ends on the highway. Also proved: a walk is thin for some r if and only if it
+    repeats itself in the end, moved along a diagonal. The theorems give no r: a no can mean that r is too small, and
+    whether one r is enough for all starts with at most K black squares is not proved for any K above 0. The program
+    is far too slow to be run in practice.
+  authors: ["Bartosz Naskręcki"]
+  license: "MIT"
+  responsible_maintainers: ["Bartosz Naskręcki"]
+
+classification:
+  arxiv: ["cs.DM", "math.DS"]
+  msc2020: ["37B15", "68Q80", "68V20"]
+
+sources:
+  - title: "Thin walks of Langton's ant: a test that always ends"
+    authors: ["Bartosz Naskręcki"]
+    type: original-proof
+    location: "https://github.com/nasqret/langton/tree/main/few-squares/lean-thin"
+    relationship: other
+    note: >-
+      The theorems are first presented by this formalization. README.md gives a sketch of the proof.
+
+related_formalizations: []
+
+status:
+  scope: >-
+    Four theorems are fully proved, with no hypotheses beyond those that Challenge.lean shows: test_iff,
+    highway_of_test, thin_iff_repeats and thin_of_highway. They hold for all numbers K and r. Not proved: that for a
+    given K above 0 some r makes the answer yes. No run of the test is claimed.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  # only the standard ones: propext, Quot.sound, Classical.choice
+  axioms: []
+
+automation:
+  methods:
+    - method: agent
+      models: ["Claude Opus 5.6", "OpenAI Codex (GPT-6)"]
+      framework: "Claude Code, OpenAI Codex"
+      tool_setup: >-
+        Agents found the proof and wrote all Lean files. Lean 4.37.1 without Mathlib or any other package. Short runs
+        on a laptop, the full build and the comparator on a cluster. Codex wrote the proof of test_iff on paper and the
+        Lean proof that two halves of a walk can be glued together (CutProof). Claude Code checked the proof on paper,
+        added the converse in thin_iff_repeats, and wrote the other Lean files.
+      prompting_notes: >-
+        The human asked whether the question for a given number of black squares is a finite computation, and asked for a
+        formal proof of such a reduction.
+  notes: "The proof was written on paper and read by a second agent before the formalization."
+
+fidelity:
+  divergences: >-
+    There is no published text to compare with. Conventions: (1) every start has the ant on (0, 0), facing north.
+    (2) A start is a list of squares; its length counts repetitions, which does no harm. (3) Highway means: from some
+    step on the ant reads the colours that the ant on the empty grid reads from step 9,977 on; reference_period and
+    reference_moves in ThinWalks/Period.lean say that these repeat after 104 steps with the shift (-2, -2). (4) The
+    constants in the test are chosen for a short proof and not for speed.
+
+review:
+  status: "unchecked"
+  reviewers: []
+  notes: >-
+    Machine checks: lake build, and lake comparator --paranoid with six kernels, but without the sandbox.
+
+alignment:
+  namespace: "ThinWalks"
+  statements:
+    - {source: "README, the theorems", lean: "ThinWalks.test_iff", module: "Challenge", status: "proved"}
+    - {source: "README, the theorems", lean: "ThinWalks.highway_of_test", module: "Challenge", status: "proved"}
+    - {source: "README, the theorems", lean: "ThinWalks.thin_iff_repeats", module: "Challenge", status: "proved"}
+    - {source: "README, the theorems", lean: "ThinWalks.thin_of_highway", module: "Challenge", status: "proved"}

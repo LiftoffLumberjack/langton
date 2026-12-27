@@ -14,7 +14,7 @@ from ant import walk  # noqa: E402
 PEOPLE = {p["id"]: p for p in json.loads((ROOT / "data/people.json").read_text())["people"]}
 BOARDS = [b for b in json.loads((ROOT / "data/boards.json").read_text())["boards"] if b["visibility"] == "public"]
 LOCAL = re.compile(r"#[a-z]+|sizes/(proof/)?")
-PLACES = ({f"#proved-{r['id']}" for t in json.loads((ROOT / "data/results.json").read_text())["topics"] for r in t["results"]}
+PLACES = ({"few-squares/four.pdf"} | {f"#proved-{r['id']}" for t in json.loads((ROOT / "data/results.json").read_text())["topics"] for r in t["results"]}
           | {f"#open-{q['id']}" for q in json.loads((ROOT / "data/open.json").read_text())["open"]})
 
 
@@ -98,7 +98,7 @@ class Lists(unittest.TestCase):
         row = build.proved([*BOARDS, new])["topics"][0]["results"][1]
         self.assertEqual((row["says"], row["also"], row["how"]), (f"{build.words(low)} black squares are enough.", "Somebody", "program"))
         first = build.asked([*BOARDS, new])["open"][0]
-        self.assertIn(f"between 4 and {low}", first["known"])
+        self.assertIn(f"between 5 and {low}", first["known"])
         self.assertIn(f"{low - 1} or fewer", first["settle"])
 
 

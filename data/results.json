@@ -726,6 +726,40 @@
      "top": true
     },
     {
+     "id": "upfour",
+     "says": "Every start with at most four black squares, wherever the squares lie.",
+     "by": [
+      "naskrecki"
+     ],
+     "when": "2026-12-27",
+     "how": "program",
+     "top": true,
+     "links": [
+      [
+       "Article",
+       "few-squares/four.pdf"
+      ],
+      [
+       "Programs and tests",
+       "https://github.com/nasqret/langton/tree/main/few-squares"
+      ],
+      [
+       "The parts proved in Lean",
+       "https://github.com/nasqret/langton/tree/main/few-squares/lean"
+      ],
+      [
+       "Its reduction theorem in Lean",
+       "https://github.com/nasqret/langton/tree/main/few-squares/lean-thin"
+      ],
+      [
+       "The open question",
+       "#open-smallest"
+      ]
+     ],
+     "also": "with Claude Code",
+     "note": "A square may lie as far out as one likes, so there are infinitely many starts. One walk can speak for many distances: take a strip between two diagonal lines that at the start holds neither a black square nor the ant. If the ant crosses both lines in the same way, the strip can be taken out or repeated (the article has the exact conditions). The programs do the rest case by case, most of it on graphics cards. A slightly narrower form of the reduction to finitely many cases is proved in Lean, the computation is not. Several AI agents tested the argument and the programs. They found mistakes in earlier versions. These were repaired, and what they could change was run again, or counted to make no difference. The last one read the final proof, programs and outputs. The article says what it found. For three squares the slowest ride agrees with the exact formula of Qunxing. We know of no review by a person yet."
+    },
+    {
      "id": "six",
      "says": "Up to six black squares in the 13 × 13 square around the ant, after at most 422,491 steps. These are 30,697,042,546 patterns.",
      "by": [
@@ -858,8 +892,8 @@
        "https://github.com/nasqret/langton/issues/1#issuecomment-8096607971"
       ],
       [
-       "The open question",
-       "#open-four"
+       "The proof for four squares",
+       "#proved-upfour"
       ],
       [
        "The paper by Henrique Balieiro",

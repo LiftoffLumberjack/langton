@@ -1,0 +1,24 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "AntSurgery.reference_period",
+    "AntSurgery.reference_moves",
+    "AntSurgery.tree_highway",
+    "AntSurgery.strip_along",
+    "AntSurgery.clean",
+    "AntSurgery.retreat",
+    "AntSurgery.close_has",
+    "AntSurgery.fair_start",
+    "AntSurgery.fair_close",
+    "AntSurgery.fair_longer",
+    "AntSurgery.box",
+    "AntSurgery.ending"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

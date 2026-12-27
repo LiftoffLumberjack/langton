@@ -314,7 +314,7 @@ def slot(r, people, inner):
 def road(rows, boards, people):
     """The first numbers: always a highway, unknown, and from the record on a start for each."""
     have, best = {r["count"]: r for r in rows}, rows[0]["count"]
-    proved = {0: ("Empty grid", None), 1: ("ke", "Hao Ke"), 2: ("imfinn", "imfinn"), 3: ("qunxing", "Qunxing")}
+    proved = {0: ("Empty grid", None), 1: ("ke", "Hao Ke"), 2: ("imfinn", "imfinn"), 3: ("qunxing", "Qunxing"), 4: ("naskrecki", "Naskręcki")}
     cells = []
     for n in range(ROAD):
         if n in proved:
@@ -323,13 +323,13 @@ def road(rows, boards, people):
             cells.append(f'<li class="done"><i></i><b>{n}</b><span>{who}</span></li>')
         elif n < best:
             cells.append(f'<li class="open"><i></i><b>{n}</b><span>Free</span></li>')
-    free = words(best - 4).lower()
-    smaller = "place is" if best == 5 else "places are"
+    free = words(best - 5).lower()
+    smaller = "place is" if best == 6 else "places are"
     return (f'<ol class="road" style="--n:{len(cells)}">{"".join(cells)}</ol>\n'
-            f'  <div class="under" style="--free:{len(cells) - 4}fr"><div><p><b>Always a highway.</b> Proved for one black square by Hao Ke, for two by imfinn and for three by Qunxing.</p>'
+            f'  <div class="under" style="--free:{len(cells) - 5}fr"><div><p><b>Always a highway.</b> Proved for one black square by Hao Ke, for two by imfinn, for three by Qunxing and for four on this page (<a href="#proved-upfour">article and programs</a>).</p>'
             f'<p><b>From {best} up.</b> Every number has a start that never builds a highway. <a href="#first">See the first one for each number</a></p></div>\n'
             f'  <div class="invite"><h3>These {free} {smaller} free</h3>'
-            f"<p>Nobody has published a start with 4 to {best - 1} black squares that avoids the highway, or a proof that there is none. "
+            f"<p>Nobody has published a start with 5 to {best - 1} black squares that avoids the highway, or a proof that there is none. "
             f"Find one and the place carries your name.</p>"
             f"<p>Two hints: it does not fit into a 5 × 5 square together with the ant ({link(people['boersma']['links'][0][1], 'proof')}). "
             f"With six squares or fewer, it does not fit into the 13 × 13 box around the ant, and with seven or eight not into the 11 × 11 box ({link(people['tomarigi']['links'][0][1], 'computer counts')}).</p>"
@@ -688,6 +688,10 @@ def write(out, private):
     out.mkdir(parents=True, exist_ok=True)
     (out / "index.html").write_text(page(boards, people, private))
     (out / ".nojekyll").write_text("")
+    few = next((d for d in (ROOT / "few-squares", ROOT / "publish/few-squares") if d.exists()), None)
+    if few:
+        (out / "few-squares").mkdir(exist_ok=True)
+        shutil.copy(few / "four.pdf", out / "few-squares/four.pdf")
     sizes = sizes_folder()
     if sizes:
         (out / "sizes").mkdir(exist_ok=True)

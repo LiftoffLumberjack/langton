@@ -1,0 +1,16 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "ThinWalks.test_iff",
+    "ThinWalks.highway_of_test",
+    "ThinWalks.thin_iff_repeats",
+    "ThinWalks.thin_of_highway"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

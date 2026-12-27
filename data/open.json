@@ -4,7 +4,7 @@
   {
    "id": "smallest",
    "question": "How few black squares can avoid the highway?",
-   "known": "The smallest known start has {best}. Every number from {best} up works. With up to three black squares the ant always reaches the highway. So the answer is between 4 and {best}. If four, five or six squares are enough, one of them lies more than six squares away from the ant, along a row or a column. With seven or eight squares one lies more than five away. The searches below found no start with eight squares, but they are not a proof.",
+   "known": "The smallest known start has {best}. Every number from {best} up works. With up to four black squares the ant always reaches the highway. So the answer is between 5 and {best}. If five or six squares are enough, one of them lies more than six squares away from the ant, along a row or a column. With seven or eight squares one lies more than five away. The searches below found no start with eight squares, but they are not a proof.",
    "tried": [
     "Kenichi Osaki ran all starts closer to the ant than that, and now counts the 13 × 13 square with up to six black squares and the ant on any of its squares.",
     "Cai's 12 cannot be shortened by taking two squares away and adding one. Taking three away and adding two is open in general. Baris Ari proved for two large groups of such starts that they all reach the highway.",
@@ -16,6 +16,10 @@
    ],
    "settle": "A start with {below} or fewer, or a proof that there is none.",
    "links": [
+    [
+     "Up to four squares",
+     "#proved-upfour"
+    ],
     [
      "The free places",
      "#standing"
@@ -72,7 +76,7 @@
   {
    "id": "cover",
    "question": "How few black squares make the ant visit every square of the plane?",
-   "known": "13 are enough, as Payden Miller has proved with OpenAI Codex. On the highway the ant leaves most of the plane unvisited, so a start that ends there does not count, and up to three squares are too few. A growing spiral is not enough either: in our simulations the ant misses whole diagonal rows from almost every start with 9 to 12 black squares on this page. Payden Miller found the three exceptions, all among offroad-ant’s starts with 11 squares. From them the ant misses only the squares (−10, −2), (−3, 3) and (−2, 9). For the whole plane this is proved in Lean with compiled code, and our own program agrees in a square of 801 × 801. Aussiemini has searched near the 13: a start with at most 12 black squares, all within 10 of the ant, that shares ten or more of them does not visit every square. We have counted these 26,290,277 starts again and agree.",
+   "known": "13 are enough, as Payden Miller has proved with OpenAI Codex. On the highway the ant leaves most of the plane unvisited, so a start that ends there does not count, and up to four squares are too few. A growing spiral is not enough either: in our simulations the ant misses whole diagonal rows from almost every start with 9 to 12 black squares on this page. Payden Miller found the three exceptions, all among offroad-ant’s starts with 11 squares. From them the ant misses only the squares (−10, −2), (−3, 3) and (−2, 9). For the whole plane this is proved in Lean with compiled code, and our own program agrees in a square of 801 × 801. Aussiemini has searched near the 13: a start with at most 12 black squares, all within 10 of the ant, that shares ten or more of them does not visit every square. We have counted these 26,290,277 starts again and agree.",
    "settle": "A start with 12 or fewer black squares and a proof that the ant visits every square, or a proof that 12 are too few.",
    "links": [
     [
@@ -96,30 +100,6 @@
    "working": [
     "payden",
     "aussiemini"
-   ]
-  },
-  {
-   "id": "four",
-   "question": "Do four black squares always lead to the highway?",
-   "known": "Three do. If the ant never reads one of the four, that square can be dropped, so only starts that use all four are left. In the 21 × 21 square around the ant there is no exception. Henrique Balieiro also ran 15.1 billion starts along the ant's way, most of them with a square outside that area, and all of them reach the highway. Our own program confirms it.",
-   "settle": "A proof for every position, or one start with four squares that avoids the highway.",
-   "links": [
-    [
-     "Four squares near the ant",
-     "#proved-around"
-    ],
-    [
-     "15.1 billion starts, by Henrique Balieiro",
-     "#proved-fourway"
-    ],
-    [
-     "What remains, in Chinese",
-     "https://github.com/Mutsu-Saki-841/Langton-Highway/blob/main/guide/open-problems.md"
-    ]
-   ],
-   "asked": "qunxing",
-   "working": [
-    "balieiro"
    ]
   },
   {
@@ -605,6 +585,16 @@
    "link": [
     "Result",
     "#proved-double"
+   ]
+  },
+  {
+   "question": "Do four black squares always lead to the highway?",
+   "answer": "Yes.",
+   "text": "A computer check covers every position of up to four squares. No person has reviewed it yet.",
+   "when": "2026-12-27",
+   "link": [
+    "Article",
+    "few-squares/four.pdf"
    ]
   }
  ]

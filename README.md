@@ -66,11 +66,11 @@ or your question is missing, please write in the
 ## A start for every number
 
 [The first start for each number of squares](https://nasqret.github.io/langton/#first)
-has one place for every number from 0 to 741. Zero to three black squares always
+has one place for every number from 0 to 741. Zero to four black squares always
 lead to the highway. From 9 on every place is taken, by the first start published
 with exactly that number or, where we found none, by one we built. Each of those
 is the smallest board on its whole walk, and each of its squares is needed.
-**The places from 4 to 8 are free.** Find a start for one of them, or an earlier
+**The places from 5 to 8 are free.** Find a start for one of them, or an earlier
 one for any other place, and it goes to you: please
 [open an issue](https://github.com/nasqret/langton/issues/new).
 
@@ -98,6 +98,7 @@ corrections, questions.
 | `data/delay.json` | a start by Nova and Wren that holds off the highway for 4,500,814 steps, as a drawing, under CC BY 4.0 |
 | `data/race.json`, `people.json`, `links.json` | the timeline, the people, further links |
 | `data/leads.json` | pages found by the web sweep |
+| `few-squares/` | every start with at most four black squares ends on the highway: article, programs, tests |
 | `tools/fold.py` | the checking program (Python, standard library only) |
 | `tools/highway.py` | proves that a start ends on the highway, from a file in the [common format](https://github.com/oliverboersma/langtons-ant-4x4/blob/main/certificates/FORMAT.md) |
 | `tools/walls.py` | twelve walls that the ant can rebuild lap after lap, six of them by Aether-254, and a check |

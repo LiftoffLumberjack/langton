@@ -1,0 +1,116 @@
+version: "v0.4"
+
+project:
+  name: "Surgery for Langton's ant"
+  description: >-
+    Lean proofs of the lemmas behind a computer-assisted proof that Langton's ant ends on the highway from every
+    start with at most four black squares. If the ant crosses two parallel diagonal lines in the same way, the strip
+    between them can be taken out or repeated any number of times without changing the end of the walk. With this,
+    one finite walk decides infinitely many starts. Also proved: a criterion for lines that are crossed only on
+    highways, the lemmas on nodes with fewer squares and on common limits, a finite test that a family of starts
+    lies in the union of others, a finite criterion for the end of a walk, and that one walk decides a family with any
+    number of gaps along both axes, if the reasons are equal lists and clean zones, or clean zones and gaps without
+    contact. From this follows a form of the reduction theorem of the article (Theorem B), for every number K of squares:
+    if a finite list of nodes fulfils certain conditions, the ant ends on the highway from every start with at most K
+    black squares. The conditions speak of finitely many steps and finitely many points only. No list of nodes has been
+    shown to fulfil them in Lean, not even for K = 1. The computation itself, about 4.6 million million walks, is not
+    formalized, nor are equal lists next to a gap without contact in one node. So the theorem on four squares is not
+    proved in Lean.
+  authors: ["Bartosz Naskręcki"]
+  license: "MIT"
+  responsible_maintainers: ["Bartosz Naskręcki"]
+
+classification:
+  arxiv: ["cs.DM", "math.DS"]
+  msc2020: ["37B15", "68Q80", "68V20"]
+
+sources:
+  - title: "Every start of Langton's ant with at most four black squares builds the highway"
+    authors: ["Bartosz Naskręcki"]
+    type: paper
+    location: "https://nasqret.github.io/langton/few-squares/four.pdf"
+    relationship: formalizes
+    note: >-
+      The names are the labels in the source of the article. In Challenge.lean: the step from the tree of starts to all
+      starts (after lem:tree), lem:strip (the end of the walk), lem:clean, lem:retreat, lem:fair, lem:box and lem:end.
+      Proved in the development and not listed there: lem:new (fresh), lem:contact, lem:order, lem:ends, lem:cleanorder,
+      lem:persist, lem:child, lem:mixed and lem:long (parts 1 and 3), and prop:settled for the reasons "lists" and
+      "clean zone" (many, decides_of_ready, highway_of_clean) and for "no contact" and "clean zone"
+      (highway_of_reasons, new_of_reasons), some of them in a weaker form; the table in README.md says for every
+      statement what is missing. The finite facts from which the reasons follow are structures with a decision
+      procedure: Facts for "no contact" and "clean zone", NodeFacts for "lists" and "clean zone". For each of them one
+      infinite family with two squares is checked by the kernel (Example, ListExample). Theorem B (thm:B) is
+      Certified.highway in Sheets.lean, for nodes with the reasons "no contact" and "clean zone" or "lists" and "clean
+      zone". That a split node lies in later nodes and that the nodes contain every start with a next square are
+      checks at finitely many points, by lem:box. The step before it is tree_highway_of in NodeTree.lean, where these
+      are hypotheses on whole families. Clean values are defined with one step more than in the article (README.md,
+      "Clean values"). Not formalized: lem:passages, part 2 of lem:mixed and lem:long, prop:settled with all kinds of
+      reasons at once, the programs, and the theorem on four squares, which is a computation.
+
+related_formalizations: []
+
+status:
+  scope: >-
+    Twelve theorems are fully proved, with no hypotheses beyond those that Challenge.lean shows: reference_period,
+    reference_moves, tree_highway, strip_along, clean, retreat, close_has, fair_start, fair_close, fair_longer, box
+    and ending. Outside of Challenge.lean, Certified.highway is fully proved: a finite list of nodes that fulfils the
+    structure Certified K proves that the ant ends on the highway from every start with at most K black squares.
+    Certified K speaks of finitely many steps and finitely many points. It is weaker than Theorem B of the article in
+    these points. A node that needs the reasons "no contact" and "lists" at once must be split. A gap has one zone for
+    all its changes, and it is changed without contact either always or never. Certified has no decision procedure as a
+    whole, because the patches have to be given; for given patches there is one. No list of nodes has been shown to
+    fulfil Certified in Lean, not even for K = 1. Not formalized: the computation over all starts with four squares and
+    the programs that do it (small examples are checked, for two squares).
+  sorry_count: 0
+  sorry_in_definitions: 0
+  # only the standard ones: propext, Quot.sound, Classical.choice
+  axioms: []
+
+automation:
+  methods:
+    - method: agent
+      models: ["Claude Opus 5.6", "OpenAI Codex (GPT-6)"]
+      framework: "Claude Code, OpenAI Codex"
+      tool_setup: >-
+        Agents wrote all Lean files. Lean 4.37.1 without Mathlib or any other package. Short runs on a laptop, the
+        full build and the comparator on a cluster. Codex wrote the proofs behind strip and clean (CutProof, Records,
+        Strip, Clock, CleanZone) and the certificates (Finish, Reduction, Grid, Certificate, Rays, Calendar), Claude
+        Code the other files. Sides, Contact, Fresh, Cross, Many, Zones, Nodes, Windows, NoContact, Reasons,
+        Facts, Example, ListFacts, ListExample, NodeTree, NodeExample, Sheets and SheetExample use the files of Codex, and
+        Books follows a plan of Codex.
+      prompting_notes: "The human chose the question, the priority of the formalization and the registry."
+  notes: "The statements were fixed in Challenge.lean before the proofs."
+
+fidelity:
+  divergences: >-
+    (1) Every start has the ant on (0, 0), facing north. (2) Highway means: from some step on the ant reads the
+    colours that the ant on the empty grid reads from step 9,977 on; reference_period and reference_moves say that
+    these repeat after 104 steps with the shift (-2, -2). (3) strip_along covers both axes and both sides by two
+    signs; the ant is below the strip in the direction of the signs. It states the end of the walk, not the order of
+    the pieces. (4) clean asks only for turns that repeat after 104 steps with a diagonal shift, not for the turns
+    of the highway; because lists may be infinite, it says that their first m entries agree from some step on.
+    (5) retreat asks for finite lists, for lines inside of the part and for a first square of the ant outside of it.
+    (6) In the lemmas on common limits a start is given by the number of periods that each gap loses, a negative
+    number for a longer gap, and that no limit names a gap twice or names none is the hypothesis Sets.
+
+review:
+  status: "unchecked"
+  reviewers: []
+  notes: >-
+    Machine checks: lake build, and lake comparator --paranoid with six kernels, but without the sandbox.
+
+alignment:
+  namespace: "AntSurgery"
+  statements:
+    - {source: "the highway", lean: "AntSurgery.reference_period", module: "Challenge", status: "proved"}
+    - {source: "the highway", lean: "AntSurgery.reference_moves", module: "Challenge", status: "proved"}
+    - {source: "after lem:tree", lean: "AntSurgery.tree_highway", module: "Challenge", status: "proved"}
+    - {source: "lem:strip (3)", lean: "AntSurgery.strip_along", module: "Challenge", status: "proved"}
+    - {source: "lem:clean", lean: "AntSurgery.clean", module: "Challenge", status: "proved"}
+    - {source: "lem:retreat", lean: "AntSurgery.retreat", module: "Challenge", status: "proved"}
+    - {source: "lem:fair (1)", lean: "AntSurgery.close_has", module: "Challenge", status: "proved"}
+    - {source: "lem:fair (1)", lean: "AntSurgery.fair_start", module: "Challenge", status: "proved"}
+    - {source: "lem:fair (1)", lean: "AntSurgery.fair_close", module: "Challenge", status: "proved"}
+    - {source: "lem:fair (2)", lean: "AntSurgery.fair_longer", module: "Challenge", status: "proved"}
+    - {source: "lem:box", lean: "AntSurgery.box", module: "Challenge", status: "proved"}
+    - {source: "lem:end", lean: "AntSurgery.ending", module: "Challenge", status: "proved"}

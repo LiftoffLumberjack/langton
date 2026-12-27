@@ -3,6 +3,14 @@
  "new": [
   {
    "when": "2026-12-27",
+   "says": "Four black squares always lead to the highway, wherever they lie.",
+   "by": [
+    "naskrecki"
+   ],
+   "link": "#proved-upfour"
+  },
+  {
+   "when": "2026-12-27",
    "says": "A new kind of spiral: it takes two laps to grow, and its laps cross each other for ever.",
    "by": [
     "gundersen"
@@ -61,11 +69,12 @@
    "link": "#first"
   },
   {
-   "says": "Up to three black squares are never enough, wherever they lie.",
+   "says": "Up to four black squares are never enough, wherever they lie.",
    "by": [
-    "qunxing"
+    "qunxing",
+    "naskrecki"
    ],
-   "link": "#proved-three"
+   "link": "#proved-upfour"
   },
   {
    "says": "No highway repeats in fewer than 104 steps, and only the known one in exactly 104.",
