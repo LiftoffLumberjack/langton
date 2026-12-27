@@ -1,6 +1,30 @@
 {
  "leads": [
   {
+   "url": "https://github.com/cyj-hashtag/langtons-ant",
+   "title": "cyj-hashtag/langtons-ant",
+   "source": "GitHub repositories",
+   "seen": "2026-12-27T16:17:21Z",
+   "status": "new",
+   "best": null
+  },
+  {
+   "url": "https://github.com/nasqret/langton/issues/1#issuecomment-8124160083",
+   "title": "Answer by Aussiemini in our repository",
+   "source": "GitHub issues and answers to us",
+   "seen": "2026-12-27T16:17:21Z",
+   "status": "new",
+   "best": 11
+  },
+  {
+   "url": "https://github.com/nasqret/langton/issues/1#issuecomment-8124010722",
+   "title": "Answer by cyj-hashtag in our repository",
+   "source": "GitHub issues and answers to us",
+   "seen": "2026-12-27T16:17:21Z",
+   "status": "new",
+   "best": null
+  },
+  {
    "url": "https://github.com/Aether-254/langtonsant",
    "title": "Aether-254/langtonsant",
    "source": "GitHub repositories",
