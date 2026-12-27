@@ -72,7 +72,7 @@
   {
    "id": "cover",
    "question": "How few black squares make the ant visit every square of the plane?",
-   "known": "13 are enough, as Payden Miller has proved with OpenAI Codex. On the highway the ant leaves most of the plane unvisited, so a start that ends there does not count, and up to three squares are too few. A growing spiral is not enough either: in our simulations the ant misses whole diagonal rows from almost every start with 9 to 12 black squares on this page. Payden Miller found the three exceptions, all among offroad-ant’s starts with 11 squares. From them the ant misses only the squares (−10, −2), (−3, 3) and (−2, 9). For the whole plane this is proved in Lean with compiled code, and our own program agrees in a square of 801 × 801.",
+   "known": "13 are enough, as Payden Miller has proved with OpenAI Codex. On the highway the ant leaves most of the plane unvisited, so a start that ends there does not count, and up to three squares are too few. A growing spiral is not enough either: in our simulations the ant misses whole diagonal rows from almost every start with 9 to 12 black squares on this page. Payden Miller found the three exceptions, all among offroad-ant’s starts with 11 squares. From them the ant misses only the squares (−10, −2), (−3, 3) and (−2, 9). For the whole plane this is proved in Lean with compiled code, and our own program agrees in a square of 801 × 801. Aussiemini has searched near the 13: a start with at most 12 black squares, all within 10 of the ant, that shares ten or more of them does not visit every square. We have counted these 26,290,277 starts again and agree.",
    "settle": "A start with 12 or fewer black squares and a proof that the ant visits every square, or a proof that 12 are too few.",
    "links": [
     [
@@ -86,11 +86,16 @@
     [
      "Only three squares missed, by Payden Miller",
      "https://github.com/nasqret/langton/issues/1#issuecomment-8111844503"
+    ],
+    [
+     "12 squares near the 13, by Aussiemini",
+     "https://github.com/nasqret/langton/issues/1#issuecomment-8114009133"
     ]
    ],
    "asked": "naskrecki",
    "working": [
-    "payden"
+    "payden",
+    "aussiemini"
    ]
   },
   {
