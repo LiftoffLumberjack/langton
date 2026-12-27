@@ -1256,6 +1256,35 @@
      "note": "We checked both parts with programs of our own. One repeats the argument for every q. The other ran the first family for q = 0 to 150 and 43 rows of one to eight boards directly. Everything agrees. The second note looks at the ground that the thirteenth return leaves behind. Five known kinds of regular walks can cross it in 23 ways, and none of them comes back. Any other regular walk that reads the middle of this ground must move by a multiple of 32 columns and 32 rows in each of its periods. Our own programs find the same. Aussiemini also proved that a walk that repeats on this ground needs at least 10 steps for every diagonal it moves forward. With a sharper count of the detours behind the front, two programs of our own get 11. The arguments are not in Lean and have not been refereed. Whether one moving square can cause any number of returns is open."
     },
     {
+     "id": "onemore",
+     "says": "Almost every single extra square, for two starts that make the ant visit the whole plane. Take the one with 13 or the one with 15 black squares and make one more white square black, chosen at random in the square of radius R around the ant. As R grows, the chance of the highway tends to 1. From R = 1,000,000 on it is above 99.84 percent.",
+     "by": [
+      "payden"
+     ],
+     "when": "2026-12-27",
+     "how": "native",
+     "also": "with OpenAI Codex",
+     "links": [
+      [
+       "Paper",
+       "https://github.com/LiftoffLumberjack/langtons-ant-verification/blob/d5c4aa2460c195c5568581a67160a85c38af0cb0/DensityOne/Ant-Density-One.pdf"
+      ],
+      [
+       "Lean statements",
+       "https://github.com/LiftoffLumberjack/langtons-ant-verification/blob/d5c4aa2460c195c5568581a67160a85c38af0cb0/DensityOne/DensityOne.lean"
+      ],
+      [
+       "Lean proof and programs",
+       "https://github.com/LiftoffLumberjack/langtons-ant-verification/tree/d5c4aa2460c195c5568581a67160a85c38af0cb0/DensityOne"
+      ],
+      [
+       "Without the extra square",
+       "#proved-coverthirteen"
+      ]
+     ],
+     "note": "So one black square is nearly always enough to turn a walk that visits every square into a highway. The exceptions lie in strips along the axes and the diagonals, and their number grows only in proportion to R. Which squares they are exactly is open. We ran the whole Lean proof again on a second machine, and it passes."
+    },
+    {
      "id": "random",
      "says": "Most sparse random starts. Put R black squares at random into the square of radius R around the ant. As R grows, the chance of the highway stays above 93 percent.",
      "by": [
