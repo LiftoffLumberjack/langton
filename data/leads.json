@@ -4,19 +4,52 @@
    "url": "https://github.com/LiftoffLumberjack/langtons-ant-verification",
    "title": "LiftoffLumberjack/langtons-ant-verification",
    "source": "GitHub repositories",
-   "seen": "2026-12-27T17:13:50Z",
+   "seen": "2026-12-27T18:08:44Z",
    "status": "new",
    "best": 9,
-   "changed": "2026-12-27T16:24:54Z"
+   "changed": "2026-12-27T17:56:08Z"
+  },
+  {
+   "url": "https://github.com/oliverboersma/langtons-ant-4x4",
+   "title": "oliverboersma/langtons-ant-4x4",
+   "source": "GitHub repositories",
+   "seen": "2026-12-27T18:08:44Z",
+   "status": "new",
+   "best": 12,
+   "changed": "2026-12-27T17:54:33Z"
   },
   {
    "url": "https://github.com/hggy6frdch-hue/langton-wall-memory",
    "title": "hggy6frdch-hue/langton-wall-memory",
    "source": "GitHub repositories",
-   "seen": "2026-12-27T17:13:50Z",
+   "seen": "2026-12-27T18:08:44Z",
    "status": "new",
    "best": 19,
-   "changed": "2026-12-27T16:46:17Z"
+   "changed": "2026-12-27T18:05:50Z"
+  },
+  {
+   "url": "https://github.com/nasqret/langton/issues/1#issuecomment-8126975548",
+   "title": "Answer by hggy6frdch-hue in our repository",
+   "source": "GitHub issues and answers to us",
+   "seen": "2026-12-27T18:08:44Z",
+   "status": "new",
+   "best": null
+  },
+  {
+   "url": "https://github.com/nasqret/langton/issues/1#issuecomment-8126813906",
+   "title": "Answer by LiftoffLumberjack in our repository",
+   "source": "GitHub issues and answers to us",
+   "seen": "2026-12-27T18:08:44Z",
+   "status": "new",
+   "best": null
+  },
+  {
+   "url": "https://hexagonmath.org/abs/2612.08673v1",
+   "title": "Exact Highway Periods and Transient Times in a Cyclic-Frame Generalization of Langton's Ant",
+   "source": "Hexagon",
+   "seen": "2026-12-27T18:08:44Z",
+   "status": "new",
+   "best": null
   },
   {
    "url": "https://github.com/nasqret/langton/issues/1#issuecomment-8125383787",
@@ -116,15 +149,6 @@
    "seen": "2026-12-27T10:03:12Z",
    "status": "new",
    "best": null
-  },
-  {
-   "url": "https://github.com/oliverboersma/langtons-ant-4x4",
-   "title": "oliverboersma/langtons-ant-4x4",
-   "source": "GitHub repositories",
-   "seen": "2026-12-27T09:09:46Z",
-   "status": "new",
-   "best": 12,
-   "changed": "2026-12-27T08:43:35Z"
   },
   {
    "url": "https://github.com/nasqret/langton/issues/1#issuecomment-8116226728",
