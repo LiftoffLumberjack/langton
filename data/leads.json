@@ -1,6 +1,15 @@
 {
  "leads": [
   {
+   "url": "https://github.com/Aether-254/langtonsant",
+   "title": "Aether-254/langtonsant",
+   "source": "GitHub repositories",
+   "seen": "2026-12-27T13:44:47Z",
+   "status": "new",
+   "best": 12,
+   "changed": "2026-12-27T13:02:22Z"
+  },
+  {
    "url": "https://github.com/blueprint202609/langton-ant-19",
    "title": "blueprint202609/langton-ant-19",
    "source": "GitHub repositories",
@@ -8,15 +17,6 @@
    "status": "new",
    "best": 11,
    "changed": "2026-12-27T11:01:18Z"
-  },
-  {
-   "url": "https://github.com/Aether-254/langtonsant",
-   "title": "Aether-254/langtonsant",
-   "source": "GitHub repositories",
-   "seen": "2026-12-27T11:27:09Z",
-   "status": "new",
-   "best": 12,
-   "changed": "2026-12-27T10:17:33Z"
   },
   {
    "url": "https://github.com/nasqret/langton/issues/1#issuecomment-8117285551",
