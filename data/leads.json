@@ -1,6 +1,23 @@
 {
  "leads": [
   {
+   "url": "https://github.com/Aether-254/langtonsant",
+   "title": "Aether-254/langtonsant",
+   "source": "GitHub repositories",
+   "seen": "2026-12-27T06:34:23Z",
+   "status": "new",
+   "best": 12,
+   "changed": "2026-12-27T06:29:57Z"
+  },
+  {
+   "url": "https://hexagonmath.org/abs/2612.09056v1",
+   "title": "Hierarchical Motion Words and Polynomial Return Times of Langton's Ant on Hyperbolic Square Tilings",
+   "source": "Hexagon",
+   "seen": "2026-12-27T06:34:23Z",
+   "status": "new",
+   "best": null
+  },
+  {
    "url": "https://github.com/nasqret/langton/issues/1#issuecomment-8112482108",
    "title": "Answer by LiftoffLumberjack in our repository",
    "source": "GitHub issues and answers to us",
@@ -15,15 +32,6 @@
    "seen": "2026-12-27T04:33:20Z",
    "status": "reviewed",
    "best": null
-  },
-  {
-   "url": "https://github.com/Aether-254/langtonsant",
-   "title": "Aether-254/langtonsant",
-   "source": "GitHub repositories",
-   "seen": "2026-12-27T04:26:32Z",
-   "status": "new",
-   "best": 12,
-   "changed": "2026-12-27T04:20:44Z"
   },
   {
    "url": "https://github.com/hggy6frdch-hue/langton-wall-memory",
