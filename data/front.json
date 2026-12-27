@@ -12,6 +12,15 @@
   },
   {
    "when": "2026-12-27",
+   "says": "No ant with a rule of right and left turns gets away at a steady speed without a highway.",
+   "by": [
+    "mcnamara",
+    "boersma"
+   ],
+   "link": "#proved-steady"
+  },
+  {
+   "when": "2026-12-27",
    "says": "Four black squares always lead to the highway, wherever they lie.",
    "by": [
     "naskrecki"

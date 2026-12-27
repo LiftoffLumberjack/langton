@@ -526,27 +526,6 @@
    "working": [
     "mcnamara"
    ]
-  },
-  {
-   "id": "steady",
-   "question": "Can an ant with another rule get away at a steady speed without a highway?",
-   "known": "Langton's ant cannot, as imfinn proved in Lean. T. S. McNamara has written an argument that no ant with a rule of right and left turns can, if only finitely many squares are changed at the start. It waits for an independent review. Slower ways to get away exist: the distance of a growing spiral, or of the ant RLRLLL, grows like the square root of the number of steps.",
-   "settle": "A review of the written argument, or a proof in Lean.",
-   "links": [
-    [
-     "The argument, for review",
-     "https://github.com/timClicks/turmite-autoresearch/blob/de818dd1d193580089bdfe5ceeb354ad03c3d71e/experiments/active/2026-12-record-speed/PROOF.md"
-    ],
-    [
-     "For Langton's ant, by imfinn",
-     "#proved-speed"
-    ],
-    [
-     "The ant RLRLLL",
-     "#proved-sweeper"
-    ]
-   ],
-   "asked": "mcnamara"
   }
  ],
  "settled": [
@@ -618,6 +597,16 @@
    "link": [
     "Result",
     "#proved-three"
+   ]
+  },
+  {
+   "question": "Can an ant with another rule get away at a steady speed without a highway?",
+   "answer": "No.",
+   "text": "T. S. McNamara found the argument, and Oliver Boersma proved it in Lean, for every rule of right and left turns.",
+   "when": "2026-12-27",
+   "link": [
+    "Result",
+    "#proved-steady"
    ]
   }
  ]

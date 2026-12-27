@@ -1574,6 +1574,33 @@
    "about": "These ants count the visits to every square. RRRLL turns right on the first three visits to a square and left on the next two, then starts again. Langton's ant is RL.",
    "results": [
     {
+     "id": "steady",
+     "says": "No ant with a rule of right and left turns gets away at a steady speed without a highway, if only finitely many squares are coloured at the start. Either it ends on a highway, or its distance from the start, divided by the number of steps, tends to zero.",
+     "by": [
+      "mcnamara",
+      "boersma"
+     ],
+     "when": "2026-12-27",
+     "how": "lean",
+     "also": "with Claude",
+     "links": [
+      [
+       "The theorem and its proof, by T. S. McNamara",
+       "https://github.com/timClicks/turmite-autoresearch/blob/de818dd1d193580089bdfe5ceeb354ad03c3d71e/experiments/active/2026-12-record-speed/PROOF.md"
+      ],
+      [
+       "Lean proof, by Oliver Boersma",
+       "https://github.com/oliverboersma/langtons-ant-4x4/blob/5596abe20bf15174450d7d2b05ef32931a3fd680/lean/Steady.lean"
+      ],
+      [
+       "Before it, for Langton's ant",
+       "#proved-speed"
+      ]
+     ],
+     "note": "It even holds for any single head with finitely many states and colours, on a grid of any dimension. Slower ways to get away without a highway exist: the distance of a growing spiral, or of the ant RLRLLL, grows like the square root of the number of steps. We read the Lean file and ran it again.",
+     "top": true
+    },
+    {
      "id": "pairs",
      "says": "If the rule is made of equal pairs, such as LLRR, the ant on the empty grid comes back to its first square and direction infinitely often. Each time the pattern is mirror symmetric.",
      "by": [],
