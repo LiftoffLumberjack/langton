@@ -180,6 +180,10 @@
        "https://github.com/LiftoffLumberjack/langtons-ant-verification/tree/0fa40981f132a683b465a10cf1723b7c35cc2732"
       ],
       [
+       "Second preprint, with the theorem on every beginning",
+       "https://projectdiderot.com/papers/d50cd855-a8d3-4615-bc1b-a2b18d627329"
+      ],
+      [
        "First posted here",
        "https://github.com/nasqret/langton/issues/1#issuecomment-8110106726"
       ],
@@ -188,7 +192,7 @@
        "#open-cover"
       ]
      ],
-     "note": "Two steps came before it, both with a Lean proof: the known start with 15 squares, and then three starts with 14 that come from offroad-ant’s starts with 11. From the start with 15 one more black square, as far out as one likes, can send the ant off in any of the four diagonal directions, and exactly 174 steps after the ant meets it the highway begins. Every number of black squares from 15 up has a start that covers the plane. We have read the main statements in Lean, not built the files. A program of our own, written from scratch, confirms the 13 for the whole plane. For the 14 and the 15 our own simulations agree in large squares around the ant. The author’s programs, outside Lean, also show that no start with 12 squares keeps 11 of these 13, and a second program of ours confirms this.",
+     "note": "Two steps came before it, both with a Lean proof: the known start with 15 squares, and then three starts with 14 that come from offroad-ant’s starts with 11. From the start with 15 one more black square, as far out as one likes, can send the ant off in any of the four diagonal directions, and exactly 174 steps after the ant meets it the highway begins. Every number of black squares from 15 up has a start that covers the plane. We have read the main statements in Lean, not built the files. A program of our own, written from scratch, confirms the 13 for the whole plane. For the 14 and the 15 our own simulations agree in large squares around the ant. The author’s programs, outside Lean, also show that no start with 12 squares keeps 11 of these 13, and a second program of ours confirms this. More is true: if the turns of a start agree from some step on with the turns of these 13 squares from turn 325 on, then that start has at least 13 black squares as well, however long its beginning is. We confirm this with a program and a written proof of our own.",
      "top": true
     },
     {
