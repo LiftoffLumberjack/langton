@@ -1,6 +1,31 @@
 {
  "leads": [
   {
+   "url": "https://github.com/henriquebalieiro/langton-ant-10-squares",
+   "title": "henriquebalieiro/langton-ant-10-squares",
+   "source": "GitHub repositories",
+   "seen": "2026-12-27T01:14:18Z",
+   "status": "new",
+   "best": 9,
+   "changed": "2026-12-27T01:08:19Z"
+  },
+  {
+   "url": "https://github.com/nasqret/langton/issues/1#issuecomment-8108247382",
+   "title": "Answer by henriquebalieiro in our repository",
+   "source": "GitHub issues and answers to us",
+   "seen": "2026-12-27T01:14:18Z",
+   "status": "new",
+   "best": null
+  },
+  {
+   "url": "https://zenodo.org/records/25671873",
+   "title": "Four-colour Langton ants and one painted cell: 89 squares that grow for ever",
+   "source": "Zenodo",
+   "seen": "2026-12-27T01:14:18Z",
+   "status": "new",
+   "best": null
+  },
+  {
    "url": "https://github.com/hggy6frdch-hue/langton-wall-memory",
    "title": "hggy6frdch-hue/langton-wall-memory",
    "source": "GitHub repositories",
@@ -24,15 +49,6 @@
    "seen": "2026-12-27T00:24:56Z",
    "status": "new",
    "best": null
-  },
-  {
-   "url": "https://github.com/henriquebalieiro/langton-ant-10-squares",
-   "title": "henriquebalieiro/langton-ant-10-squares",
-   "source": "GitHub repositories",
-   "seen": "2026-12-27T00:17:56Z",
-   "status": "new",
-   "best": 9,
-   "changed": "2026-12-27T00:12:41Z"
   },
   {
    "url": "https://github.com/oliverboersma/langtons-ant-4x4",
