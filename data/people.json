@@ -234,7 +234,7 @@
    "short": "Ke",
    "about": "",
    "role": "lower",
-   "did": "One black square always leads to the highway. Four more squares can send every start there.",
+   "did": "One black square always leads to the highway. Four more squares can send every finite start there.",
    "links": [
     [
      "Zenodo",
