@@ -1300,6 +1300,10 @@
        "https://doi.org/10.1007/BF01049035"
       ],
       [
+       "Lean, Aether-254",
+       "https://github.com/Aether-254/langtonsant/blob/1d7e0f29cfb63e51075e4fb0878c2222c5b8f140/LangtonsAnt.lean#L211-L245"
+      ],
+      [
        "Lean, Un-Abel-Ian-One",
        "https://github.com/Un-Abel-Ian-One/langtons-ant-lean/blob/main/Lpl/Unbounded.lean"
       ],
@@ -1308,7 +1312,7 @@
        "https://github.com/barislabs/langtons-ant-unbounded"
       ]
      ],
-     "note": "In Lean since December 2026.",
+     "note": "In Lean first by Aether-254, in November 2026. The proof holds for every start, also with infinitely many black squares.",
      "top": true
     },
     {
