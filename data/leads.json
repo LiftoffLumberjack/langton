@@ -1,6 +1,39 @@
 {
  "leads": [
   {
+   "url": "https://github.com/oliverboersma/langtons-ant-4x4",
+   "title": "oliverboersma/langtons-ant-4x4",
+   "source": "GitHub repositories",
+   "seen": "2026-12-27T07:17:41Z",
+   "status": "new",
+   "best": 12,
+   "changed": "2026-12-27T07:11:32Z"
+  },
+  {
+   "url": "https://github.com/Aussiemini/langton-spirals",
+   "title": "Aussiemini/langton-spirals",
+   "source": "GitHub repositories",
+   "seen": "2026-12-27T07:17:41Z",
+   "status": "new",
+   "best": 11
+  },
+  {
+   "url": "https://github.com/nasqret/langton/issues/1#issuecomment-8114601453",
+   "title": "Answer by 404RubberDuck in our repository",
+   "source": "GitHub issues and answers to us",
+   "seen": "2026-12-27T07:17:41Z",
+   "status": "new",
+   "best": null
+  },
+  {
+   "url": "https://github.com/nasqret/langton/issues/1#issuecomment-8114009133",
+   "title": "Answer by Aussiemini in our repository",
+   "source": "GitHub issues and answers to us",
+   "seen": "2026-12-27T07:17:41Z",
+   "status": "new",
+   "best": null
+  },
+  {
    "url": "https://github.com/Aether-254/langtonsant",
    "title": "Aether-254/langtonsant",
    "source": "GitHub repositories",
@@ -233,15 +266,6 @@
    "seen": "2026-12-27T00:24:56Z",
    "status": "reviewed",
    "best": null
-  },
-  {
-   "url": "https://github.com/oliverboersma/langtons-ant-4x4",
-   "title": "oliverboersma/langtons-ant-4x4",
-   "source": "GitHub repositories",
-   "seen": "2026-12-27T00:17:56Z",
-   "status": "new",
-   "best": 12,
-   "changed": "2026-12-27T00:09:32Z"
   },
   {
    "url": "https://github.com/nasqret/langton/issues/1#issuecomment-8107177293",
@@ -528,14 +552,6 @@
    "title": "Answer by Aussiemini in our repository",
    "source": "GitHub issues and answers to us",
    "seen": "2026-12-26T14:52:32Z",
-   "status": "reviewed",
-   "best": null
-  },
-  {
-   "url": "https://github.com/Aussiemini/langton-spirals",
-   "title": "Aussiemini/langton-spirals",
-   "source": "GitHub repositories",
-   "seen": "2026-12-26T14:01:52Z",
    "status": "reviewed",
    "best": null
   },
