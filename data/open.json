@@ -78,7 +78,7 @@
   {
    "id": "second",
    "question": "Is there a second highway?",
-   "known": "It would repeat after an even number of steps, at least 140, and gain a multiple of four black squares each time. Aether-254 finds none below 162 steps. From 140 on this rests on programs that are not verified, and some of the cases from 156 on were run with only one of them. cyj-hashtag found a black line that the ant sweeps for ever, but one of its ends needs a new black square in every cycle. An end that needs none, on a line that keeps its length, would give a second highway. cyj-hashtag searched for one and found none. blueprint202609 conjectures that there is no second highway.",
+   "known": "It would repeat after an even number of steps, at least 140, and gain a multiple of four black squares each time. Aether-254 finds none below 162 steps. From 140 on this rests on programs that are not verified, and some of the cases from 156 on were run with only one of them. cyj-hashtag found a black line that the ant sweeps for ever, but one of its ends needs a new black square in every cycle. An end that needs none, on a line that keeps its length, would give a second highway. cyj-hashtag searched for one and found none, and neither did a program of our own within the same limits. cyj-hashtag also tried ends that move outwards. blueprint202609 conjectures that there is no second highway.",
    "settle": "A finite start that ends in another repeating pattern, or a proof that the known highway is the only one.",
    "links": [
     [
@@ -88,6 +88,10 @@
     [
      "A black line that the ant sweeps",
      "#proved-line"
+    ],
+    [
+     "The search for an end, by cyj-hashtag",
+     "https://github.com/nasqret/langton/issues/1#issuecomment-8109217338"
     ],
     [
      "Periods below 140",
