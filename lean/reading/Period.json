@@ -1,0 +1,285 @@
+{
+  "file": "Period",
+  "field": "Highways",
+  "results": [
+    {
+      "id": "period",
+      "kind": "theorem",
+      "title": "What a repeated pattern of turns forces",
+      "role": "An ant whose turns repeat must travel. The very same period works for the walk.",
+      "statement": [
+        "Start with any colouring, even one with infinitely many black squares. If the turns repeat after some time, then from some time on the ant repeats its path with a fixed nonzero shift. The converse also holds.",
+        "In fact, suppose the colours read at $i$ and $i+p$ agree for every $i ≥ T$, with $p>0$. From $T$ on, the heading repeats at that same interval and the position changes by one fixed vector $v ≠ 0$ at every phase. The period need not be the shortest."
+      ],
+      "proof": [
+        "Begin where the repeated turns start. Compare the headings $p$ steps apart. Each pair of turns changes them in the same way, so the difference stays constant.",
+        "A half turn of difference pairs each move with its opposite. Two blocks would return the ant to the same position at every phase. A quarter turn in either sense gives a half turn after two blocks, so four blocks would do the same. In both cases the walk would stay in a finite set, contrary to [[unbounded|unboundedness]].",
+        "Thus the headings agree. Corresponding steps have equal displacements, so the gap between the positions stays fixed. A zero gap would trap the ant too. Conversely, repeated readings are part of the [[translated-walk|highway definition]]."
+      ],
+      "uses": {
+        "turns": "Equal readings prescribe the same turn.",
+        "unbounded": "A closed walk repeating for ever would have finite range.",
+        "translated-walk": "A highway specifies the positions, headings and colours at each pair of corresponding times.",
+        "eventually-periodic": "A finite initial segment makes no difference to eventual periodicity."
+      },
+      "lean": [
+        {
+          "name": "eventuallyPeriodic_iff_exists_highway",
+          "text": "For each state s, the reads are eventually periodic if and only if a state reached from s after some finite number of steps follows a highway.",
+          "steps": [
+            {
+              "from": "constructor",
+              "to": "exact hn (i + n) (Nat.le_add_left _ _)",
+              "claim": "Drop the finite initial segment and keep the given positive period. Apply the statement for repeating reads to the resulting state."
+            },
+            {
+              "from": "· rintro ⟨n, p, v, h⟩",
+              "to": "exact (eventuallyPeriodic_iterate n).mp h.eventuallyPeriodic",
+              "claim": "A highway gives periodic reads on the tail, and putting the initial segment back preserves eventual periodicity."
+            }
+          ]
+        },
+        {
+          "name": "Highway.of_readsBlack",
+          "text": "For any state whose reads repeat with a positive period p from the start, there is a vector v giving a highway of this same period.",
+          "steps": [
+            {
+              "from": "let v := (step^[p] s).pos - s.pos",
+              "to": "rw [Nat.zero_add, add_comm, sub_add_cancel]",
+              "claim": "Take the difference between the positions after one block and at the start. This is the required displacement at time zero."
+            },
+            {
+              "from": "| succ i ih =>",
+              "to": "step_pos, step_pos, ht, ih, add_right_comm]",
+              "claim": "Corresponding headings agree after the next turn. Adding equal steps preserves the difference."
+            },
+            {
+              "from": "refine ⟨v, hp, ?_, pos, hh, h⟩",
+              "to": "rw [pos, hv, add_zero]",
+              "claim": "Assemble the comparisons. If the displacement vanished, the repeating positions would contradict the infinite range."
+            }
+          ]
+        },
+        {
+          "name": "heading_of_reads",
+          "text": "If the black reads repeat with positive period p from time zero, then the heading also repeats with period p.",
+          "steps": [
+            {
+              "from": "let a := (step^[p] s).heading - s.heading",
+              "to": "· rw [State.turned_of_notMem (mt (h j).mp hj), State.turned_of_notMem hj, ih, add_right_comm]",
+              "claim": "The difference of headings stays constant because identical readings give identical changes of heading."
+            },
+            {
+              "from": "have turns : ∀ d : ZMod 4, d = 0 ∨ d = 2 ∨ d + d = 2 := by decide",
+              "to": "rw [← add_assoc, shift, shift, add_assoc, ha]",
+              "claim": "A nonzero offset is a half turn or doubles to one. Either choice leads to the forbidden half turn."
+            }
+          ]
+        },
+        {
+          "name": "no_half_turn",
+          "text": "A positive block length p cannot make the headings at every pair of times i and i + p opposite.",
+          "steps": [
+            {
+              "from": "have opposite : ∀ d : ZMod 4, unit (d + 2) = -unit d := by decide",
+              "to": "step_pos, step_pos, ht, opposite, add_add_add_comm, neg_add_cancel, add_zero, ih]",
+              "claim": "Opposite headings give opposite unit vectors. The sum of the two positions therefore stays constant."
+            },
+            {
+              "from": "apply no_closed_track (s := s) (add_pos hp hp)",
+              "to": "rw [← add_assoc, paired, add_comm (step^[i] s).pos, paired]",
+              "claim": "Use this sum twice, first at $i$ and then at $i+p$. The positions at $i$ and $i+2p$ are equal."
+            }
+          ]
+        },
+        {
+          "name": "no_closed_track",
+          "text": "For any state and positive integer p, the positions cannot agree at times i and i + p for every i.",
+          "steps": [
+            {
+              "from": "let f (i : ℕ) := (step^[i] s).pos",
+              "to": "rw [← hp'.nsmul (i / p) (i % p), smul_eq_mul, mul_comm, Nat.mod_add_div]",
+              "claim": "Reduce every time modulo the proposed period. All positions lie in the finite image of the first p times."
+            }
+          ]
+        },
+        {
+          "name": "Highway.eventuallyPeriodic",
+          "text": "Every highway has eventually periodic reads.",
+          "steps": [
+            {
+              "from": "theorem Highway.eventuallyPeriodic (h : Highway s p v) : EventuallyPeriodic s :=",
+              "to": "⟨p, h.period_pos, Eventually.of_forall h.readsBlack⟩",
+              "claim": "Every highway has eventually periodic reads."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "even-period",
+      "kind": "theorem",
+      "title": "A highway takes an even number of steps",
+      "role": "Every return to the same heading takes an even number of turns.",
+      "statement": [
+        "Let a highway have period $p$ and shift $(a,b)$. Then $p$ and $a+b$ are both even. They have the same parity."
+      ],
+      "proof": [
+        "At each move the heading changes from one axis to the other. When it returns to the initial heading an even number of moves has passed.",
+        "Each step changes the checkerboard colour. The start and end squares of a period therefore have the same checkerboard colour, which means that the sum of the shift coordinates is even."
+      ],
+      "uses": {
+        "translated-walk": "The heading returns and the position changes by the shift.",
+        "heading-parity": "The axis changes at every turn.",
+        "position-parity": "The sum of the two coordinates changes parity at every step."
+      },
+      "credit": {
+        "who": "Un-Abel-Ian-One",
+        "year": "2026",
+        "link": "https://github.com/Un-Abel-Ian-One/langtons-ant-lean/blob/6b0e727f195858b2a7067a1436a4a6b0185a4abc/Lpl/HighwayCycle.lean#L182",
+        "note": "The 12 December version gives the parity results for highway cycles. The argument here works with any initial colouring."
+      },
+      "lean": [
+        {
+          "name": "Highway.even_period",
+          "text": "If a state follows a highway with period p and shift v, then p is even.",
+          "steps": [
+            {
+              "from": "have he := heading_parity s p",
+              "to": "exact ZMod.natCast_eq_zero_iff_even.mp he",
+              "claim": "Substitute the return of the heading in the parity equation. The period is zero modulo two."
+            }
+          ]
+        },
+        {
+          "name": "Highway.even_shift",
+          "text": "If a state follows a highway with period p and shift v, then the sum of the two coordinates of v is even.",
+          "steps": [
+            {
+              "from": "have he := pos_parity s p",
+              "to": "exact ZMod.intCast_eq_zero_iff_even.mp (by rw [Int.cast_add, he])",
+              "claim": "Use the displacement at time zero and the even period in the position parity equation. Cancel the initial coordinates."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "black-gain",
+      "kind": "theorem",
+      "title": "Counting black squares over one period",
+      "role": "The ant adds the same number of black squares over a full period, whichever step starts it.",
+      "statement": [
+        "Suppose there are finitely many black squares at the start of a highway of period $p$. Write $B(i)$ for the number after $i$ more moves. There is an integer $k ≥ 0$ such that $B(i+p)=B(i)+4k$ for every $i ≥ 0$."
+      ],
+      "proof": [
+        "By [[finite-black]], the black squares can be counted at every step. A right turn adds one square and a left turn removes one. These are also the changes of heading modulo four. Over a whole period the heading returns, so the change in the count is divisible by four.",
+        "Slide the counting interval one move forward. The turn leaving the interval equals the new turn entering it, so the net change stays the same.",
+        "Choose a time when the black count is smallest among all future counts, including the initial one. One period later there are at least as many. The common change is therefore nonnegative. The [[growth|bound from the displacement]] gives $k>0$ for the same $k$."
+      ],
+      "uses": {
+        "translated-walk": "The readings repeat and headings agree one period apart.",
+        "finite-black": "At each finite time a white reading adds one black square and a black reading removes one.",
+        "step": "The turn and the colour change have the same sign."
+      },
+      "credit": {
+        "who": "Atharva Jillhewar",
+        "year": "2026",
+        "link": "https://github.com/atharva12456/langtons-ant-highway/blob/913ec679ef1d6bb10d551791c17500c394a08d36/paper/main.tex#L205-L210",
+        "note": "The paper already states a strictly positive multiple of four for finite support in its 15 July revision. This proof establishes nonnegativity and the common value for all phases."
+      },
+      "lean": [
+        {
+          "name": "Highway.black_gain",
+          "text": "If a highway starts with a finite black set, there is one natural number k such that for every time i the number of black squares after i + p moves is the number at i plus 4k.",
+          "steps": [
+            {
+              "from": "have hex : ∃ m : ℕ, ∃ i : ℕ, (step^[i] s).black.ncard = m := ⟨_, 0, rfl⟩",
+              "to": "have := h.constant_gain hs j",
+              "claim": "Choose a least attained count. Comparing it with the count one period later and using the phase identity gives a nonnegative difference at time zero."
+            },
+            {
+              "from": "have hb := balance hs p",
+              "to": "exact add_right_cancel hb",
+              "claim": "Compare the heading and count modulo four at the start and end of the first period. Nonnegativity justifies subtraction in the natural numbers."
+            },
+            {
+              "from": "obtain ⟨k, hk⟩ := hd",
+              "to": "have := h.constant_gain hs i",
+              "claim": "Take the quotient by four and carry it to every phase using the same identity."
+            }
+          ]
+        },
+        {
+          "name": "Highway.constant_gain",
+          "text": "If the highway begins at time zero with finitely many black squares, write B(i) for the number after i steps. For all i, B(i + p) + B(0) = B(i) + B(p).",
+          "steps": [
+            {
+              "from": "induction i with",
+              "to": "| zero => simp [add_comm]",
+              "claim": "Starting at zero gives the identity by addition in the opposite order."
+            },
+            {
+              "from": "| succ i ih =>",
+              "to": "rw [hr] at ha",
+              "claim": "At the two ends of the interval the signed turns agree. Adding these equal changes preserves the identity."
+            }
+          ]
+        },
+        {
+          "name": "balance",
+          "text": "With finite initial black support, the change in the black count over any initial segment is congruent to the change in heading modulo four.",
+          "steps": [
+            {
+              "from": "induction i with",
+              "to": "rw [hc, heading_step, add_right_comm, ih, add_assoc]",
+              "claim": "Induct on time. Cast the signed change in the count modulo four and compare with the heading increment."
+            }
+          ]
+        },
+        {
+          "name": "black_step",
+          "text": "Start with finitely many black squares. At any time $i$, the change in their number over the next move equals the turn at $i$, counted as $-1$ on black and $1$ on white.",
+          "steps": [
+            {
+              "from": "have ht := finite_black_iterate hs i",
+              "to": "by_cases hi : ReadsBlack s i",
+              "claim": "After $i$ moves the black set is finite. Split according to the colour under the ant at this time."
+            },
+            {
+              "from": "· have hc := ncard_step_black_of_mem ht hi",
+              "to": "omega",
+              "claim": "On black the new count plus one is the old count. Written with integers, the change is $-1$."
+            },
+            {
+              "from": "· rw [ncard_step_black_of_notMem ht hi, Nat.cast_add, Nat.cast_one, turn, ite_eq_right hi]",
+              "claim": "On white the new count is the old count plus one. This is the sign of a right turn."
+            }
+          ]
+        },
+        {
+          "name": "heading_step",
+          "text": "On any board the increase in the heading after one move equals the signed turn modulo four.",
+          "steps": [
+            {
+              "from": "private theorem heading_step (s : State) (i : ℕ) :",
+              "to": "· rw [State.turned_of_notMem hi, ite_eq_right hi, Int.cast_one]",
+              "claim": "On any board the increase in the heading after one move equals the signed turn modulo four."
+            }
+          ]
+        },
+        {
+          "name": "turn",
+          "text": "The clockwise turn in quarter turns is −1 on black and 1 on white.",
+          "steps": [
+            {
+              "from": "private noncomputable def turn (s : State) (i : ℕ) : ℤ :=",
+              "to": "open scoped Classical in if ReadsBlack s i then -1 else 1",
+              "claim": "The clockwise turn in quarter turns is −1 on black and 1 on white."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

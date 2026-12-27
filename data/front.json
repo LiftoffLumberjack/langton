@@ -3,6 +3,15 @@
  "new": [
   {
    "when": "2026-12-27",
+   "says": "A Lean library on the ant: the main theorems with complete proofs, ready to use in your own.",
+   "by": [
+    "naskrecki"
+   ],
+   "also": "with Claude Code and OpenAI’s Codex",
+   "link": "lean/"
+  },
+  {
+   "when": "2026-12-27",
    "says": "Four black squares always lead to the highway, wherever they lie.",
    "by": [
     "naskrecki"

@@ -1,0 +1,87 @@
+{
+  "file": "Ten",
+  "field": "Spirals",
+  "results": [
+    {
+      "id": "ten",
+      "kind": "theorem",
+      "title": "Ten black squares are enough",
+      "role": "Here is a start with 10 black squares whose turns never settle into a repeating pattern.",
+      "statement": [
+        "Put the ant at the origin facing north. Colour the following 10 squares black and leave all other squares white.",
+        "$$(-2,1), (0,6), (1,7), (2,0), (3,3),$$",
+        "$$(3,9), (6,5), (7,1), (9,-2), (11,-3)$$",
+        "For every positive period $p$ and every time $T$, there is some $i ≥ T$ for which the turns at $i$ and $i+p$ differ."
+      ],
+      "proof": [
+        "There are $10$ different squares in the list. The [[certificate|spiral check]] uses the same list that defines the start.",
+        "After $7146$ steps, the first certified double lap consists of $10$ legs and takes $3048$ moves. Each new double lap adds $512$ moves. The proof gives no claim about the earliest possible entry.",
+        "Lean checks the certificate by computing with these squares. The certificate theorem then rules out every eventual period."
+      ],
+      "uses": {
+        "certificate": "A successful check gives nonperiodicity for the underlying finite set.",
+        "start": "The ant begins at the origin facing north.",
+        "lap-word": "The number of copies in the certificate specifies one word for every lap."
+      },
+      "credit": {
+        "who": "offroad-ant",
+        "year": "2026",
+        "link": "https://github.com/gtjmpaamgdgtpdj/langton-ant-97/blob/5bd8609806adae34366b9140258bb1c825d2e5fa/ten/Langton10_1.lean",
+        "note": "Source dated 2026-12-25. The first of the two published ten-square examples is used here."
+      },
+      "lean": [
+        {
+          "name": "Examples.ten_not_eventuallyPeriodic",
+          "text": "The turns from `Examples.ten` have no eventual period.",
+          "steps": [
+            {
+              "from": "exact Spiral.not_eventuallyPeriodic_toFinset route10 squares10 check10",
+              "claim": "Apply the certificate theorem to the list used for the start."
+            }
+          ]
+        },
+        {
+          "name": "Examples.card_ten",
+          "text": "The set `Examples.ten` has exactly 10 elements.",
+          "steps": [
+            {
+              "from": "theorem card_ten : ten.card = 10 := by decide +kernel",
+              "claim": "Count the distinct pairs in the list. There are 10."
+            }
+          ]
+        },
+        {
+          "name": "Examples.check10",
+          "text": "The test for this start returns true.",
+          "steps": [
+            {
+              "from": "private theorem check10 : route10.check squares10 = true := by decide +kernel",
+              "claim": "Lean checks the opening walk, the colours on the first lap and the geometry of the growing laps."
+            }
+          ]
+        },
+        {
+          "name": "Examples.ten",
+          "text": "The black squares in `Examples.ten` are the listed pairs.",
+          "steps": [
+            {
+              "from": "def ten : Finset Square := List.toFinset squares10",
+              "claim": "Turn the list of coordinates into a finite set."
+            }
+          ]
+        },
+        {
+          "name": "Examples.route10",
+          "text": "The certificate gives a fold and 10 walls with their joints, after 7146 initial moves.",
+          "steps": [
+            {
+              "from": "⟨7146, ⟨-12, 2, -5, 13⟩, [",
+              "to": "\"LRRRRLRRRRLLLLRLRRRRLRLLRRLRLLRRRRLLRLRLRRRRLLLLRLR\")⟩]⟩",
+              "claim": "Read the entry time and the fold bounds first. For each leg, read the number of copies, its increase and the turns at the joint."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

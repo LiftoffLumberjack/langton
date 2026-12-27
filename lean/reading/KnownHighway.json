@@ -1,0 +1,305 @@
+{
+  "file": "KnownHighway",
+  "field": "Highways",
+  "results": [
+    {
+      "id": "known-check",
+      "kind": "theorem",
+      "title": "Recognising the empty-grid highway",
+      "role": "Try a time in the same phase as step 9977 of the empty walk. For example, with just $(0,0)$ and $(0,1)$ black, the check succeeds at step 19376.",
+      "statement": [
+        "Let $X$ be any list of squares and $n$ a natural number. If `checkKnownHighway X n` returns true, the ant starting at the origin facing north with precisely the listed squares black [[known-highway|ends on the known highway]]. This holds also when the black set is written as the finite set obtained from $X$."
+      ],
+      "proof": [
+        "Take $n$ as the entry time. The [[known-prefix|initial walk]] gives the exact state there. The [[known-tail|test at that state]] proves that for every $i≥0$ the colour read at $n+i$ agrees with that at $9977+i$ on the empty grid. This is the required witness.",
+        "Passing from the list to a finite set changes no membership. A successful time need not be the earliest one. Failure says only that the proposed certificate did not pass at that time."
+      ],
+      "uses": {
+        "known-highway": "The goal asks for agreement of the turns from some time onwards.",
+        "known-prefix": "The proposed entry configuration comes from the full initial walk.",
+        "known-tail": "The successful test gives agreement at every future index.",
+        "run-walk": "A read from the reached run is a read at the corresponding time of the original walk."
+      },
+      "lean": [
+        {
+          "name": "endsOnHighway_of_check",
+          "text": "If the check for xs at n succeeds, the start with precisely the listed black squares ends on the known highway.",
+          "steps": [
+            {
+              "from": "theorem endsOnHighway_of_check (xs : List Square) (n : ℕ) (h : checkKnownHighway xs n = true) :",
+              "to": "rw [checkKnownHighway, reach_eq] at h",
+              "claim": "Replace the computed prefix by the exact walk from the list."
+            },
+            {
+              "from": "refine ⟨n, fun i => ?_⟩",
+              "to": "have hi := reads_empty _ h i",
+              "claim": "Use the supplied time as a witness and take any later offset."
+            },
+            {
+              "from": "rw [Run.state_walk, Run.state_start, readsBlack_iterate, Nat.add_comm i n] at hi",
+              "to": "exact hi",
+              "claim": "Count this offset from the original start to get the required equality of reads."
+            }
+          ]
+        },
+        {
+          "name": "endsOnHighway_of_check_toFinset",
+          "text": "The same test suffices when the initial black set is written as the finite set of entries in xs.",
+          "steps": [
+            {
+              "from": "theorem endsOnHighway_of_check_toFinset (xs : List Square) (n : ℕ)",
+              "to": "exact endsOnHighway_of_check xs n h",
+              "claim": "The same test suffices when the initial black set is written as the finite set of entries in xs."
+            }
+          ]
+        },
+        {
+          "name": "checkKnownHighway",
+          "text": "For a list xs and time n, run the highway test on the configuration reached at n.",
+          "steps": [
+            {
+              "from": "def checkKnownHighway (xs : List Square) (n : ℕ) : Bool := test (reach xs n)",
+              "claim": "For a list xs and time n, run the highway test on the configuration reached at n."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "known-prefix",
+      "kind": "lemma",
+      "title": "When the frame is too small",
+      "role": "The initial calculation may use a frame. Once it finishes, every black square on the grid is available for comparison.",
+      "statement": [
+        "For every list $X$ of black squares and every natural number $n$, the run returned by the prefix calculation is exactly the ordinary run after $n$ moves from $X$."
+      ],
+      "proof": [
+        "The frame extends from $-64$ to $63$ in each coordinate. Use the packed result only if the origin and all listed squares fit, and the final packed state passes the margin test. In that case the two decoding identities give the entire ordinary run. If either check fails, the calculation takes the ordinary walk from the start."
+      ],
+      "uses": {
+        "packed-start": "When the input fits, decoding gives the correct initial run.",
+        "packed-walk": "The last guard allows us to decode the result of the entire walk.",
+        "run-walk": "Both fallback cases take the ordinary walk on the unbounded grid."
+      },
+      "lean": [
+        {
+          "name": "KnownHighway.reach_eq",
+          "text": "For every list xs and time n the selected run is exactly the ordinary walk for n steps.",
+          "steps": [
+            {
+              "from": "private theorem reach_eq (xs : List Square) (n : ℕ) :",
+              "to": "· rename_i hf",
+              "claim": "Separate the cases according to whether the input fits."
+            },
+            {
+              "from": "· rename_i hv",
+              "to": "rw [Packed.toRun_walk _ _ _ hv, Packed.toRun_start hf]",
+              "claim": "With both checks passed, decode the walk and then its start. If either check fails the definition gives the direct result."
+            }
+          ]
+        },
+        {
+          "name": "KnownHighway.reach",
+          "text": "Walk n moves from the list xs. Use the packed result only after both checks succeed.",
+          "steps": [
+            {
+              "from": "def reach (xs : List Square) (n : ℕ) : Run :=",
+              "to": "else direct ()",
+              "claim": "Walk n moves from the list xs. Use the packed result only after both checks succeed."
+            }
+          ]
+        },
+        {
+          "name": "KnownHighway.corner",
+          "text": "The optional frame begins at (−64,−64).",
+          "steps": [
+            {
+              "from": "def corner : Square := (-64, -64)",
+              "claim": "The optional frame begins at (−64,−64)."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "known-region",
+      "kind": "lemma",
+      "title": "Placing the corridor along the measured shift",
+      "role": "The same test works in each diagonal direction. Translate the proposed entry to the origin and turn the grid to face the empty-grid highway.",
+      "statement": [
+        "Fix a square $p$ and a vector $v$ with both coordinates of absolute value two. Measure $q-p$ in coordinates rotated by a multiple of a quarter turn sending $v$ to $(-2,-2)$. In these coordinates the corridor consists of the squares with $-7 ≤ y-x ≤ 3$, $y ≤ 0$ and $x ≤ 0$, together with $(1,-3)$ and $(1,-2)$. If $q$ is in the corridor, so is $q+v$."
+      ],
+      "proof": [
+        "For each of the four shifts the chosen rotation sends addition of $v$ to addition of $(-2,-2)$. This preserves $y-x$ and decreases $y$. Even the two extra squares now have negative first coordinate, so both enter the main part of the corridor."
+      ],
+      "uses": {
+        "grid": "The relative position and shift use integer coordinates."
+      },
+      "lean": [
+        {
+          "name": "KnownHighway.region_add",
+          "text": "For any reference square p and allowed displacement v, adding v to a square in the region keeps it in the region.",
+          "steps": [
+            {
+              "from": "private theorem region_add (p : Square) {v : Square} (hv : diagonal v = true)",
+              "to": "dsimp only [region] at hq ⊢",
+              "claim": "Write the shifted position relative to p."
+            },
+            {
+              "from": "rw [he, align_add hv, decide_eq_true_eq]",
+              "to": "omega",
+              "claim": "In the aligned frame both coordinates fall by two, which preserves all the required bounds."
+            }
+          ]
+        },
+        {
+          "name": "KnownHighway.region",
+          "text": "Decide membership in the diagonal region relative to p and aligned by v.",
+          "steps": [
+            {
+              "from": "def region (p v q : Square) : Bool :=",
+              "to": "(z.1 ≤ 0 ∨ (z.1 = 1 ∧ -3 ≤ z.2 ∧ z.2 ≤ -2)))",
+              "claim": "Decide membership in the diagonal region relative to p and aligned by v."
+            }
+          ]
+        },
+        {
+          "name": "KnownHighway.align_add",
+          "text": "For an allowed shift v and any relative position a, rotating a + v gives the rotation of a plus (−2,−2).",
+          "steps": [
+            {
+              "from": "private theorem align_add {v : Square} (hv : diagonal v = true) (a : Square) :",
+              "to": "ext <;> simp [align] <;> omega",
+              "claim": "For an allowed shift v and any relative position a, rotating a + v gives the rotation of a plus (−2,−2)."
+            }
+          ]
+        },
+        {
+          "name": "KnownHighway.align",
+          "text": "For one of the four allowed shifts, rotate the relative square so that forward drift goes south-west.",
+          "steps": [
+            {
+              "from": "def align (v a : Square) : Square :=",
+              "to": "else if v = (2, -2) then (a.2, -a.1) else (-a.1, -a.2)",
+              "claim": "For one of the four allowed shifts, rotate the relative square so that forward drift goes south-west."
+            }
+          ]
+        },
+        {
+          "name": "KnownHighway.diagonal",
+          "text": "Check that each component of the displacement is either 2 or −2.",
+          "steps": [
+            {
+              "from": "def diagonal (v : Square) : Bool :=",
+              "to": "decide (v = (-2, -2) ∨ v = (-2, 2) ∨ v = (2, -2) ∨ v = (2, 2))",
+              "claim": "Check that each component of the displacement is either 2 or −2."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "known-tail",
+      "kind": "lemma",
+      "title": "From one matching word to all future turns",
+      "role": "A matching period of turns alone could hide a black square farther along the path. Checking the colours in the corridor rules out that obstruction.",
+      "statement": [
+        "For any run $r$, suppose the displacement over 104 moves has both coordinates of absolute value two, all 104 reads match the stored pattern, and the highway check passes for this displacement and the corridor based at the current position. For every $i≥0$ the read from $r$ at $i$ is black exactly when the read on the empty grid at $9977+i$ is black."
+      ],
+      "proof": [
+        "The corridor is closed under the shift. The highway check compares the pose, the positions visited during those moves and the black sets in both directions. Success proves repetition of the reads every 104 moves. On the empty grid repetition from 9977 is already known.",
+        "For the first 104 reads compare both runs with the same word. Lean checks the word on the empty walk as well. At any later index subtract 104 on both sides and use the agreement already proved at the smaller index."
+      ],
+      "uses": {
+        "known-region": "The measured shift keeps the comparison corridor inside itself.",
+        "highway": "Success of the finite check proves repetition on the entire future walk.",
+        "emptygrid": "The reference reads repeat at interval 104 from time 9977.",
+        "known-prefix": "The finite check of the stored word may use the faster initial walk.",
+        "run-read": "Each comparison is a read before a turn."
+      },
+      "lean": [
+        {
+          "name": "KnownHighway.reads_empty",
+          "text": "If a run passes the full test, for every natural i its read at i is black exactly when the empty start reads black at 9977 + i.",
+          "steps": [
+            {
+              "from": "private theorem reads_empty (r : Run) (h : test r = true) (i : ℕ) :",
+              "to": "have hh := Highway.of_check (region_add r.pos h.1) h.2.2",
+              "claim": "Extract the displacement, word match and region check. Use the last check to certify a highway."
+            },
+            {
+              "from": "induction i using Nat.strong_induction_on with",
+              "to": "rcases lt_or_ge i 104 with hi | hi",
+              "claim": "Use strong induction and split off the first 104 reads."
+            },
+            {
+              "from": "· have h0 := sameWord_iff empty_word hi",
+              "to": "exact (sameWord_iff h.2.1 hi).trans h0.symm",
+              "claim": "At these indices both reads equal the corresponding letter in the checked word."
+            },
+            {
+              "from": "· rw [← Nat.sub_add_cancel hi, hh.readsBlack, ← Nat.add_assoc, readsBlack_empty_add]",
+              "to": "exact ih (i - 104) (by omega)",
+              "claim": "For every later index use repetition on both sides and apply induction 104 steps earlier."
+            }
+          ]
+        },
+        {
+          "name": "KnownHighway.test",
+          "text": "Measure the displacement over 104 moves, then check its two coordinates, the word and the highway certificate.",
+          "steps": [
+            {
+              "from": "def test (r : Run) : Bool :=",
+              "to": "diagonal v && (sameWord r && r.checkHighway 104 v (region r.pos v))",
+              "claim": "Measure the displacement over 104 moves, then check its two coordinates, the word and the highway certificate."
+            }
+          ]
+        },
+        {
+          "name": "KnownHighway.sameWord_iff",
+          "text": "After a word match, a read at any index below 104 is black exactly when the corresponding entry is true.",
+          "steps": [
+            {
+              "from": "private theorem sameWord_iff {r : Run} (h : sameWord r = true) {i : ℕ} (hi : i < 104) :",
+              "to": "exact Bool.eq_iff_iff.mp (beq_iff_eq.mp (List.all_eq_true.mp h i (List.mem_range.mpr hi)))",
+              "claim": "After a word match, a read at any index below 104 is black exactly when the corresponding entry is true."
+            }
+          ]
+        },
+        {
+          "name": "KnownHighway.empty_word",
+          "text": "The empty start at time 9977 passes the 104 comparisons.",
+          "steps": [
+            {
+              "from": "private theorem empty_word : sameWord ((Run.start []).walk 9977) = true := by",
+              "to": "decide +kernel",
+              "claim": "The empty start at time 9977 passes the 104 comparisons."
+            }
+          ]
+        },
+        {
+          "name": "KnownHighway.sameWord",
+          "text": "Compare the next 104 reads from the supplied run with these entries, taking a missing entry as white.",
+          "steps": [
+            {
+              "from": "def sameWord (r : Run) : Bool :=",
+              "to": "(List.range 104).all fun i => (r.walk i).read == pattern.getD i false",
+              "claim": "Compare the next 104 reads from the supplied run with these entries, taking a missing entry as white."
+            }
+          ]
+        },
+        {
+          "name": "KnownHighway.pattern",
+          "text": "Decode the 104 letters as colours, true on L and false on R.",
+          "steps": [
+            {
+              "from": "def pattern : List Bool :=",
+              "to": "\"LRLRRRRLRRRRLLLLRLRRRRLRLLRRLLLLRRLLRRRRLLRRLRLLRLLR\").toList.map (· == 'L')",
+              "claim": "Decode the 104 letters as colours, true on L and false on R."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,104 @@
+{
+ "title": "Langton’s ant in Lean",
+ "description": "A Lean library on Langton’s ant. Read each result in plain mathematics beside its Lean proof, step by step.",
+ "home": "../",
+ "hometitle": "To the page on Langton’s ant",
+ "repository": "https://github.com/nasqret/langton/tree/main/lean",
+ "source": "https://github.com/nasqret/langton/blob/main/lean/",
+ "versions": "Lean 4.37.1, Mathlib v4.37.1",
+ "mathlib": "v4.37.1",
+ "files": [
+  "Basic",
+  "Symmetry",
+  "Reverse",
+  "Parity",
+  "Unbounded",
+  "Unread",
+  "Run",
+  "Packed",
+  "Highway",
+  "Period",
+  "Growth",
+  "EmptyGrid",
+  "KnownHighway",
+  "Fold",
+  "Spiral",
+  "Nine",
+  "Ten",
+  "Eleven",
+  "Twelve",
+  "EveryNumber"
+ ],
+ "first": {
+  "title": "What the library proves",
+  "label": "The library",
+  "heading": "How to use it",
+  "root": "exists_not_eventuallyPeriodic",
+  "role": "Langton’s ant is a very simple walk on squared paper that nobody understands completely. Here are the main results about it, each checked by Lean.",
+  "statement": [
+   "**The ant.** It stands on a square of an endless grid. On a white square it turns right, on a black one left. It changes the colour of the square and goes one square ahead.",
+   "**The question.** On the empty grid the ant walks wildly for 9,977 steps and then builds a straight road for ever, the *highway*. For decades people asked whether this happens for every start with finitely many black squares. It does not: Benjamin Gundersen found the first counterexample in December 2026, with 741 black squares."
+  ],
+  "proof": [
+   "Choose one of the main results. Its statement and its proof are written in plain mathematics. Under **Lean passages** you walk through the Lean proof, and each step lights up its lines.",
+   "To use the library in your own project, add the package `LangtonAnt` from the repository to your `lakefile.toml` and write `import LangtonAnt`."
+  ],
+  "results": {
+   "every": "The highway conjecture is false: every number of black squares from 9 up has a start that never builds a highway.",
+   "unbounded": "From no start does the ant stay in a bounded area.",
+   "emptygrid": "The empty grid, with the exact step at which its highway begins.",
+   "bijective": "Every step can be undone, so the ant has exactly one past.",
+   "certificate": "A finite check that proves an endless spiral.",
+   "highway": "A finite check that proves a highway.",
+   "known-check": "One line that proves the known highway for a start of your own."
+  }
+ },
+ "choose": [
+  "Layer 1",
+  "The main results"
+ ],
+ "routes": [
+  [
+   "every",
+   "From 9 squares on",
+   "No highway",
+   "Every number of black squares from 9 up has a start without a highway.",
+   "Main theorem"
+  ],
+  [
+   "unbounded",
+   "Every start",
+   "The ant leaves every box",
+   "No finite box contains all squares that it visits.",
+   "Known since 1992"
+  ],
+  [
+   "emptygrid",
+   "The empty grid",
+   "The highway begins at step 9,977",
+   "And no earlier, whatever period one tries.",
+   "Computed inside Lean"
+  ],
+  [
+   "known-check",
+   "Your own start",
+   "Prove that it ends on the highway",
+   "Give the black squares and one step number. Lean checks the rest.",
+   "One line of Lean"
+  ],
+  [
+   "state",
+   "Definitions",
+   "Square, state and step",
+   "The words that everything else uses.",
+   "Start here if you want to use the library"
+  ]
+ ],
+ "find": "Try “parity”, “highway” or a Lean name",
+ "intro": "<strong>Lean 4.37.1 · Mathlib v4.37.1 · Apache 2.0</strong><p>Every theorem here is proved from the three standard axioms of Lean, without <code>sorry</code> and without compiled code.</p><p class=\"claim\"><button class=\"kernelbtn\" type=\"button\" onclick=\"window.readKernel()\">Explore Lean</button> &nbsp;·&nbsp; <a href=\"https://github.com/nasqret/langton/tree/main/lean\" target=\"_blank\" rel=\"noopener\">Files on GitHub</a> &nbsp;·&nbsp; <a href=\"../\">Langton’s ant without a highway</a></p>",
+ "provenance": "<b>Make a page like this for your own library.</b> The texts and the links between text and code follow <a href=\"https://github.com/nasqret/readback\" target=\"_blank\" rel=\"noopener\">readback</a>. The reader comes from the <a href=\"https://nasqret.github.io/flt-short/seminar.html\" target=\"_blank\" rel=\"noopener\">seminar page on Fermat’s Last Theorem</a>. All of it is free to use.",
+ "help": "<b>Explore Lean</b> shows what each declaration uses, inside the library and in Mathlib. All files are <a href=\"https://github.com/nasqret/langton/tree/main/lean\" target=\"_blank\" rel=\"noopener\">on GitHub</a>.",
+ "stamp": "<a href=\"../\">Langton’s ant</a> · <a href=\"https://github.com/nasqret/langton/tree/main/lean\" target=\"_blank\" rel=\"noopener\">GitHub</a>",
+ "notation": "ℕ and ℤ are the natural numbers and the integers. In x : T, the type of x is T. f^[n] x means: apply f n times to x. s.pos, s.heading and s.black are the square, the heading and the black squares of the state s. A ∆ {z} is the set A with the colour of z changed.",
+ "ownwork": "Written for this library."
+}

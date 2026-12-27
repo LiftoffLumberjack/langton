@@ -1,0 +1,349 @@
+{
+  "file": "EmptyGrid",
+  "field": "Highways",
+  "results": [
+    {
+      "id": "emptygrid",
+      "kind": "theorem",
+      "title": "The highway starts after 9977 moves",
+      "role": "On the empty grid, one unequal pair of turns rules out every earlier onset, however long a period one proposes.",
+      "statement": [
+        "Start at the origin facing north with all squares white. For every natural number $i$, the colours read at $9977+i$ and $9977+i+104$ agree. The heading also agrees and the later position is the earlier position plus $(-2,-2)$.",
+        "Now take any time $T ≥ 0$ and any positive integer $q$. Suppose the colours read at $T+i$ and $T+i+q$ agree for every natural number $i$. Then $T ≥ 9977$. Readings are taken just before turning. This identifies the earliest start of the repeating tail without claiming that $104$ is its shortest period."
+      ],
+      "proof": [
+        "Run the ant for $9977$ steps, then compare the next $104$ steps with a translate by $(-2,-2)$. Only squares in the following region have to agree.",
+        "Use the eleven diagonal lines $18 ≤ y-x ≤ 28$ up to $y ≤ 10$ and $x ≤ -15$. Add $(-14,7)$ and $(-14,8)$. Translation leaves $y-x$ fixed, decreases $y$ and takes both extra squares into $x ≤ -15$. Thus the region is closed under the shift.",
+        "The finite calculation checks every departure in this period, the displacement, the unchanged heading and the translated colours on the region in both directions. The [[highway|finite highway theorem]] now applies at every later time.",
+        "The ant reads black at $9976$ and white at $10080$. If a positive period $q$ held from some time $T ≤ 9976$, shifting both times by $q$ would preserve both readings.",
+        "But $9976+q$ and $10080+q$ are both in the repeating tail, and still differ by $104$. Their reads agree. The two original reads would therefore agree as well."
+      ],
+      "uses": {
+        "highway": "A successful finite check and a forward-closed region prove agreement for every later period.",
+        "run-walk": "Decode the computed state at the entrance.",
+        "run-read": "The two computed colours witness the last disagreement.",
+        "turns": "Time is counted before turning."
+      },
+      "credit": {
+        "who": "Hao Ke, Oliver Boersma",
+        "year": "2026",
+        "link": "https://github.com/kehao95/langtons-ant-core/blob/e999076d7820bb7ce29bef71c57ea79d301da340/one_black/lean/OneBlack/Highway.lean#L345-L352",
+        "note": "Hao Ke proved in Lean on 24 August 2026 that the empty-grid highway continues from step 9977. Oliver Boersma gave a finite certificate on 10 December 2026 and explained why the first repeating turn comes one move after the first repeating direction. The argument for every positive period is given here."
+      },
+      "lean": [
+        {
+          "name": "readsBlack_empty_add",
+          "text": "For every natural number i, the reads on the empty grid at times 9977 + i and 9977 + i + 104 agree.",
+          "steps": [
+            {
+              "from": "have hh := highway_empty.readsBlack i",
+              "claim": "Use the colour comparison at offset i from the state at the entrance."
+            },
+            {
+              "from": "rw [readsBlack_iterate, readsBlack_iterate, Nat.add_comm (i + 104) 9977,",
+              "to": "exact hh",
+              "claim": "Count from time zero by adding the entrance time to both offsets. This compares the two stated readings."
+            }
+          ]
+        },
+        {
+          "name": "highway_empty",
+          "text": "The state after 9977 moves from the empty start follows a highway with period 104 and displacement $(-2,-2)$.",
+          "steps": [
+            {
+              "from": "rw [← entry_state]",
+              "claim": "Identify the state after the initial walk with its finite encoding."
+            },
+            {
+              "from": "exact Highway.of_check closedUnderShift verified.1",
+              "claim": "Closure and the positive check give a highway from this state, with the indicated shift and period."
+            }
+          ]
+        },
+        {
+          "name": "empty_onset",
+          "text": "Let T and q be natural numbers with q positive. If for every i the empty-grid reads at T + i and T + i + q agree, then T is at least 9977.",
+          "steps": [
+            {
+              "from": "suffices hh : ∀ turn : ℕ → Prop, turn 9976 ∧ ¬turn 10080 →",
+              "to": "hh (ReadsBlack (start ∅)) last_difference readsBlack_empty_add h",
+              "claim": "Replace the grid calculation by a statement about an arbitrary sequence with these two unequal readings and a known repeating tail."
+            },
+            {
+              "from": "intro turn hd hw hp",
+              "to": "rw [Nat.add_sub_of_le (by omega : T ≤ 10080)] at hb",
+              "claim": "Assume T is at most 9976. Shift the two unequal readings by the proposed period q."
+            },
+            {
+              "from": "have ht := hw (q - 1)",
+              "to": "show 9977 + (q - 1) = 9976 + q by omega] at ht",
+              "claim": "Use offset q minus one in the established tail. The shifted readings are exactly 104 apart, so they agree."
+            },
+            {
+              "from": "exact hd.2 (hb.mp (ht.mpr (ha.mpr hd.1)))",
+              "claim": "The two shifts would then force the original black and white readings to agree."
+            }
+          ]
+        },
+        {
+          "name": "last_difference",
+          "text": "The empty start reads black at time 9976 and white at time 10080.",
+          "steps": [
+            {
+              "from": "rw [← start_empty, ← Run.read_walk, ← Run.read_walk]",
+              "to": "exact ⟨verified.2.1, by simp [verified.2.2]⟩",
+              "claim": "Decode the two finite tests as grid readings. The first is black and the second white."
+            }
+          ]
+        },
+        {
+          "name": "verified",
+          "text": "The journey of 104 steps passes the finite test from the proposed entry, and the two earlier comparison times give black and white respectively.",
+          "steps": [
+            {
+              "from": "decide +kernel",
+              "claim": "The finite walk passes the certificate, and the two readings just used are true and false respectively."
+            }
+          ]
+        },
+        {
+          "name": "closedUnderShift",
+          "text": "If a square q belongs to this region then the translate of q by the highway displacement also belongs to it.",
+          "steps": [
+            {
+              "from": "rw [corridor, decide_eq_true_eq] at ha ⊢",
+              "to": "rw [he]",
+              "claim": "The displacement adds the same number to each coordinate. It preserves the diagonal index y − x."
+            },
+            {
+              "from": "refine ⟨ha.1, ha.2.1, ?_, Or.inl ?_⟩",
+              "to": "· change q.1 + (-2) ≤ -15",
+              "claim": "The vertical upper limit is preserved and the translated first coordinate is at most −15, including for the two entrance squares."
+            }
+          ]
+        },
+        {
+          "name": "corridor",
+          "text": "The region contains eleven southwest diagonals, cut off above and to the east, with two extra squares at the entrance.",
+          "steps": [
+            {
+              "from": "private def corridor (q : Square) : Bool :=",
+              "to": "(q.1 ≤ -15 ∨ (q.1 = -14 ∧ 7 ≤ q.2 ∧ q.2 ≤ 8)))",
+              "claim": "The region contains eleven southwest diagonals, cut off above and to the east, with two extra squares at the entrance."
+            }
+          ]
+        },
+        {
+          "name": "entry",
+          "text": "The computed state after 9977 steps of the walk from the empty grid.",
+          "steps": [
+            {
+              "from": "private def entry : Run := (Run.start []).walk 9977",
+              "claim": "The computed state after 9977 steps of the walk from the empty grid."
+            }
+          ]
+        },
+        {
+          "name": "drift",
+          "text": "The displacement is two squares west and two squares south.",
+          "steps": [
+            {
+              "from": "private def drift : Square := (-2, -2)",
+              "claim": "The displacement is two squares west and two squares south."
+            }
+          ]
+        },
+        {
+          "name": "entry_state",
+          "text": "The computed entry decodes to the state of the grid walk after 9977 steps.",
+          "steps": [
+            {
+              "from": "private theorem entry_state : entry.state = step^[9977] (start ∅) := by",
+              "to": "rw [entry, Run.state_walk, start_empty]",
+              "claim": "The computed entry decodes to the state of the grid walk after 9977 steps."
+            }
+          ]
+        },
+        {
+          "name": "start_empty",
+          "text": "An empty list decodes to the walk with no black squares.",
+          "steps": [
+            {
+              "from": "private theorem start_empty : (Run.start []).state = start ∅ := by",
+              "to": "simp [Run.state, Run.start, start]",
+              "claim": "An empty list decodes to the walk with no black squares."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "empty-shift",
+      "kind": "theorem",
+      "title": "One fixed displacement for every phase",
+      "role": "The displacement works even when a period is counted from a bend in the road.",
+      "statement": [
+        "On the initially white grid there is a vector $v$ with $|v_x|=|v_y|=2$ such that, for every natural number $i$, the position after $9977+i+104$ steps equals the position after $9977+i$ steps plus $v$."
+      ],
+      "proof": [
+        "Take $v=(-2,-2)$. The position identity in [[emptygrid]] holds for every offset from the same starting time, so one choice works for all $i$."
+      ],
+      "uses": {
+        "emptygrid": "Its highway compares positions at every phase, with the same displacement."
+      },
+      "lean": [
+        {
+          "name": "exists_pos_empty_add",
+          "text": "There is one vector with both coordinates of absolute value two that carries each position at time 9977 + i to that at 9977 + i + 104 for every natural number i.",
+          "steps": [
+            {
+              "from": "refine ⟨(-2, -2), by decide, by decide, fun i => ?_⟩",
+              "claim": "Use the southwest vector. Both coordinates have absolute value two."
+            },
+            {
+              "from": "have hh := highway_empty.pos i",
+              "claim": "Apply the highway position identity with offset i."
+            },
+            {
+              "from": "rw [← Function.iterate_add_apply, ← Function.iterate_add_apply,",
+              "to": "exact hh",
+              "claim": "Combine the initial segment with both shifted walks. The times measured from the start differ by exactly 104."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ordinary-displacement",
+      "kind": "theorem",
+      "title": "Why the usual turns give a diagonal highway",
+      "role": "With the same starting square and heading, equal turns give the same walk. One of four rotations matches the two headings, so the usual turns force a diagonal shift.",
+      "statement": [
+        "Take any state $s$. Suppose that from some time on the ant makes the turns of the [[known-highway|usual highway]]. Then there are a natural number $n$ and a vector $v$ with $|v_x|=|v_y|=2$ such that the state after $n$ steps starts a [[translated-walk|highway]] of period $104$ and shift $v$."
+      ],
+      "proof": [
+        "First align the turns. Choose $T$ so the walk from $s$ at time $T$ and the [[emptygrid|walk on the initially white grid]] at time $9977$ have the same turns from then on. Those turns repeat every $104$ steps. By [[period|the theorem on periodic turns]], the first walk from time $T$ is a highway of this period. Its shift $v$ is the displacement during its first $104$ steps.",
+        "To find $v$, [[rotation|rotate]] the empty-grid walk through zero, one, two or three clockwise quarter turns until the headings agree. [[translation|Translate]] the result to match the ant’s position. Both operations preserve all the turns. By [[matching-poses]], the two ants now follow the same path.",
+        "The empty-grid displacement in $104$ steps is $(-2,-2)$. Translation leaves this vector unchanged. Rotation gives one of $(-2,-2)$, $(-2,2)$, $(2,2)$ and $(2,-2)$. Each coordinate therefore has absolute value $2$.",
+        "The argument begins once the turns match. It leaves open which starts ever reach that sequence. The two boards can still differ away from the path."
+      ],
+      "uses": {
+        "known-highway": "The alignment supplies the time when the two sequences of turns begin to agree.",
+        "emptygrid": "On the initially white grid each period has length 104 and shift (−2,−2).",
+        "period": "Periodic turns give a highway of the same period.",
+        "rotation": "Each quarter turn rotates the displacement and preserves every colour read.",
+        "translation": "Moving the entire picture preserves every reading and every displacement.",
+        "matching-poses": "The initial position, initial heading and turns determine all later positions."
+      },
+      "lean": [
+        {
+          "name": "EndsOnHighway.exists_highway",
+          "text": "For any state $s$ whose turns eventually match the usual word, there are a time $n$ and a shift $v$ with both coordinates of absolute value two. The state after $n$ steps follows a highway with period $104$ and shift $v$.",
+          "steps": [
+            {
+              "from": "obtain ⟨T, hT⟩ := h",
+              "to": "have hh : Highway e 104 (-2, -2) := by rw [he]; exact highway_empty",
+              "claim": "Take the alignment time $T$ and the reference state on the empty grid after $9977$ moves. Its highway shifts by $(-2,-2)$ in $104$ steps."
+            },
+            {
+              "from": "have hr : ∀ i, ReadsBlack (step^[T] s) i ↔ ReadsBlack e i := by",
+              "to": "exact hT i",
+              "claim": "At every offset $i$ the two walks starting at these states read the same colour."
+            },
+            {
+              "from": "have hE : (step^[104] e).pos = e.pos + (-2, -2) := by",
+              "to": "exact h0",
+              "claim": "At offset zero the first period of the reference walk displaces the ant by $(-2,-2)$."
+            },
+            {
+              "from": "obtain ⟨v, hv⟩ := Highway.of_readsBlack (s := step^[T] s) (p := 104) (by decide) (fun i => by",
+              "to": "rw [hr, hr]; exact hh.readsBlack i)",
+              "claim": "Transfer the repeating readings to the walk from $s$ at time $T$. They give a highway of period $104$ with some shift $v$."
+            },
+            {
+              "from": "have hv' : v = (step^[104] (step^[T] s)).pos - (step^[T] s).pos := by",
+              "to": "suffices hw : |v.1| = 2 ∧ |v.2| = 2 from ⟨hw.1, hw.2, hv⟩",
+              "claim": "Use the position identity at offset zero. The first block of $104$ moves gives exactly $v$. It remains to find its coordinate lengths."
+            },
+            {
+              "from": "have four : ∀ a b : ZMod 4,",
+              "to": "rcases four (step^[T] s).heading e.heading with hh | hh | hh | hh",
+              "claim": "The headings differ by zero, one, two or three clockwise quarter turns."
+            },
+            {
+              "from": "· rw [hv', displacement_eq hh hr, hE]",
+              "claim": "If the headings agree, the displacements agree."
+            },
+            {
+              "from": "· rw [hv', displacement_eq (e := e.rotate) hh (fun i => by rw [hr, readsBlack_rotate]),",
+              "claim": "One clockwise quarter turn sends $(-2,-2)$ to $(-2,2)$."
+            },
+            {
+              "from": "· rw [hv', displacement_eq (e := e.rotate.rotate) hh",
+              "claim": "Two clockwise quarter turns send $(-2,-2)$ to $(2,2)$."
+            },
+            {
+              "from": "· rw [hv', displacement_eq (e := e.rotate.rotate.rotate) hh",
+              "claim": "Three clockwise quarter turns send $(-2,-2)$ to $(2,-2)$. All four cases give the required lengths."
+            }
+          ]
+        },
+        {
+          "name": "displacement_eq",
+          "text": "Any two states with the same heading and the same readings at all times give equal displacements over any natural number $n$ of steps.",
+          "steps": [
+            {
+              "from": "have hc := (pose_iterate_congr (s := e.translate (t.pos - e.pos)) (t := t)",
+              "to": "(fun i => by rw [h, readsBlack_translate]) n).1",
+              "claim": "Translate the second board so the ants start together. The headings and all readings agree, so the positions after $n$ steps agree."
+            },
+            {
+              "from": "rw [hc, iterate_step_translate]",
+              "to": "abel",
+              "claim": "Undo the translation. Subtracting each starting position leaves the same displacement."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "highway-to-periodic",
+      "kind": "theorem",
+      "title": "Following the known highway forces repeating turns",
+      "role": "This implication is useful for excluding the known highway from starts whose turns never settle into a repeating pattern.",
+      "statement": [
+        "For every state $s$, if from some time its turns agree with the empty-grid sequence from time $9977$, then its turns are eventually periodic."
+      ],
+      "proof": [
+        "Choose a time $T$ at which the agreement begins. At each time $n ≥ T$, write $n=T+i$. The two readings at $T+i$ and $T+i+104$ agree because their empty-grid counterparts do by [[emptygrid]]. Thus $104$ is a positive eventual period."
+      ],
+      "uses": {
+        "known-highway": "Take the alignment time from its definition.",
+        "emptygrid": "The reference sequence repeats from the specified time.",
+        "eventually-periodic": "The alignment time and the positive period give the two witnesses."
+      },
+      "lean": [
+        {
+          "name": "EndsOnHighway.eventuallyPeriodic",
+          "text": "If a state s eventually follows the known highway word, then its readings are eventually periodic.",
+          "steps": [
+            {
+              "from": "obtain ⟨T, hT⟩ := h",
+              "to": "refine ⟨104, by decide, eventually_atTop.2 ⟨T, ?_⟩⟩",
+              "claim": "Choose the matching time T. Use it as the threshold and 104 as the positive period."
+            },
+            {
+              "from": "intro n hn",
+              "to": "obtain ⟨i, rfl⟩ := Nat.exists_eq_add_of_le hn",
+              "claim": "Each n at least T has the form T + i for a natural number i."
+            },
+            {
+              "from": "rw [Nat.add_assoc, hT, hT, ← Nat.add_assoc, readsBlack_empty_add]",
+              "claim": "Transfer both reads to the empty walk, where they agree by the period formula."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "LangtonAnt.exists_not_eventuallyPeriodic",
+    "LangtonAnt.infinite_range_pos",
+    "LangtonAnt.step_bijective",
+    "LangtonAnt.step_periodicPts",
+    "LangtonAnt.readsBlack_empty_add",
+    "LangtonAnt.empty_onset",
+    "LangtonAnt.exists_pos_empty_add"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

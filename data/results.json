@@ -109,11 +109,11 @@
     },
     {
      "id": "every",
-     "says": "For every whole number n ≥ 12 there is a start with exactly n black squares whose turns never become periodic.",
+     "says": "For every whole number n ≥ 9 there is a start with exactly n black squares whose turns never become periodic.",
      "by": [
       "naskrecki"
      ],
-     "when": "2026-12-24",
+     "when": "2026-12-27",
      "how": "lean",
      "links": [
       [
@@ -121,12 +121,16 @@
        "#every"
       ],
       [
-       "Proof",
+       "Lean library",
+       "lean/#p=library,every"
+      ],
+      [
+       "Proof from 12 up",
        "sizes/proof/"
       ]
      ],
      "also": "with OpenAI’s Codex",
-     "note": "It starts from the 12 squares of Peiyuan Cai. Offroad-ant’s starts add the numbers 10 and 11.",
+     "note": "From 12 up it runs the 12 squares of Peiyuan Cai backwards (24 December). The starts with 10 and 11 squares are by offroad-ant, the one with 9 was found for this page. The library proves all of it in one theorem.",
      "top": true
     },
     {
@@ -657,6 +661,10 @@
       [
        "Lean proof by Aether-254",
        "https://github.com/Aether-254/langtonsant/blob/main/BlankHighway.lean"
+      ],
+      [
+       "Lean library",
+       "lean/#p=library,emptygrid"
       ]
      ],
      "note": "The number was known from simulations long before, and OEIS credits J. Propp. Aether-254 proved in Lean on 21 November 2026 that the highway from the empty grid lasts for ever.",
@@ -1410,6 +1418,10 @@
       [
        "Lean, Baris Ari",
        "https://github.com/barislabs/langtons-ant-unbounded"
+      ],
+      [
+       "Lean library",
+       "lean/#p=library,unbounded"
       ]
      ],
      "note": "In Lean first by Aether-254, in November 2026. The proof holds for every start, also with infinitely many black squares.",

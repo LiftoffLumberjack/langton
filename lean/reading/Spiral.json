@@ -1,0 +1,652 @@
+{
+  "file": "Spiral",
+  "field": "Spirals",
+  "results": [
+    {
+      "id": "certificate",
+      "kind": "theorem",
+      "title": "How a finite check rules out every period",
+      "role": "The walk gains whole stretches of wall on each lap. We can prove all the future turns by studying successive laps one square at a time.",
+      "statement": [
+        "Take any finite list of black squares. Start the ant at the origin facing north. If a spiral certificate passes the check for this list, then for every positive integer $p$ and every time $T$ some turn after $T$ differs from the turn $p$ steps later.",
+        "Duplicate entries are harmless. A check that fails gives no conclusion about the walk."
+      ],
+      "proof": [
+        "The script `scripts/spiral.py` looks for a certificate and writes a Lean file for spirals whose walls repeat the 32 turns of `Spiral.wall`. A failed search leaves the question open.",
+        "Each wall repeats one block of 32 turns. At the end of the first wall, the next 32 turns differ from that block in at least one place. As the laps grow, the joint comes after more and more copies.",
+        "Why must the ant follow these words forever? The [[lap-geometry|geometry test]] folds each square of the next lap onto a square of the previous lap. It preserves the *ordered list* of reads there, even when two neighbouring copies visit the same square.",
+        "First compare one whole lap with the actual ant. If the starting colours at two corresponding squares agree, the same history of flips leaves them in agreement. Where colours disagree, the [[lap-colours|colour test]] proves that all subsequent laps miss the square. Induction now gives the proposed turns on every lap.",
+        "Suppose a period $p$ held after time $T$. Choose a lap beginning after $T$ with at least $p$ copies in its first wall. Look back $32p$ moves from the first joint. This takes us to the beginning of a wall copy. The two words of length 32 would have to agree, contradicting the checked difference."
+      ],
+      "uses": {
+        "lap-check": "The finite check establishes the hypotheses at the end of the initial walk.",
+        "true-laps": "The prescribed words occur in the true walk at arbitrarily late times.",
+        "growing-wall": "A proposed period would force the joint to begin with a copy of the wall.",
+        "eventually-periodic": "Removing the moves before the certificate begins preserves eventual periodicity.",
+        "run-walk": "The preliminary computation is the actual walk from the input."
+      },
+      "credit": {
+        "who": "Benjamin Gundersen",
+        "year": "2026",
+        "link": "https://hexagonmath.org/abs/2612.04270v1",
+        "note": "The induction folds copies of a spiral onto earlier copies. The double lap used here follows offroad-ant. The Lean proof also excludes every eventually periodic sequence of turns."
+      },
+      "lean": [
+        {
+          "name": "Spiral.not_eventuallyPeriodic",
+          "text": "For any certificate c and list of starting black squares xs, if c.check xs returns true then the turns from this start have no eventual period.",
+          "steps": [
+            {
+              "from": "have he := from_run c ((Run.start xs).walk c.onset) hc",
+              "claim": "Use the implication at the computed entry state."
+            },
+            {
+              "from": "rw [Run.state_walk, Run.state_start, eventuallyPeriodic_iterate] at he",
+              "to": "exact he",
+              "claim": "Identify the initial walk and carry the contradiction back across its finite prefix."
+            }
+          ]
+        },
+        {
+          "name": "Spiral.not_eventuallyPeriodic_toFinset",
+          "text": "The same implication holds when the initial black set is presented by converting the list to a finite set and then taking its underlying set.",
+          "steps": [
+            {
+              "from": "rw [List.coe_toFinset]",
+              "to": "exact not_eventuallyPeriodic c xs hc",
+              "claim": "The finite set and the list describe exactly the same black squares. Apply the list statement."
+            }
+          ]
+        },
+        {
+          "name": "Spiral.from_run",
+          "text": "A true result of the check at any executable state rules out eventual turn periodicity from its decoded state.",
+          "steps": [
+            {
+              "from": "simp only [checkFrom, Bool.and_eq_true, decide_eq_true_eq, agrees_iff] at hc",
+              "to": "l.joint.take wall.length ≠ wall := of_decide_eq_true hl",
+              "claim": "Separate the tests. The first leg exists, has positive growth and has a joint with a detectable difference."
+            },
+            {
+              "from": "have hn (m : ℕ) : 0 < (c.lap m).length := by",
+              "to": "omega",
+              "claim": "The first joint alone guarantees a nonempty lap at every index."
+            },
+            {
+              "from": "apply growing l ls r.state hl'.1 hl'.2.1 hl'.2.2",
+              "to": "exact hw",
+              "claim": "Use the occurrence of every lap to supply arbitrarily late growing walls."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lap-word",
+      "kind": "definition",
+      "title": "How to describe a growing lap",
+      "role": "A short list of walls and joints gives a different word for every lap number.",
+      "statement": [
+        "Begin after a prescribed number of moves. A leg contains a wall and a joint. On lap $m$ the wall consists of $a+km$ copies of a fixed 32-turn word. The joint is a fixed word, unchanged from lap to lap.",
+        "Read the legs in order to form the whole lap. In a written word L means a black square and a left turn, R a white square and a right turn. The decoder treats every character other than uppercase L as white."
+      ],
+      "uses": {
+        "fold": "The same map of the grid is used for every pair of consecutive laps."
+      },
+      "lean": [
+        {
+          "name": "Spiral",
+          "text": "A spiral certificate gives the entry time, a fold of the grid and the list of legs in walking order.",
+          "steps": [
+            {
+              "from": "structure Spiral where",
+              "to": "legs : List Spiral.Leg",
+              "claim": "A spiral certificate gives the entry time, a fold of the grid and the list of legs in walking order."
+            }
+          ]
+        },
+        {
+          "name": "Spiral.Leg",
+          "text": "A leg gives the number of copies of the wall on lap zero, its increase each lap and the word joining this wall to the next.",
+          "steps": [
+            {
+              "from": "structure Spiral.Leg where",
+              "to": "joint : List Bool",
+              "claim": "A leg gives the number of copies of the wall on lap zero, its increase each lap and the word joining this wall to the next."
+            }
+          ]
+        },
+        {
+          "name": "Spiral.lap",
+          "text": "Concatenate all the legs in the given order to get the proposed reads on lap m.",
+          "steps": [
+            {
+              "from": "def lap (c : Spiral) (m : ℕ) : List Bool :=",
+              "to": "c.legs.flatMap fun l => piece l m",
+              "claim": "Concatenate all the legs in the given order to get the proposed reads on lap m."
+            }
+          ]
+        },
+        {
+          "name": "Spiral.piece",
+          "text": "In leg l of double lap m place l.copies + m times l.growth copies of the wall before its joint.",
+          "steps": [
+            {
+              "from": "def piece (l : Leg) (m : ℕ) : List Bool :=",
+              "to": "(List.replicate (l.copies + l.growth * m) wall).flatten ++ l.joint",
+              "claim": "In leg l of double lap m place l.copies + m times l.growth copies of the wall before its joint."
+            }
+          ]
+        },
+        {
+          "name": "Spiral.wall",
+          "text": "A fixed 32-letter pattern of white and black reads.",
+          "steps": [
+            {
+              "from": "def wall : List Bool :=",
+              "to": "true, false]",
+              "claim": "A fixed 32-letter pattern of white and black reads."
+            }
+          ]
+        },
+        {
+          "name": "Spiral.letters",
+          "text": "Read an uppercase L as black. Every other character gives white.",
+          "steps": [
+            {
+              "from": "def letters (w : String) : List Bool := w.toList.map (· == 'L')",
+              "claim": "Read an uppercase L as black. Every other character gives white."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "draw-lap",
+      "kind": "definition",
+      "title": "Drawing the proposed route",
+      "role": "The turn word alone determines where each proposed read occurs.",
+      "statement": [
+        "Begin at square $p$ with heading $h$. For each proposed read, record the current square and colour. Turn left for black and right for white and advance one square. The final square and heading are the proposed endpoint.",
+        "The drawing makes no assumption that the board has these colours. Repeated visits stay in their original order."
+      ],
+      "uses": {
+        "step": "The proposal uses the same turn and displacement as a true ant with that reading."
+      },
+      "lean": [
+        {
+          "name": "Spiral.draw",
+          "text": "Draw the proposed word from a specified position and heading, recording the departure square and colour before each step.",
+          "steps": [
+            {
+              "from": "def draw (p : Square) (h : ZMod 4) : List Bool → List (Square × Bool)",
+              "to": "(p, b) :: draw (p + unit k) k w",
+              "claim": "Draw the proposed word from a specified position and heading, recording the departure square and colour before each step."
+            }
+          ]
+        },
+        {
+          "name": "Spiral.nextHeading",
+          "text": "For any heading and any proposed colour, turn a quarter turn left on black and right on white.",
+          "steps": [
+            {
+              "from": "def nextHeading (h : ZMod 4) (b : Bool) : ZMod 4 :=",
+              "to": "if b then h - 1 else h + 1",
+              "claim": "For any heading and any proposed colour, turn a quarter turn left on black and right on white."
+            }
+          ]
+        },
+        {
+          "name": "Spiral.arrive",
+          "text": "The final square and heading determined by a starting pose and a proposed word.",
+          "steps": [
+            {
+              "from": "def arrive (p : Square) (h : ZMod 4) : List Bool → Square × ZMod 4",
+              "to": "arrive (p + unit k) k w",
+              "claim": "The final square and heading determined by a starting pose and a proposed word."
+            }
+          ]
+        },
+        {
+          "name": "Spiral.slides",
+          "text": "Starting at p, a displacement d repeated n times gives p + nd.",
+          "steps": [
+            {
+              "from": "def slides (p d : Square) (n : ℕ) : Square :=",
+              "to": "(p.1 + (n : ℤ) * d.1, p.2 + (n : ℤ) * d.2)",
+              "claim": "Starting at p, a displacement d repeated n times gives p + nd."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lap-reads",
+      "kind": "lemma",
+      "title": "Check one square at a time",
+      "role": "The turns specify a route. The colours determine whether the ant can follow it.",
+      "statement": [
+        "For any state and any proposed word, the ant follows the word exactly when each square has the following property. Its listed colours begin with its initial colour and alternate on successive visits. The empty list imposes no condition.",
+        "If the word is followed, the final colour at each square is the initial one flipped once for each visit."
+      ],
+      "proof": [
+        "At the first square the first proposed read must be correct. This forces the actual turn, giving the proposed pose for the rest of the walk.",
+        "For that square delete its first reading and change the starting colour for the remaining list. All other squares retain their starting colours. Repeat the same reasoning on the shorter word."
+      ],
+      "uses": {
+        "draw-lap": "The drawing determines the visit lists without making a claim about their legality.",
+        "step": "A step flips just the departure square."
+      },
+      "lean": [
+        {
+          "name": "Spiral.follows_iff",
+          "text": "The ant follows a word from a given state exactly when, at every square, the proposed reads start with its actual colour and alternate at every visit.",
+          "steps": [
+            {
+              "from": "induction w generalizing s with",
+              "to": "exact h'.1",
+              "claim": "The visit list at the starting square forces the first read."
+            },
+            {
+              "from": "have rest (hb : b = true ↔ s.pos ∈ s.black) :",
+              "to": "simp [draw, visits, forced hb, colours, hb]",
+              "claim": "Once that read is correct, the ant moves as drawn. Remove the first visit and flip the starting colour of that square."
+            },
+            {
+              "from": "· rw [mem_step_black_of_ne (Ne.symm hz)]",
+              "to": "exact ⟨fun h => (rest h.1).mpr h.2, fun h => ⟨first h, (rest (first h)).mp h⟩⟩",
+              "claim": "All other colours remain fixed. Apply the same test to the rest of the word."
+            }
+          ]
+        },
+        {
+          "name": "Spiral.after_visits",
+          "text": "If a state follows a word, each square ends with its initial colour toggled once per visit.",
+          "steps": [
+            {
+              "from": "private theorem after_visits (s : State) (w : List Bool) (hw : follow s w) (z : Square) :",
+              "to": "simp [draw, visits, forced hw.1, hz]",
+              "claim": "If a state follows a word, each square ends with its initial colour toggled once per visit."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lap-geometry",
+      "kind": "theorem",
+      "title": "Why the fold preserves the order of the reads",
+      "role": "It matters which copy of a wall gets to a square first.",
+      "statement": [
+        "Draw the route for lap $m$ from position $p+mv$ with a fixed heading. Suppose the geometry test succeeds for the given fold $f$, initial pose, velocity and list of legs. At each square $z$, the word read on lap $m+1$ at $z$ equals the word on lap $m$ at $f(z)$ in the same order.",
+        "The final pose on lap $m$ has position $a+mb$ for some fixed vectors $a,b$ and has constant heading. If laps zero and one lead to the next starting poses, the same is true of every lap."
+      ],
+      "proof": [
+        "A wall advances four squares along one axis and restores the heading. Measure depth along that direction from the start of a copy. Every departure has depth from $-1$ to $4$. Only two consecutive copies can both reach a given square.",
+        "In an overlap the earlier copy sees the square at depth $3$ or $4$. The later copy sees it at $-1$ or $0$. First collect the reads at depth at least $3$, then those at smaller depth. Within each group keep the order of the wall word. This recovers the true order even for repeated visits.",
+        "The [[track-next|track rule]] decides which letters occur in each of these two lists. Apply it separately to the wall and the connecting joint, then concatenate in walking order. Every leg starts with a positive number of copies, so the inclusive final index is one less than the number of copies.",
+        "The position changes by a constant vector on each copy. The copy count is linear in the lap number and the shape of the joint is fixed. The endpoint must therefore have the form $a+mb$. The two pose tests determine both $a$ and $b$."
+      ],
+      "uses": {
+        "draw-lap": "From the prescribed turns obtain poses and ordered visits.",
+        "lap-word": "The number of copies grows linearly and each joint stays fixed.",
+        "track-next": "The finite endpoint checks determine the next track at every square.",
+        "wall-track": "One letter contributes along a whole sequence of equally spaced positions."
+      },
+      "lean": [
+        {
+          "name": "Spiral.geometry_sound",
+          "text": "If the geometry test succeeds, the endpoint depends linearly on lap number with constant final heading. At each square the ordered reads of the following lap equal the ordered reads of this lap at its folded image.",
+          "steps": [
+            {
+              "from": "induction ls generalizing p v h with",
+              "to": "obtain ⟨he, hz⟩ := ih t.1 u t.2 ht",
+              "claim": "Induct on the legs. Extract the two velocities, the track checks and the tests for the remaining legs."
+            },
+            {
+              "from": "let n := fun m => l.copies + l.growth * m",
+              "to": "exact (congrArg (fun a => arrive a h l.joint) (hq m)).trans (ho m)",
+              "claim": "Compute the starting pose of the joint and then the starting pose of the next wall as functions of the lap number."
+            },
+            {
+              "from": "have reads (m : ℕ) (z : Square) :",
+              "to": "exact he m",
+              "claim": "Separate wall visits from joint visits. Use the induction hypothesis to obtain the final pose."
+            },
+            {
+              "from": "· intro m z",
+              "to": "exact congrArg (fun w => _ ++ w) (hz m z)",
+              "claim": "Convert the positive number of copies to a last index. Fold the two lists of visits and append those of the remaining legs in time order."
+            }
+          ]
+        },
+        {
+          "name": "Spiral.geometry",
+          "text": "Check the initial number of copies, divisibility of the starting velocities and the tracks of every read in every wall and joint. The empty list passes the geometry alone.",
+          "steps": [
+            {
+              "from": "let d := (arrive 0 h wall).1",
+              "to": "decide (0 < l.copies ∧ v.1 % 4 = 0 ∧ v.2 % 4 = 0 ∧ u.1 % 4 = 0 ∧ u.2 % 4 = 0) &&",
+              "claim": "Calculate the position and velocity at the joint. Require a positive starting count and whole strides in both coordinates."
+            },
+            {
+              "from": "((draw 0 h wall).all fun e =>",
+              "to": "geometry f t.1 u t.2 ls",
+              "claim": "Verify each moving track and recur on the remaining legs from the calculated endpoint."
+            }
+          ]
+        },
+        {
+          "name": "Spiral.visits_wall_copies",
+          "text": "At each square the readings from a run of wall copies consist first of the reads with local depth at least three, then the reads at smaller depths, each in wall order.",
+          "steps": [
+            {
+              "from": "induction n generalizing p with",
+              "to": "rfl",
+              "claim": "With no copies, neither layer has a read."
+            },
+            {
+              "from": "| succ n ih =>",
+              "to": "exact layer_step _ (wall_shape h).2.1 (wall_shape h).2.2 _ _ _",
+              "claim": "Add a copy at the front. Split the new visits at the depth where adjacent copies can first overlap."
+            }
+          ]
+        },
+        {
+          "name": "Spiral.layer_step",
+          "text": "For prescribed reads in a depth band from minus one to four and a stride of four, adding a copy at the beginning preserves the ordered split of the reads at each square.",
+          "steps": [
+            {
+              "from": "by_cases h : depth d z < depth d p + 3",
+              "to": "exact ⟨fun hm => ⟨decide_eq_false (not_le.mpr (low _ hm)), hm⟩, And.right⟩",
+              "claim": "Below depth three only the first copy can contribute. Every read there belongs to the second list."
+            },
+            {
+              "from": "· have front (u : Square) (hu : z = p + u) : 3 ≤ depth d u := by",
+              "to": "rw [trail, ← List.append_assoc]",
+              "claim": "From depth three onward the first copy can contribute only to the first list. The second list stays unchanged."
+            },
+            {
+              "from": "· have noHit (u : Square) (hu : decide (3 ≤ depth d u) = true) :",
+              "to": "exact ⟨fun hm => ⟨decide_eq_true (front _ hm), Or.inl hm⟩,",
+              "claim": "Below depth seven no later copy contributes to the first list. Its order is just that of the initial copy."
+            },
+            {
+              "from": "fun hm => hm.2.resolve_right (noHit _ hm.1)⟩",
+              "to": "rw [hit_succ, or_iff_right (far e he)]",
+              "claim": "Farther forward the first copy cannot visit the square. Retain the lists from the remaining copies."
+            }
+          ]
+        },
+        {
+          "name": "Spiral.wall_shape",
+          "text": "In all four orientations a wall returns to the same heading, advances four squares along one axis and reads at longitudinal depths between minus one and four.",
+          "steps": [
+            {
+              "from": "private theorem wall_shape (h : ZMod 4) :",
+              "to": "unfold axisStep <;> decide +kernel",
+              "claim": "In all four orientations a wall returns to the same heading, advances four squares along one axis and reads at longitudinal depths between minus one and four."
+            }
+          ]
+        },
+        {
+          "name": "Spiral.lap_closure",
+          "text": "With the geometry and both endpoint tests, every proposed lap ends where its successor starts, with the original heading.",
+          "steps": [
+            {
+              "from": "obtain ⟨⟨q, u, g, ha⟩, _⟩ := geometry_sound _ _ _ _ _ hg",
+              "to": "obtain ⟨rfl, rfl⟩ := hz",
+              "claim": "Lap zero fixes the endpoint and final heading at entry."
+            },
+            {
+              "from": "rw [slides_one, slides_one, h1, Prod.mk.injEq] at ho",
+              "to": "rw [he, slides_succ]",
+              "claim": "Lap one fixes the velocity. The affine expression now gives the next entry pose for every lap."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lap-colours",
+      "kind": "lemma",
+      "title": "Which colour differences are harmless?",
+      "role": "We compare two finite boards, even though future laps may touch infinitely many squares.",
+      "statement": [
+        "Write $x$ for the black squares just before lap zero and $y$ for those just after it. Let $S$ contain the squares read on that lap. Suppose the colour comparison succeeds. If the colour of $z$ in $y$ differs from that of $f(z)$ in $x$, then every one of $f(z), f^2(z), …$ lies outside $S$."
+      ],
+      "proof": [
+        "A discrepancy needs either $z$ black in $y$ or $f(z)$ black in $x$. To cover the second case, take each black square of $x$ and examine all nine possible offsets. In each coordinate the map can change the number by $-4$, $0$ or $4$.",
+        "In case of disagreement, start at $f(z)$. Reject on any marked square. Accept on reaching an unmarked fixed square, since its orbit can visit nothing else. Exhausting the allowance of 64 tests rejects. Completeness of this bound is unnecessary."
+      ],
+      "uses": {
+        "fold": "Each coordinate moves by at most one stride, so there are at most nine candidate preimages.",
+        "board": "Both black supports and the set of observed squares admit finite scans."
+      },
+      "lean": [
+        {
+          "name": "Spiral.compatible_sound",
+          "text": "For every discrepancy admitted by the comparison, each positive iterate of that square under the fold lies outside the recorded set.",
+          "steps": [
+            {
+              "from": "let test := fun u => (x.mem (f.apply u) == y.mem u) || avoids f seen 64 (f.apply u)",
+              "to": "· exact List.all_eq_true.mp hl z (Board.mem_toList.mpr hz)",
+              "claim": "Test every square on the final support."
+            },
+            {
+              "from": "· have hx : f.apply z ∈ x.toSet := by",
+              "to": "exact List.all_eq_true.mp hh' z.2 (axis_near _ _ z.2)",
+              "claim": "For other discrepancies look among the nine coordinate choices around the initial black image."
+            },
+            {
+              "from": "have ha : avoids f seen 64 (f.apply z) = true := by",
+              "to": "exact fun j => avoids_sound f seen 64 _ ha j",
+              "claim": "If the colours disagree, the only way this test can succeed is by avoiding the marked set forever, starting with the folded image."
+            }
+          ]
+        },
+        {
+          "name": "Spiral.compatible",
+          "text": "Compare the final board at each square with the initial board at its image. A mismatch is allowed only if its image passes the bounded avoidance test.",
+          "steps": [
+            {
+              "from": "def compatible (f : Fold) (seen x y : Board) : Bool :=",
+              "to": "(shifts u.1).all fun i => (shifts u.2).all fun j => test (i, j)",
+              "claim": "Compare the final board at each square with the initial board at its image. A mismatch is allowed only if its image passes the bounded avoidance test."
+            }
+          ]
+        },
+        {
+          "name": "Spiral.avoids",
+          "text": "Starting at the given square, check that the fold orbit misses the recorded squares until it becomes fixed. If the bound runs out, reject.",
+          "steps": [
+            {
+              "from": "def avoids (f : Fold) (seen : Board) : ℕ → Square → Bool",
+              "to": "| fuel + 1, z => !seen.mem z && (f.apply z == z || avoids f seen fuel (f.apply z))",
+              "claim": "Starting at the given square, check that the fold orbit misses the recorded squares until it becomes fixed. If the bound runs out, reject."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lap-check",
+      "kind": "definition",
+      "title": "What the certificate checks",
+      "role": "The procedure combines a real initial walk with checks on two proposed routes.",
+      "statement": [
+        "Given the listed start, walk to the proposed entry. Check that the first wall grows and the first joint has at least 32 reads and differs from the wall somewhere in those first 32 reads. Check the fold and the tracks of all letters. Require laps zero and one to advance their respective starting poses by the same vector and return to the same heading.",
+        "For lap zero compare every proposed colour to a true read. Compare the boards before and after that lap by the fold. Each discrepancy must pass the avoidance test."
+      ],
+      "uses": {
+        "lap-word": "The first leg supplies both growth and a distinguishable joint.",
+        "lap-geometry": "The finite track tests and endpoint poses control all proposed laps.",
+        "lap-colours": "Initial discrepancies can occur only where the future route will never read.",
+        "run-walk": "Compute the entrance and the state at the end of lap zero.",
+        "run-read": "Every proposed read on the initial lap is compared with the true colour."
+      },
+      "lean": [
+        {
+          "name": "Spiral.check",
+          "text": "Start with precisely the listed black squares, walk to the proposed onset, then check the remaining data.",
+          "steps": [
+            {
+              "from": "def check (c : Spiral) (xs : List Square) : Bool :=",
+              "to": "c.checkFrom ((Run.start xs).walk c.onset)",
+              "claim": "Start with precisely the listed black squares, walk to the proposed onset, then check the remaining data."
+            }
+          ]
+        },
+        {
+          "name": "Spiral.checkFrom",
+          "text": "Check growth, geometry, two end poses, the true reads of the first lap and every possible colour discrepancy.",
+          "steps": [
+            {
+              "from": "let w := c.lap 0",
+              "to": "let seen := Board.ofList ((draw r.pos r.heading w).map Prod.fst)",
+              "claim": "Compute the proposed displacement and the finite set of departure squares."
+            },
+            {
+              "from": "let growth := match c.legs with",
+              "to": "l.joint.take wall.length ≠ wall)",
+              "claim": "Require a growing wall and a joint whose first block differs from the wall."
+            },
+            {
+              "from": "growth && (c.fold.valid && (geometry c.fold r.pos v r.heading c.legs &&",
+              "to": "(agrees r w && compatible c.fold seen r.black (r.walk w.length).black))))",
+              "claim": "Check track motion, both endpoint poses, first-lap readings and the discrepancy test."
+            }
+          ]
+        },
+        {
+          "name": "Spiral.agrees",
+          "text": "Starting from an executable state, test the proposed reads against the actual ones in order.",
+          "steps": [
+            {
+              "from": "def agrees (r : Run) : List Bool → Bool",
+              "to": "| b :: w => (b == r.read) && agrees r.step w",
+              "claim": "Starting from an executable state, test the proposed reads against the actual ones in order."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "true-laps",
+      "kind": "lemma",
+      "title": "Why the ant follows every longer lap",
+      "role": "A second lap may visit squares the first one missed. The fold tells us which old history to use at each new square.",
+      "statement": [
+        "Suppose the first lap is legal, all proposed laps have positive length, and the geometry, endpoint and board comparisons succeed at the proposed entry. For every $m$ the ant then follows the proposed lap $m$ beginning at some time $t ≥ m$ after entry."
+      ],
+      "proof": [
+        "For a square $z$ on the new lap, compare its colour at entry with the colour at its image $f(z)$ at the start of the preceding lap. Keep the set of initial discrepancies fixed throughout the argument.",
+        "Suppose the previous lap was legal and every remaining discrepancy belongs to that initial set. An initially discrepant square is never visited on the new lap. Elsewhere the colours agree and the earlier visit list is legal. The [[lap-reads|square-by-square test]] proves the entire new lap legal.",
+        "Now propagate the comparison. Two corresponding squares receive the same number of flips in their two laps. They end alike exactly when they began alike. Thus no new discrepancy can arise. Every lap has positive length, so its starting times grow without bound."
+      ],
+      "uses": {
+        "lap-geometry": "The fold identifies the complete visit lists and advances the pose by one lap.",
+        "lap-colours": "Every discrepancy belongs to a set avoided by every later lap.",
+        "lap-reads": "Legality and the final board can be read separately at each square."
+      },
+      "lean": [
+        {
+          "name": "Spiral.all_laps",
+          "text": "Assume the checked geometry, two pose equalities, legal first word, compatible boards and positive lap lengths. Every proposed lap m occurs in the true walk at a time at least m.",
+          "steps": [
+            {
+              "from": "let L := logAt c r.pos v r.heading",
+              "to": "let D := fun z => ¬ (z ∈ (S (c.lap 0).length).black ↔ c.fold.apply z ∈ r.state.black)",
+              "claim": "Record the folded histories, the pose identity and the fixed initial set of discrepancies."
+            },
+            {
+              "from": "have noVisits (z : Square) (hz : D z) (m : ℕ) : L (m + 1) z = [] := by",
+              "to": "exact hz",
+              "claim": "Fold back to lap zero. Every positive iterate of a discrepant square misses the set of initial readings. Its future proposed lists are empty."
+            },
+            {
+              "from": "have each (i : ℕ) : ∃ t ≥ i, (S t).pos = slides r.pos v i ∧",
+              "to": "exact ⟨0, le_rfl, rfl, rfl, hf, fun _ => id⟩",
+              "claim": "Induct on the lap index, keeping the pose, the lower bound on time, the legal reads and containment of the discrepancies. The checked first lap starts the induction."
+            },
+            {
+              "from": "| succ i ih =>",
+              "to": "obtain ⟨px, hx⟩ := Prod.mk.inj hp'",
+              "claim": "Advance to the endpoint. Positive length advances time, and the two pose tests give the next location and heading."
+            },
+            {
+              "from": "have law : follow (S a) (c.lap (i + 1)) := by",
+              "to": "exact hw'",
+              "claim": "Transfer the legal history from the folded square in the preceding lap."
+            },
+            {
+              "from": "by_cases hd' : D z",
+              "to": "rwa [propext hb]",
+              "claim": "At a discrepancy there is nothing to read. At every other square the computed initial colours agree. This justifies the proposed turns."
+            },
+            {
+              "from": "refine ⟨a, ta, px, hx, law, fun z hn => hd z ?_⟩",
+              "to": "exact mt same.mpr hn",
+              "claim": "Now both laps are legal. Identical flips preserve agreement of corresponding colours, so the discrepancy set cannot grow."
+            },
+            {
+              "from": "obtain ⟨t, hti, _, _, ht, _⟩ := each m",
+              "to": "exact ⟨t, hti, ht⟩",
+              "claim": "Take the starting time and the true reads for the required lap."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "growing-wall",
+      "kind": "lemma",
+      "title": "Why growth contradicts a final period",
+      "role": "A repeated block and a different joint cannot stay in phase for all large laps.",
+      "statement": [
+        "Assume the first leg adds at least one wall copy per lap. Its joint contains at least one wall length of letters and begins differently from the wall. If the true walk follows lap $m$ at some time at least $m$ for every $m$, its turns have no eventual period."
+      ],
+      "proof": [
+        "For a proposed period $p>0$ after time $T$, choose lap $m$ at least as large as both $T$ and $p$. The first wall now contains at least $p$ copies.",
+        "The last $p$ copies have combined length $32p$. Advancing by this many steps preserves the turns in the periodic tail. It would carry the first of those copies to the start of the joint, but their first 32 turns differ."
+      ],
+      "uses": {
+        "lap-word": "A fixed wall of length 32 is copied more and more often.",
+        "eventually-periodic": "On a periodic tail every positive multiple of a period also preserves every turn."
+      },
+      "lean": [
+        {
+          "name": "Spiral.growing",
+          "text": "If arbitrarily late laps start with a growing number of wall copies and the first joint starts with a different word of the same length, no positive period can hold on a tail.",
+          "steps": [
+            {
+              "from": "rintro ⟨p, hp, he⟩",
+              "to": "exact ih.trans (hT (n + k * p) (by omega)).symm",
+              "claim": "Assume a positive period applies beyond some threshold. Iterate the period equality to obtain all its multiples."
+            },
+            {
+              "from": "let m := max T p",
+              "to": "have hd : l.copies + l.growth * m = d + p := (Nat.sub_add_cancel hp').symm",
+              "claim": "Take a lap with index at least both the threshold and the period. Its wall contains at least p whole copies."
+            },
+            {
+              "from": "let u := ls.flatMap fun r => piece r m",
+              "to": "have ha : T ≤ a := le_trans hTt (Nat.le_add_left _ _)",
+              "claim": "Split off the last p copies. Both the start of this suffix and the beginning of the joint lie in the periodic tail."
+            },
+            {
+              "from": "have heq (i : ℕ) : ReadsBlack (step^[a] s) i ↔",
+              "to": "exact repeats (i + a) (by omega) wall.length",
+              "claim": "The length of these p copies is a multiple of the proposed period, so all subsequent readings from the two positions in time agree."
+            },
+            {
+              "from": "cases p with",
+              "to": "exact hj (agree_prefix wall l.joint hwalls htail hw heq)",
+              "claim": "A positive number of copies begins with a wall. Agreement would force the joint to begin with the same word."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

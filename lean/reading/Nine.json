@@ -1,0 +1,87 @@
+{
+  "file": "Nine",
+  "field": "Spirals",
+  "results": [
+    {
+      "id": "nine",
+      "kind": "theorem",
+      "title": "Nine black squares are enough",
+      "role": "Here is a start with 9 black squares whose turns never settle into a repeating pattern.",
+      "statement": [
+        "Put the ant at the origin facing north. Colour the following 9 squares black and leave all other squares white.",
+        "$$(-2,1), (2,7), (3,4), (3,14), (4,4),$$",
+        "$$(4,7), (4,11), (5,5), (5,8)$$",
+        "For every positive period $p$ and every time $T$, there is some $i ≥ T$ for which the turns at $i$ and $i+p$ differ."
+      ],
+      "proof": [
+        "There are $9$ different squares in the list. The [[certificate|spiral check]] uses the same list that defines the start.",
+        "After $10091$ steps, the first certified double lap consists of $10$ legs and takes $3504$ moves. Each new double lap adds $512$ moves. The proof gives no claim about the earliest possible entry.",
+        "Lean checks the certificate by computing with these squares. The certificate theorem then rules out every eventual period."
+      ],
+      "uses": {
+        "certificate": "A successful check gives nonperiodicity for the underlying finite set.",
+        "start": "The ant begins at the origin facing north.",
+        "lap-word": "The number of copies in the certificate specifies one word for every lap."
+      },
+      "credit": {
+        "who": "Bartosz Naskręcki",
+        "year": "2026",
+        "link": "https://github.com/nasqret/langton/blob/00fe70d37c6fded5838f0c858be9eaf37288a2ab/data/certificates/9.json",
+        "note": "Source dated 2026-12-26. An earlier Lean proof for this start is by Henrique Balieiro."
+      },
+      "lean": [
+        {
+          "name": "Examples.nine_not_eventuallyPeriodic",
+          "text": "The turns from `Examples.nine` have no eventual period.",
+          "steps": [
+            {
+              "from": "exact Spiral.not_eventuallyPeriodic_toFinset route9 squares9 check9",
+              "claim": "Apply the certificate theorem to the list used for the start."
+            }
+          ]
+        },
+        {
+          "name": "Examples.card_nine",
+          "text": "The set `Examples.nine` has exactly 9 elements.",
+          "steps": [
+            {
+              "from": "theorem card_nine : nine.card = 9 := by decide +kernel",
+              "claim": "Count the distinct pairs in the list. There are 9."
+            }
+          ]
+        },
+        {
+          "name": "Examples.check9",
+          "text": "The test for this start returns true.",
+          "steps": [
+            {
+              "from": "private theorem check9 : route9.check squares9 = true := by decide +kernel",
+              "claim": "Lean checks the opening walk, the colours on the first lap and the geometry of the growing laps."
+            }
+          ]
+        },
+        {
+          "name": "Examples.nine",
+          "text": "The black squares in `Examples.nine` are the listed pairs.",
+          "steps": [
+            {
+              "from": "def nine : Finset Square := List.toFinset squares9",
+              "claim": "Turn the list of coordinates into a finite set."
+            }
+          ]
+        },
+        {
+          "name": "Examples.route9",
+          "text": "The certificate gives a fold and 10 walls with their joints, after 10091 initial moves.",
+          "steps": [
+            {
+              "from": "⟨10091, ⟨2, 6, -5, 9⟩, [",
+              "to": "\"LLRRRRLLRRLRLLRRLLLLRRLLRLRLRRRRLLLLRLR\")⟩]⟩",
+              "claim": "Read the entry time and the fold bounds first. For each leg, read the number of copies, its increase and the turns at the joint."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

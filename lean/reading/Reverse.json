@@ -1,0 +1,210 @@
+{
+  "file": "Reverse",
+  "field": "Dynamics",
+  "results": [
+    {
+      "id": "reverse",
+      "kind": "definition",
+      "title": "Looking back along the last edge",
+      "role": "Changing the pose lets the same turn rule trace the walk backwards.",
+      "statement": [
+        "For any state $s$ at position $x$ with heading $d$, let $R(s)$ place the ant at $x-u(d)$ facing $d+2$ modulo four, with the same black set. Here $u(d)$ is the unit displacement in direction $d$. For every $s$, reversing twice gives $R(R(s))=s$."
+      ],
+      "uses": {
+        "grid": "Opposite headings have opposite unit displacements.",
+        "state": "Pose reversal keeps the entire colouring."
+      },
+      "lean": [
+        {
+          "name": "State.reverse",
+          "text": "For a state s, take one square backwards along the current heading and face the opposite way. Keep every colour.",
+          "steps": [
+            {
+              "from": "def State.reverse (s : State) : State :=",
+              "to": "⟨s.pos - unit s.heading, s.heading + 2, s.black⟩",
+              "claim": "For a state s, take one square backwards along the current heading and face the opposite way. Keep every colour."
+            }
+          ]
+        },
+        {
+          "name": "State.reverse_reverse",
+          "text": "For every state s, two successive reversals recover s.",
+          "steps": [
+            {
+              "from": "apply State.ext",
+              "to": "rw [unit_add_two, sub_neg_eq_add, sub_add_cancel]",
+              "claim": "The displacement in the opposite direction is $-u(d)$, so the two position changes cancel."
+            },
+            {
+              "from": "· change s.heading + 2 + 2 = s.heading",
+              "to": "rw [add_assoc, show (2 + 2 : ZMod 4) = 0 by decide, add_zero]",
+              "claim": "Adding two twice adds zero modulo four."
+            },
+            {
+              "from": "· rfl",
+              "claim": "The black set stays fixed in both reversals."
+            }
+          ]
+        },
+        {
+          "name": "unit_add_two",
+          "text": "For every heading d, adding two reverses the unit displacement.",
+          "steps": [
+            {
+              "from": "private theorem unit_add_two : ∀ d : ZMod 4, unit (d + 2) = -unit d := by decide",
+              "claim": "For every heading d, adding two reverses the unit displacement."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reverse-step",
+      "kind": "lemma",
+      "title": "Undoing a move with the same rule",
+      "role": "The last flip makes a reversed ant turn the other way at the square it has just left.",
+      "statement": [
+        "Write $F$ for a step and $R$ for a reversal. For every state $s$, $F(R(F(s)))=R(s)$."
+      ],
+      "proof": [
+        "Suppose the ant starts at $x$ with heading $d$ and leaves with heading $d^{\\prime}$. The reversed pose after this move stands at $x$ facing opposite to $d^{\\prime}$. It sees the other colour at $x$, so its turn cancels the original turn.",
+        "It now faces opposite to $d$, flips $x$ back and moves to $x-u(d)$. No other colour changes. The resulting state is $R(s)$."
+      ],
+      "uses": {
+        "reverse": "Reversal recovers the square just left and faces the other way.",
+        "step": "The old colour determines the turn and the same square is then toggled."
+      },
+      "lean": [
+        {
+          "name": "step_reverse_step",
+          "text": "For every state s, take a step, reverse the pose and take another step. The result is the reversal of s.",
+          "steps": [
+            {
+              "from": "apply State.ext",
+              "to": "exact (sub_eq_add_neg _ _).symm",
+              "claim": "The reversed move ends one unit behind the original ant, as required."
+            },
+            {
+              "from": "· exact turned_reverse_step s",
+              "claim": "The new heading is the original heading plus two."
+            },
+            {
+              "from": "· ext z",
+              "to": "rw [pos_mem_step_black, not_not]",
+              "claim": "Test the final colour of any square z. Only the departed square can have changed twice."
+            },
+            {
+              "from": "rcases eq_or_ne z s.pos with rfl | hz",
+              "to": "simp [hz]",
+              "claim": "At the departed square two flips cancel. Off it both steps leave the colour alone."
+            }
+          ]
+        },
+        {
+          "name": "reverse_step_pos",
+          "text": "For every state s, reversing the pose immediately after a step brings the ant to its position in s.",
+          "steps": [
+            {
+              "from": "exact add_sub_cancel_right _ _",
+              "claim": "The reversed pose subtracts the very displacement that the forward move added."
+            }
+          ]
+        },
+        {
+          "name": "turned_reverse_step",
+          "text": "For every state s, the turn after a forward step and a reversal points opposite to the original heading.",
+          "steps": [
+            {
+              "from": "have hc : (step s).reverse.pos ∈ (step s).reverse.black ↔ s.pos ∉ s.black := by",
+              "to": "exact pos_mem_step_black",
+              "claim": "The reversed ant is back on the square just vacated. This square was flipped, so its present colour is opposite to the old one."
+            },
+            {
+              "from": "by_cases h : s.pos ∈ s.black",
+              "to": "rw [State.turned_of_mem h]",
+              "claim": "If the first turn was left on black, the reverse turn is right on white. Their effects cancel except for the half turn of the pose."
+            },
+            {
+              "from": "· rw [State.turned_of_mem (hc.mpr h)]",
+              "to": "rw [State.turned_of_notMem h]",
+              "claim": "If the first turn was right on white, the reverse turn is left on black. Again the result has heading $d+2$."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bijective",
+      "kind": "theorem",
+      "title": "Every state has a unique past",
+      "role": "A walk can be reconstructed one step at a time even when infinitely many squares are black.",
+      "statement": [
+        "The step map $F$ on all states is bijective. For each state $s$, its unique predecessor is $R(F(R(s)))$, where $R$ is the reversal of the pose."
+      ],
+      "proof": [
+        "Let $G=R ∘ F ∘ R$. We know $F ∘ R ∘ F=R$ by [[reverse-step]] and $R ∘ R$ is the identity by [[reverse]]. Composing the first equation on either side with $R$ gives $G ∘ F=F ∘ G=1$. Thus $G$ is a two-sided inverse."
+      ],
+      "uses": {
+        "reverse": "Two successive reversals cancel.",
+        "reverse-step": "The same step applied to the reversed picture restores the original reversed pose and colouring."
+      },
+      "credit": {
+        "who": "David Gale",
+        "year": "1993",
+        "note": "The inverse construction appears on page 55 of The Industrious Ant. This version treats every colouring."
+      },
+      "lean": [
+        {
+          "name": "step_bijective",
+          "text": "One step is a bijection on the space of all states.",
+          "steps": [
+            {
+              "from": "theorem step_bijective : Function.Bijective step := stepEquiv.bijective",
+              "claim": "A function with a two-sided inverse is bijective."
+            }
+          ]
+        },
+        {
+          "name": "stepEquiv",
+          "text": "One ordinary step is a permutation of all ant states. Its inverse reverses the pose, takes a step and reverses the pose again.",
+          "steps": [
+            {
+              "from": "toFun := step",
+              "to": "invFun s := (step s.reverse).reverse",
+              "claim": "Use the ordinary move for the forward map and a move between two reversals for the proposed inverse."
+            },
+            {
+              "from": "left_inv s := by simp",
+              "claim": "After a forward step the proposed inverse returns the original state."
+            },
+            {
+              "from": "right_inv s := by simp",
+              "claim": "Taking the proposed inverse first and the forward map next also returns the original state."
+            }
+          ]
+        },
+        {
+          "name": "stepEquiv_apply",
+          "text": "For each state s, the forward action of the permutation is the ordinary step.",
+          "steps": [
+            {
+              "from": "@[simp] theorem stepEquiv_apply (s : State) : stepEquiv s = step s := rfl",
+              "claim": "For each state s, the forward action of the permutation is the ordinary step."
+            }
+          ]
+        },
+        {
+          "name": "stepEquiv_symm_apply",
+          "text": "For each state s, its predecessor is obtained by reversing the pose of s, taking a step and reversing once more.",
+          "steps": [
+            {
+              "from": "theorem stepEquiv_symm_apply (s : State) :",
+              "to": "stepEquiv.symm s = (step s.reverse).reverse := rfl",
+              "claim": "For each state s, its predecessor is obtained by reversing the pose of s, taking a step and reversing once more."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

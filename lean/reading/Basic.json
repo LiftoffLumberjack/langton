@@ -1,0 +1,443 @@
+{
+  "file": "Basic",
+  "field": "Dynamics",
+  "results": [
+    {
+      "id": "grid",
+      "kind": "definition",
+      "title": "Squares and headings",
+      "role": "The grid extends indefinitely in all four directions. A single number records the direction of travel.",
+      "statement": [
+        "A square is a pair of integers $(x,y)$. Moving east increases $x$ and moving north increases $y$.",
+        "A heading is a residue modulo $4$. The headings $0,1,2,3$ give the displacements $(0,1)$, $(1,0)$, $(0,-1)$ and $(-1,0)$ respectively. A right turn adds one and a left turn subtracts one."
+      ],
+      "uses": {},
+      "lean": [
+        {
+          "name": "Square",
+          "text": "A square has two integer coordinates. The first increases to the east and the second to the north.",
+          "steps": [
+            {
+              "from": "abbrev Square : Type := ℤ × ℤ",
+              "claim": "A square has two integer coordinates. The first increases to the east and the second to the north."
+            }
+          ]
+        },
+        {
+          "name": "unit",
+          "text": "The unit displacement for a heading is the vector by which a single forward move changes the position. In clockwise order the headings 0, 1, 2 and 3 give north, east, south and west.",
+          "steps": [
+            {
+              "from": "def unit : ZMod 4 → Square :=",
+              "to": "![(0, 1), (1, 0), (0, -1), (-1, 0)]",
+              "claim": "The unit displacement for a heading is the vector by which a single forward move changes the position. In clockwise order the headings 0, 1, 2 and 3 give north, east, south and west."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "state",
+      "kind": "definition",
+      "title": "What determines the next move",
+      "role": "Knowing where the ant stands and which way it faces is only part of the information. We also need the colours of the squares.",
+      "statement": [
+        "A state consists of a position, a heading and a set of black squares. All other squares are white. The set may be finite or infinite."
+      ],
+      "uses": {
+        "grid": "The position is a square and the heading is taken modulo four."
+      },
+      "lean": [
+        {
+          "name": "State",
+          "text": "A state records a square, a heading modulo four and a set of black squares. The black set can be infinite.",
+          "steps": [
+            {
+              "from": "structure State where",
+              "to": "black : Set Square",
+              "claim": "A state records a square, a heading modulo four and a set of black squares. The black set can be infinite."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "step",
+      "kind": "definition",
+      "title": "One step",
+      "role": "The ant uses the old colour to choose its turn. The square it leaves is the only one whose colour changes.",
+      "statement": [
+        "In any state $s$, turn left on a black square and right on a white one. The new heading is the old heading minus one on black and plus one on white, modulo $4$.",
+        "Flip the square the ant is standing on. Move one square in the new direction. Equivalently, a square $z$ is black after the step exactly if it was black away from the ant or was white under the ant."
+      ],
+      "uses": {
+        "state": "The three fields change according to the same turn.",
+        "grid": "The new heading determines a unit displacement."
+      },
+      "lean": [
+        {
+          "name": "step",
+          "text": "At state s, read the current colour and turn. Flip the colour of the square being left, then advance one square in the new direction.",
+          "steps": [
+            {
+              "from": "noncomputable def step (s : State) : State where",
+              "to": "black := s.black ∆ {s.pos}",
+              "claim": "At state s, read the current colour and turn. Flip the colour of the square being left, then advance one square in the new direction."
+            }
+          ]
+        },
+        {
+          "name": "State.turned",
+          "text": "For a state s, subtract one from its heading if its present square is black and add one otherwise. Both operations are taken modulo four.",
+          "steps": [
+            {
+              "from": "noncomputable def State.turned (s : State) : ZMod 4 :=",
+              "to": "open scoped Classical in if s.pos ∈ s.black then s.heading - 1 else s.heading + 1",
+              "claim": "For a state s, subtract one from its heading if its present square is black and add one otherwise. Both operations are taken modulo four."
+            }
+          ]
+        },
+        {
+          "name": "State.turned_of_mem",
+          "text": "If the ant in state s stands on black, its new heading is its old heading minus one modulo four.",
+          "steps": [
+            {
+              "from": "ite_eq_left h",
+              "claim": "The assumption h selects the black branch of the turn rule, a left turn."
+            }
+          ]
+        },
+        {
+          "name": "State.turned_of_notMem",
+          "text": "If the ant in state s stands on white, its new heading is its old heading plus one modulo four.",
+          "steps": [
+            {
+              "from": "ite_eq_right h",
+              "claim": "The assumption h rules out the black branch, leaving the right turn."
+            }
+          ]
+        },
+        {
+          "name": "step_heading",
+          "text": "In any state s, the heading after one step is exactly the heading just obtained by turning.",
+          "steps": [
+            {
+              "from": "@[simp] theorem step_heading (s : State) : (step s).heading = s.turned := rfl",
+              "claim": "The heading field of the new state stores the result of the turn."
+            }
+          ]
+        },
+        {
+          "name": "step_pos",
+          "text": "From any state s, the new position is the old position plus the unit displacement in the new heading.",
+          "steps": [
+            {
+              "from": "@[simp] theorem step_pos (s : State) : (step s).pos = s.pos + unit s.turned := rfl",
+              "claim": "Read the position field of the step rule. It uses the direction after the turn."
+            }
+          ]
+        },
+        {
+          "name": "step_black",
+          "text": "For every state s, the new black set is the symmetric difference of the old one and the singleton containing the old position.",
+          "steps": [
+            {
+              "from": "@[simp] theorem step_black (s : State) : (step s).black = s.black ∆ {s.pos} := rfl",
+              "claim": "The black field of the new state toggles exactly that singleton."
+            }
+          ]
+        },
+        {
+          "name": "pos_mem_step_black",
+          "text": "For every state s, the square the ant leaves is black after one step exactly when it was white before that step.",
+          "steps": [
+            {
+              "from": "simp [Set.mem_symmDiff]",
+              "claim": "The old square lies in its own singleton. It therefore belongs to the symmetric difference precisely when it was outside the old black set."
+            }
+          ]
+        },
+        {
+          "name": "mem_step_black_of_ne",
+          "text": "Given a state s and a square z distinct from the position in s, z is black after one step if and only if it was black before.",
+          "steps": [
+            {
+              "from": "simp [Set.mem_symmDiff, h]",
+              "claim": "The inequality h excludes z from the singleton of the old position. Taking symmetric difference with that singleton leaves membership of z unchanged."
+            }
+          ]
+        },
+        {
+          "name": "mem_step_black",
+          "text": "For every state s and square z, z is black after the step exactly when either z was black away from the ant or z was white under the ant.",
+          "steps": [
+            {
+              "from": "· rw [pos_mem_step_black]; simp",
+              "claim": "At the old position the first alternative is impossible. The square is now black precisely if it was white."
+            },
+            {
+              "from": "· rw [mem_step_black_of_ne h]; simp [h]",
+              "claim": "Off the old position the second alternative is impossible. The square is black precisely if it already was black."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "start",
+      "kind": "definition",
+      "title": "The starting configuration",
+      "role": "This convention fixes the position and heading, so a walk can be specified by its black squares alone.",
+      "statement": [
+        "For any set $B$ of squares, put the ant at $(0,0)$ facing north and make precisely the squares in $B$ black. The origin may belong to $B$."
+      ],
+      "uses": {
+        "state": "The starting state assigns a value to each of the three fields."
+      },
+      "lean": [
+        {
+          "name": "start",
+          "text": "With B as the set of black squares, place the ant at the origin looking north.",
+          "steps": [
+            {
+              "from": "def start (B : Set Square) : State := ⟨(0, 0), 0, B⟩",
+              "claim": "With B as the set of black squares, place the ant at the origin looking north."
+            }
+          ]
+        },
+        {
+          "name": "start_pos",
+          "text": "For every initial black set B, the starting position is the origin.",
+          "steps": [
+            {
+              "from": "@[simp] theorem start_pos (B : Set Square) : (start B).pos = (0, 0) := rfl",
+              "claim": "The first field of the initial state is the ordered pair (0, 0)."
+            }
+          ]
+        },
+        {
+          "name": "start_heading",
+          "text": "For every initial black set B, the starting heading is north.",
+          "steps": [
+            {
+              "from": "@[simp] theorem start_heading (B : Set Square) : (start B).heading = 0 := rfl",
+              "claim": "The initial heading is 0, the code for north."
+            }
+          ]
+        },
+        {
+          "name": "start_black",
+          "text": "For every initial black set B, the black squares of the starting state are exactly B.",
+          "steps": [
+            {
+              "from": "@[simp] theorem start_black (B : Set Square) : (start B).black = B := rfl",
+              "claim": "The last field of the initial state is B itself."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "turns",
+      "kind": "definition",
+      "title": "The turns of the ant",
+      "role": "The sequence records one bit per step. A black reading gives a left turn and a white reading gives a right turn.",
+      "statement": [
+        "For a state $s$ and an integer $n ≥ 0$, the reading at time $n$ is black exactly when the ant stands on a black square after $n$ complete steps. Time zero is the first read, before any move.",
+        "For natural numbers $m$ and $n$, time $n$ in the walk begun after $m$ steps is time $n+m$ of the original walk."
+      ],
+      "uses": {
+        "step": "Repeat the step to reach the square whose colour is read."
+      },
+      "lean": [
+        {
+          "name": "ReadsBlack",
+          "text": "Starting in state s, take n steps and examine the square occupied then. This proposition holds if that square is black before the next turn.",
+          "steps": [
+            {
+              "from": "def ReadsBlack (s : State) (n : ℕ) : Prop := (step^[n] s).pos ∈ (step^[n] s).black",
+              "claim": "Starting in state s, take n steps and examine the square occupied then. This proposition holds if that square is black before the next turn."
+            }
+          ]
+        },
+        {
+          "name": "readsBlack_zero",
+          "text": "For any state s, the reading at time zero is black if and only if the present square in s is black.",
+          "steps": [
+            {
+              "from": "theorem readsBlack_zero {s : State} : ReadsBlack s 0 ↔ s.pos ∈ s.black := Iff.rfl",
+              "claim": "Zero iterations leave the entire state s unchanged."
+            }
+          ]
+        },
+        {
+          "name": "readsBlack_succ",
+          "text": "For any state s and natural number n, the reading at time n + 1 agrees with the reading at time n starting from the state one step after s.",
+          "steps": [
+            {
+              "from": "rw [ReadsBlack, ReadsBlack, Function.iterate_succ_apply]",
+              "claim": "Take the first step separately. Both descriptions then test the colour at the same position in the same state."
+            }
+          ]
+        },
+        {
+          "name": "readsBlack_iterate",
+          "text": "For any state s and natural numbers m and n, the reading at time n after advancing s by m steps equals the reading at time n + m from s.",
+          "steps": [
+            {
+              "from": "rw [ReadsBlack, ReadsBlack, Function.iterate_add_apply]",
+              "claim": "First take m steps and then take n steps. Composition gives the same state as taking n + m steps at once."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eventually-periodic",
+      "kind": "definition",
+      "title": "When the turns repeat",
+      "role": "A highway repeats its turns. Even far from the start, the grid behind the ant can keep changing.",
+      "statement": [
+        "The turns from a state $s$ are eventually periodic if there are natural numbers $p>0$ and $N$ such that at every time $n ≥ N$ the readings at $n+p$ and $n$ agree.",
+        "For each natural number $m$, the state after $m$ steps has eventually periodic turns if and only if $s$ does."
+      ],
+      "uses": {
+        "turns": "A time shift changes the index of a reading by the length of the initial segment."
+      },
+      "lean": [
+        {
+          "name": "EventuallyPeriodic",
+          "text": "The turns from s are eventually periodic if there are integers p > 0 and N ≥ 0 such that at every time n ≥ N the turns at n and n + p agree. Their positions need not coincide.",
+          "steps": [
+            {
+              "from": "def EventuallyPeriodic (s : State) : Prop :=",
+              "to": "∃ p > 0, ∀ᶠ n in atTop, (ReadsBlack s (n + p) ↔ ReadsBlack s n)",
+              "claim": "The turns from s are eventually periodic if there are integers p > 0 and N ≥ 0 such that at every time n ≥ N the turns at n and n + p agree. Their positions need not coincide."
+            }
+          ]
+        },
+        {
+          "name": "eventuallyPeriodic_iterate",
+          "text": "For every state s and every natural number m, the turns after dropping the first m steps are eventually periodic if and only if the turns from s are eventually periodic.",
+          "steps": [
+            {
+              "from": "simp only [EventuallyPeriodic, readsBlack_iterate, eventually_atTop]",
+              "to": "refine exists_congr fun p => and_congr_right fun _ => ⟨?_, ?_⟩",
+              "claim": "Fix a positive period $p$. Replace each reading on the shifted walk by the corresponding reading on the original walk."
+            },
+            {
+              "from": "refine ⟨N + m, fun n hn => ?_⟩",
+              "to": "obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' (le_of_add_le_right hn)",
+              "claim": "If the shift by $m$ gives repetition from $N$ on, choose $N+m$ for the original walk. Write any $n ≥ N+m$ as $k+m$ with $k ≥ N$."
+            },
+            {
+              "from": "have := hN k (by lia)",
+              "to": "rwa [add_right_comm] at this",
+              "claim": "Apply repetition at $k$. The later index is $(k+p)+m=(k+m)+p=n+p$."
+            },
+            {
+              "from": "refine ⟨N, fun n hn => ?_⟩",
+              "to": "exact hN (n + m) (by lia)",
+              "claim": "Conversely, an original threshold $N$ works on the shifted walk as well. If $n ≥ N$, compare $n+m$ and $(n+m)+p$ since $n+m ≥ N$."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "known-highway",
+      "kind": "definition",
+      "title": "The highway from the empty grid",
+      "role": "A common sequence of turns lets us recognise the usual highway even when it points in another direction.",
+      "statement": [
+        "We say that a state $s$ ends on the known highway if there is a natural number $T$ such that for every natural number $i$ the reading at $T+i$ from $s$ agrees with the reading at $9977+i$ from the empty start. The definition compares turns. The [[ordinary-displacement|diagonal displacement]] follows from them."
+      ],
+      "uses": {
+        "turns": "Each comparison concerns the colour under the ant immediately before a turn.",
+        "start": "The reference walk starts at the origin facing north with every square white."
+      },
+      "lean": [
+        {
+          "name": "EndsOnHighway",
+          "text": "There is a time T ≥ 0 such that for every i ≥ 0 the turn at T + i from s agrees with the turn at 9977 + i on the initially white grid. The two walks may leave different patterns of black squares behind.",
+          "steps": [
+            {
+              "from": "def EndsOnHighway (s : State) : Prop :=",
+              "to": "∃ T, ∀ i, ReadsBlack s (T + i) ↔ ReadsBlack (start ∅) (9977 + i)",
+              "claim": "There is a time T ≥ 0 such that for every i ≥ 0 the turn at T + i from s agrees with the turn at 9977 + i on the initially white grid. The two walks may leave different patterns of black squares behind."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "finite-black",
+      "kind": "lemma",
+      "title": "Counting black squares at each step",
+      "role": "A single turn tells us exactly how the number of black squares changes.",
+      "statement": [
+        "For any state $s$ with finitely many black squares and any natural number $n$, there are finitely many black squares after $n$ steps.",
+        "For any state with finitely many black squares, write $B$ for their number before a step and $B'$ for their number after it. If the ant stands on black, $B'+1=B$. If it stands on white, $B'=B+1$."
+      ],
+      "proof": [
+        "At time zero the given black set is finite. Suppose it is finite after $n$ steps. The next step flips a single square. Every black square after that move belongs to the old finite set or is the square just flipped. This proves finiteness by induction.",
+        "For the exact count, compare the black set before and after the move. On black the ant removes its square from the set. On white it inserts a new square. Every other square keeps its colour."
+      ],
+      "uses": {
+        "step": "A step toggles just the square being left."
+      },
+      "lean": [
+        {
+          "name": "finite_black_iterate",
+          "text": "For every state s with finitely many black squares and every natural number n, there are still finitely many black squares after n steps from s.",
+          "steps": [
+            {
+              "from": "induction n with",
+              "to": "| zero => exact h",
+              "claim": "At time zero the original black set is finite by assumption."
+            },
+            {
+              "from": "| succ n ih =>",
+              "to": "rw [Function.iterate_succ_apply', step_black]",
+              "claim": "Assume finiteness after $n$ steps. The next step takes the symmetric difference with the singleton of the current position."
+            },
+            {
+              "from": "exact ih.symmDiff (Set.finite_singleton _)",
+              "claim": "A singleton is finite and the symmetric difference of two finite sets is finite."
+            }
+          ]
+        },
+        {
+          "name": "ncard_step_black_of_mem",
+          "text": "If the black set in $s$ is finite and contains the ant’s position, the number of black squares after one step plus one equals the old number.",
+          "steps": [
+            {
+              "from": "have he : (step s).black = s.black \\ {s.pos} := by",
+              "to": "simp [hz]",
+              "claim": "The ant turns its black square white. Every other square keeps its colour, so the new black set is the old one with this square removed."
+            },
+            {
+              "from": "rw [he, Set.ncard_sdiff_singleton_add_one h hs]",
+              "claim": "Removing one member of a finite set lowers the count by one."
+            }
+          ]
+        },
+        {
+          "name": "ncard_step_black_of_notMem",
+          "text": "If the black set in $s$ is finite and the ant stands on white, one step increases the number of black squares by one.",
+          "steps": [
+            {
+              "from": "have he : (step s).black = insert s.pos s.black := by",
+              "to": "· simp [hz]",
+              "claim": "The ant turns its white square black. The new black set is obtained by inserting precisely that square."
+            },
+            {
+              "from": "rw [he, Set.ncard_insert_of_notMem h hs]",
+              "claim": "The square was absent, so counting it adds one."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

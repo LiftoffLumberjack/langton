@@ -1,0 +1,142 @@
+{
+  "file": "Parity",
+  "field": "Dynamics",
+  "results": [
+    {
+      "id": "heading-parity",
+      "kind": "lemma",
+      "title": "The heading changes axis at every step",
+      "role": "The colour decides left or right. Either choice switches between the horizontal and vertical axes.",
+      "statement": [
+        "In any state $s$, write $d_n$ for the heading after $n$ steps. For every integer $n ≥ 0$, $d_n ≡ d_0+n$ modulo two."
+      ],
+      "proof": [
+        "A left turn subtracts one from a heading and a right turn adds one. These give the same change modulo two. Induction on the number of turns gives the formula."
+      ],
+      "uses": {
+        "step": "Heading after the step equals the new direction.",
+        "grid": "Even headings point along the vertical axis."
+      },
+      "lean": [
+        {
+          "name": "heading_parity",
+          "text": "In any state s and after any number n of steps, the parity of the heading equals the starting heading parity plus n modulo two.",
+          "steps": [
+            {
+              "from": "induction n with",
+              "to": "| zero => simp",
+              "claim": "At time zero the heading has its given parity."
+            },
+            {
+              "from": "| succ n ih =>",
+              "to": "rw [Function.iterate_succ_apply', step_heading, turned_parity, ih, add_assoc, Nat.cast_succ]",
+              "claim": "Assume the formula at n. The next turn adds one modulo two, giving the formula at n + 1."
+            }
+          ]
+        },
+        {
+          "name": "turned_parity",
+          "text": "In every state s, the parity of the heading after the turn is the old heading parity plus one modulo two.",
+          "steps": [
+            {
+              "from": "have turns : ∀ d : ZMod 4,",
+              "to": "((d + 1).val : ZMod 2) = (d.val : ZMod 2) + 1 := by decide",
+              "claim": "Check all four headings. Either possible turn switches the parity."
+            },
+            {
+              "from": "by_cases h : s.pos ∈ s.black",
+              "to": "exact (turns s.heading).1",
+              "claim": "On a black square the heading decreases by one."
+            },
+            {
+              "from": "· rw [State.turned_of_notMem h]",
+              "to": "exact (turns s.heading).2",
+              "claim": "On a white square it increases by one."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "position-parity",
+      "kind": "lemma",
+      "title": "Alternating squares of a checkerboard",
+      "role": "This colouring is fixed by the grid and is independent of the colours the ant paints.",
+      "statement": [
+        "For any state $s$, let $(x_n,y_n)$ be the position after $n$ steps. For each integer $n ≥ 0$, $x_n+y_n ≡ x_0+y_0+n$ modulo two."
+      ],
+      "proof": [
+        "Each move changes exactly one coordinate by one in absolute value. Either sign increases the coordinate sum by one modulo two. Induct on the number of moves."
+      ],
+      "uses": {
+        "grid": "Each step vector has coordinate sum one or minus one.",
+        "step": "Add the step vector to the old position."
+      },
+      "lean": [
+        {
+          "name": "pos_parity",
+          "text": "For every state s and every natural number n, the sum of the two coordinates after n steps agrees modulo two with the initial coordinate sum plus n.",
+          "steps": [
+            {
+              "from": "induction n with",
+              "to": "| zero => simp",
+              "claim": "At zero steps the two coordinate sums are the same."
+            },
+            {
+              "from": "| succ n ih =>",
+              "to": "simp only [Prod.fst_add, Prod.snd_add, Int.cast_add]",
+              "claim": "For the next step, add the two components of the unit displacement to the current sum."
+            },
+            {
+              "from": "rw [add_add_add_comm, unit_parity, ih, add_assoc, Nat.cast_succ]",
+              "claim": "The sum of these components is odd. Using the induction hypothesis gives the extra one modulo two."
+            }
+          ]
+        },
+        {
+          "name": "unit_parity",
+          "text": "For each heading, the two components of the associated unit displacement sum to one modulo two.",
+          "steps": [
+            {
+              "from": "decide",
+              "claim": "The possible sums are one and minus one. Both are odd."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "parity",
+      "kind": "theorem",
+      "title": "Every visit to a square has the same heading axis",
+      "role": "At a corner of the walk this tells us which direction an arrival can have. At time zero use the assigned heading.",
+      "statement": [
+        "For a state $s$ and any natural numbers $m,n$, suppose the positions after $m$ and $n$ steps from $s$ coincide. The two headings then agree modulo two. They are either both vertical or both horizontal."
+      ],
+      "proof": [
+        "The coordinate sums are equal. By [[position-parity]], cancellation of the initial sum gives $m ≡ n$ modulo two. By [[heading-parity]] the headings must have the same parity."
+      ],
+      "uses": {
+        "position-parity": "Returning to a square fixes the parity of the time.",
+        "heading-parity": "Times of equal parity give headings of equal parity."
+      },
+      "lean": [
+        {
+          "name": "heading_parity_eq_of_pos_eq",
+          "text": "If times m and n on the walk from s have the same position, the headings at m and n have equal parity.",
+          "steps": [
+            {
+              "from": "have hp := pos_parity s m",
+              "to": "rw [h, pos_parity] at hp",
+              "claim": "Compute the checkerboard parity at m and replace that position by the position at n. Both expressions have the same initial term."
+            },
+            {
+              "from": "rw [heading_parity, heading_parity, add_left_cancel hp.symm]",
+              "claim": "Cancel that term to get equal time parities. The heading formula now gives equal heading parities."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

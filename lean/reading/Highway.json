@@ -1,0 +1,356 @@
+{
+  "file": "Highway",
+  "field": "Highways",
+  "results": [
+    {
+      "id": "translated-walk",
+      "kind": "definition",
+      "title": "What it means to follow a highway",
+      "role": "The ant repeats the same motions and reads while moving the whole path forward by a fixed vector. This leaves room for a changing trail.",
+      "statement": [
+        "For a state $s$, a natural number $p$ and a grid vector $v$, a highway requires $p>0$ and $v ≠ 0$. At every natural time $i$, the position at time $i+p$ is that at $i$ plus $v$. The headings at the two times agree and the two current squares have the same colour when read."
+      ],
+      "uses": {
+        "step": "The positions and headings belong to the successive states.",
+        "turns": "A reading is made before the turn."
+      },
+      "lean": [
+        {
+          "name": "Highway",
+          "text": "A walk starting at state s is a highway of period p and shift v if p is positive, v is nonzero and for every time i the positions differ by v at i + p and i, the headings agree and the same colours are read.",
+          "steps": [
+            {
+              "from": "period_pos : 0 < p",
+              "to": "shift_ne_zero : v ≠ 0",
+              "claim": "Require a positive length and a genuine displacement."
+            },
+            {
+              "from": "pos (i : ℕ) : (step^[i + p] s).pos = (step^[i] s).pos + v",
+              "to": "heading (i : ℕ) : (step^[i + p] s).heading = (step^[i] s).heading",
+              "claim": "At every phase the positions differ by v and the headings agree."
+            },
+            {
+              "from": "readsBlack (i : ℕ) : ReadsBlack s (i + p) ↔ ReadsBlack s i",
+              "claim": "The corresponding readings agree at every time."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "matching-poses",
+      "kind": "lemma",
+      "title": "Matching positions, headings and turns",
+      "role": "If the ants start together facing the same way, their turns determine whether they stay together. The boards can differ away from their path.",
+      "statement": [
+        "Take any two states $s$ and $t$ with the same position and heading. Suppose the ants read the same colour at every time $i ≥ 0$. After any natural number $n$ of steps they still have the same position and heading."
+      ],
+      "proof": [
+        "At time zero both equalities are given. Suppose they hold after $n$ steps. Since the ants see the same colour, they turn the same way. Their new headings agree, and moving one square in that common direction keeps their positions equal."
+      ],
+      "uses": {
+        "turns": "The colour read at time $n$ selects the next turn.",
+        "step": "Equal positions and equal directions after the turn give equal next positions."
+      },
+      "lean": [
+        {
+          "name": "pose_iterate_congr",
+          "text": "For states $s$ and $t$ with equal initial positions, equal headings and equal readings at every time, the positions and headings agree after $n$ steps for every natural number $n$.",
+          "steps": [
+            {
+              "from": "induction n with",
+              "to": "| zero => exact ⟨hp, hh⟩",
+              "claim": "Use the two initial equalities at time zero."
+            },
+            {
+              "from": "have ht : (step^[n] t).turned = (step^[n] s).turned := by",
+              "to": "· rw [State.turned_of_notMem (mt (h n).mp hr), State.turned_of_notMem hr, ih.2]",
+              "claim": "At time $n$ the headings agree by induction. On black both ants turn left. On white both turn right."
+            },
+            {
+              "from": "simp only [Function.iterate_succ_apply', step_pos, step_heading, ht, ih.1, and_self]",
+              "claim": "The new heading is the direction of the move. With the same starting square, the two ants reach the same next square."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "whole-periods",
+      "kind": "lemma",
+      "title": "Starting later and counting whole periods",
+      "role": "Even if we begin counting partway through a highway period, every full period adds the same shift.",
+      "statement": [
+        "Suppose a state $s$ starts a highway of positive period $p$ and nonzero shift $v$. After any natural number $n$ of steps the new state starts a highway with the same $p$ and $v$.",
+        "For any natural numbers $i$ and $n$, if the ant is at $q$ at time $i$, it is at $q+nv$ at time $i+np$."
+      ],
+      "proof": [
+        "Time $i$ in the walk begun after $n$ steps is time $i+n$ in the original walk. Apply each highway identity at $i+n$. The two times compared are $i+n$ and $i+n+p$.",
+        "For the position formula start with zero periods, which add zero displacement. Each further period adds another copy of $v$."
+      ],
+      "uses": {
+        "translated-walk": "The highway gives the same displacement and the same headings and readings one period apart.",
+        "turns": "A reading in the later walk is a reading in the original walk with a time offset."
+      },
+      "lean": [
+        {
+          "name": "Highway.iterate",
+          "text": "For any highway from $s$ of period $p$ and shift $v$, the state after $n$ steps has the same highway for every natural number $n$.",
+          "steps": [
+            {
+              "from": "period_pos := h.period_pos",
+              "to": "shift_ne_zero := h.shift_ne_zero",
+              "claim": "The period stays positive and the shift stays nonzero."
+            },
+            {
+              "from": "pos i := by",
+              "to": "exact h.heading (i + n)",
+              "claim": "Compare positions and headings at times $i+n$ and $i+n+p$ of the original walk."
+            },
+            {
+              "from": "readsBlack i := by",
+              "to": "exact h.readsBlack (i + n)",
+              "claim": "Shift both reading times by $n$ and use the colour comparison at that phase."
+            }
+          ]
+        },
+        {
+          "name": "Highway.pos_add_mul",
+          "text": "On any highway of period $p$ and shift $v$, the position after $i+np$ steps is the position after $i$ steps plus $nv$, for all natural numbers $i,n$.",
+          "steps": [
+            {
+              "from": "induction n with",
+              "to": "| zero => simp",
+              "claim": "With zero whole periods the position stays the same."
+            },
+            {
+              "from": "| succ n ih => rw [Nat.succ_mul, ← Nat.add_assoc, h.pos, ih, succ_nsmul, add_assoc]",
+              "claim": "Use one period at time $i+np$ and add its shift to the $n$ copies already counted."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "region-agreement",
+      "kind": "lemma",
+      "title": "Two ants reading corresponding squares",
+      "role": "The two boards need only agree where the comparison is made.",
+      "statement": [
+        "Take any states $a,b$, vector $v$ and region $H$. Suppose the position in $b$ is that in $a$ plus $v$, the headings coincide and for each square $z$ in $H$ its colour in $a$ equals that of $z+v$ in $b$. Suppose also that the position in $a$ lies in $H$. Then both ants read the same colour, and their new states satisfy the same agreement on $H$."
+      ],
+      "proof": [
+        "The position assumption makes agreement applicable at the square being read. The two ants turn the same way, so they move by the same unit vector. They flip corresponding squares and preserve all other colours."
+      ],
+      "uses": {
+        "step": "The move toggles the square just read and leaves all others unchanged."
+      },
+      "lean": [
+        {
+          "name": "Highway.step_agree",
+          "text": "If a and b agree over H with shift v and the position of a lies in H, the states one step later still agree on H with the same shift.",
+          "steps": [
+            {
+              "from": "have hh : b.turned = a.turned := by",
+              "to": "h.2.1]",
+              "claim": "The two ants see identical colours on corresponding squares, so both new headings coincide."
+            },
+            {
+              "from": "refine ⟨?_, hh, ?_⟩",
+              "to": "· rw [step_pos, step_pos, h.1, hh, add_right_comm]",
+              "claim": "The common displacement preserves the difference v of the positions."
+            },
+            {
+              "from": "· intro z hz",
+              "to": "exact not_congr (read_agree h ha)",
+              "claim": "For the square just left, each colour becomes its opposite. The two new colours therefore agree."
+            },
+            {
+              "from": "· have hne : z + v ≠ b.pos := by simpa [h.1] using ez",
+              "to": "exact h.2.2 z hz",
+              "claim": "For any other square z in H, neither z nor its counterpart is flipped. Agreement persists there."
+            }
+          ]
+        },
+        {
+          "name": "Highway.Agree",
+          "text": "States s and t agree over a set H with shift v when t has the translated position, the same heading and the translated colours on H.",
+          "steps": [
+            {
+              "from": "private def Agree (s t : State) (v : Square) (H : Set Square) : Prop :=",
+              "to": "∀ q ∈ H, q + v ∈ t.black ↔ q ∈ s.black",
+              "claim": "States s and t agree over a set H with shift v when t has the translated position, the same heading and the translated colours on H."
+            }
+          ]
+        },
+        {
+          "name": "Highway.read_agree",
+          "text": "If states a and b agree over H with shift v and the position in a lies in H, their readings coincide.",
+          "steps": [
+            {
+              "from": "rw [h.1]",
+              "to": "exact h.2.2 a.pos ha",
+              "claim": "Substitute the translated position into the agreement hypothesis on H."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "highway-region",
+      "kind": "theorem",
+      "title": "One translated period is enough",
+      "role": "A region closed under the shift covers the future path, even if the ant crosses its own trail within a period.",
+      "statement": [
+        "Take any state $s$, positive natural number $p$, nonzero vector $v$ and set $H$ closed under addition of $v$. During the first $p$ moves every departure square must lie in $H$.",
+        "Suppose that after $p$ steps the ant is at its initial position plus $v$ with its initial heading. For each $q$ in $H$ suppose also that the colour of $q+v$ at time $p$ equals the colour of $q$ at time zero. Then $s$ follows a highway with period $p$ and shift $v$."
+      ],
+      "proof": [
+        "Compare the states at $i$ and $i+p$ by strong induction on $i$. Show together that they agree over $H$ up to translation and that the position at time $i$ is in $H$.",
+        "At time zero agreement is given. For later times, apply [[region-agreement]] at the preceding time using the preceding position in $H$.",
+        "For $i<p$ containment holds by assumption. Otherwise, agreement at $i-p$ gives the position at $i$ by adding $v$ to the earlier position. Closure keeps it in $H$. This completes the induction, and the two readings consequently agree for every $i$."
+      ],
+      "uses": {
+        "region-agreement": "Agreement is preserved for one move whenever the first ant is in the region.",
+        "translated-walk": "The induction yields all three comparisons required on a highway."
+      },
+      "lean": [
+        {
+          "name": "Highway.of_region",
+          "text": "For a state s, a period p > 0 and a nonzero shift v, assume that H is closed under adding v and contains all departure positions during the first p steps. Assume also that the position after p steps is the old position plus v, the heading is unchanged and the two colourings agree after translation on H. Then s is on a highway of period p and shift v.",
+          "steps": [
+            {
+              "from": "have all (i : ℕ) :",
+              "to": "| ind i ih =>",
+              "claim": "Prove agreement between times i and i + p together with containment at i by strong induction on i."
+            },
+            {
+              "from": "have hm : Agree (step^[i] s) (step^[i + p] s) v H := by",
+              "to": "exact ⟨hp, hh, hcell⟩",
+              "claim": "At i = 0 the translation, heading and colour hypotheses give the required agreement."
+            },
+            {
+              "from": "| succ j =>",
+              "to": "exact step_agree (ih j (Nat.lt_succ_self _)).1 (ih j (Nat.lt_succ_self _)).2",
+              "claim": "At a successor time, the preceding pair agreed and the earlier ant was in H. One step preserves agreement."
+            },
+            {
+              "from": "refine ⟨hm, ?_⟩",
+              "to": "· exact hvisit i hlt",
+              "claim": "To prove containment, use the visit condition directly if i is less than p."
+            },
+            {
+              "from": "· have hj := ih (i - p) (by omega)",
+              "to": "exact hH _ hj.2",
+              "claim": "Otherwise i − p is earlier because p is positive. Its position is in H and adding v gives the position at i, still in H."
+            },
+            {
+              "from": "exact ⟨hperiod, hshift, fun i => (all i).1.1, fun i => (all i).1.2.1,",
+              "to": "fun i => read_agree (all i).1 (all i).2⟩",
+              "claim": "For every i take the position and heading from agreement. The current square lies in H, so the two reads coincide too."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "highway-check",
+      "kind": "definition",
+      "title": "Checking both lists of black squares",
+      "role": "Agreement can be verified by two finite scans even when the comparison region is infinite.",
+      "statement": [
+        "For a computed state $r$, length $p$, shift $v$ and Boolean membership test $D$, run $p$ steps. Check $p>0$, $v ≠ 0$, the displacement and the final heading. Check that the departure positions at times $0$ through $p-1$ all pass $D$.",
+        "For each initially black square $q$ accepted by $D$, check that $q+v$ is black at the end. Conversely, for each final black square $z$ whose preimage $z-v$ passes $D$, check that this preimage was black initially."
+      ],
+      "uses": {
+        "run-walk": "The finite walk supplies the final state and all departure squares.",
+        "board-list": "A board can be scanned through its list of black squares."
+      },
+      "lean": [
+        {
+          "name": "Run.checkHighway",
+          "text": "For a computed state r, a natural number p, a displacement v and a Boolean square test D, compare the initial and final poses, all p departure squares and both lists of black squares.",
+          "steps": [
+            {
+              "from": "let t := r.walk p",
+              "to": "decide (0 < p ∧ v ≠ 0 ∧ t.pos = r.pos + v ∧ t.heading = r.heading) &&",
+              "claim": "Compute the endpoint and check a positive length, a nonzero translation, the shifted position and the original heading."
+            },
+            {
+              "from": "((List.range p).all fun i => D (r.walk i).pos) &&",
+              "claim": "Check membership of each square that is read in the proposed period."
+            },
+            {
+              "from": "(r.black.toList.all fun q => !D q || t.black.mem (q + v)) &&",
+              "claim": "Every initial black square in the region must have a black image at the end."
+            },
+            {
+              "from": "(t.black.toList.all fun q => !D (q - v) || r.black.mem (q - v))",
+              "claim": "Every final black square whose preimage lies in the region must have had a black preimage."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "highway",
+      "kind": "theorem",
+      "title": "A finite certificate for an infinite highway",
+      "role": "A finite walk and a separate closure proof suffice to establish a highway for all future time.",
+      "statement": [
+        "Let $r$ be any computed state, $p$ a natural number, $v$ a grid vector and $D$ a Boolean test on squares. Suppose $D(q)$ implies $D(q+v)$ for every grid square $q$. If the highway check on $r,p,v,D$ returns true, the decoded state of $r$ follows a highway with period $p$ and shift $v$."
+      ],
+      "proof": [
+        "Use [[highway-region]] on the region of accepted squares. Closure is an assumption. The successful check gives the period condition, displacement, heading and all required visits by [[run-walk]].",
+        "Take an accepted square $q$. If $q+v$ ends black, the reverse scan finds it and proves $q$ was black. If $q$ starts black, the forward scan finds it and proves $q+v$ ends black. This is the required colour equivalence."
+      ],
+      "uses": {
+        "highway-check": "The finite comparisons supply the regional hypotheses.",
+        "board-list": "Every black square on each board occurs in its scan.",
+        "run-walk": "Computed states are true states of the walk.",
+        "highway-region": "Agreement on a closed region gives the infinite conclusion."
+      },
+      "lean": [
+        {
+          "name": "Highway.of_check",
+          "text": "For a computed state r, a period candidate p, a displacement v and a Boolean test D, suppose each accepted square stays accepted after translation by v. If the finite highway check succeeds, the decoded state of r follows a highway with period p and shift v.",
+          "steps": [
+            {
+              "from": "simp only [Run.checkHighway, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true,",
+              "to": "obtain ⟨⟨⟨⟨hp, hv, hpos, hh⟩, hread⟩, hf⟩, hb⟩ := check",
+              "claim": "Separate the successful tests for the length, shift, endpoint, visits and the two black sets."
+            },
+            {
+              "from": "apply Highway.of_region (H := {q | D q}) hp hv hD",
+              "claim": "Take the region of all accepted squares. The closure condition is given separately."
+            },
+            {
+              "from": "exact hpos",
+              "to": "exact hh",
+              "claim": "The computed endpoint gives the required position and heading of the grid ant after p steps."
+            },
+            {
+              "from": "intro q hq",
+              "to": "constructor",
+              "claim": "Fix an accepted square q and compare its initial colour with the final colour of q + v."
+            },
+            {
+              "from": "have back := hb (q + v) h",
+              "to": "exact back.resolve_left (by simp [hq])",
+              "claim": "If q + v ends black, the backward scan at q + v implies that q began black since its preimage q is accepted."
+            },
+            {
+              "from": "exact (hf q h).resolve_left (by simp [hq])",
+              "claim": "If q was initially black, the forward scan at q gives a black square at q + v."
+            },
+            {
+              "from": "· intro i hi",
+              "to": "exact hread i hi",
+              "claim": "Every square read before p steps belongs to the region by the visit test, so the region theorem applies."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

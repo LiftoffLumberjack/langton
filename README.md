@@ -9,7 +9,7 @@ building a "highway", a pattern that repeats every 104 steps. On 16 December 202
 741 black squares ([paper](https://hexagonmath.org/abs/2612.04270v1),
 [code and Lean proof](https://github.com/404RubberDuck/langton-ant)).
 
-This repository collects his start and every published one with fewer than 100
+This repository collects that start and every published one with fewer than 100
 black squares, with credits, pictures, animations and links, and checks each one.
 
 | Black squares | Found by | Published (UTC) |
@@ -37,19 +37,29 @@ black squares, with credits, pictures, animations and links, and checks each one
 | 97 | [offroad-ant](https://github.com/gtjmpaamgdgtpdj/langton-ant-97) | 2026-12-23 11:48 |
 | 741 | [Benjamin Gundersen](https://github.com/404RubberDuck/langton-ant) | 2026-12-16 23:47 |
 
-## Every number from 12 up works
+## Every number from 9 up works
 
-**Theorem.** For every whole number n ≥ 12 there is a start with exactly n black
+**Theorem.** For every whole number n ≥ 9 there is a start with exactly n black
 squares from which the turns of the ant never become periodic. In particular, the
 ant never builds a highway.
 
 Run Peiyuan Cai's 12 squares backwards. Each step changes the number of black
 squares by one, and in the long run every 104 steps leave 12 more. So the number
 passes through every value from 12 up, and from each of these boards the ant walks
-back to Cai's start and spirals forever. Proved by Bartosz Naskręcki with OpenAI's
+back to Cai's start and spirals forever. For 11 and 10 squares offroad-ant has found
+starts, and a search for this page one with 9. The part from 12 up was proved by Bartosz Naskręcki with OpenAI's
 Codex and checked in Lean 4
 ([statement and picture](https://nasqret.github.io/langton/#every),
 [full proof with its Lean files](https://nasqret.github.io/langton/sizes/proof/)).
+The Lean library below proves the whole theorem.
+
+## A Lean library on the ant
+
+The folder [`lean`](lean) holds **LangtonAnt**, a library on top of Mathlib with
+definitions, facts and complete proofs that you can use in your own Lean project.
+[Its reading page](https://nasqret.github.io/langton/lean/) shows every result in plain
+mathematics beside the Lean code. Contributions are welcome, but they are accepted only
+after a thorough review ([what it looks at](lean/CONTRIBUTING.md)).
 
 ## What is proved, what is open
 
@@ -98,6 +108,7 @@ corrections, questions.
 | `data/delay.json` | a start by Nova and Wren that holds off the highway for 4,500,814 steps, as a drawing, under CC BY 4.0 |
 | `data/race.json`, `people.json`, `links.json` | the timeline, the people, further links |
 | `data/leads.json` | pages found by the web sweep |
+| `lean/` | the Lean library with its reading page, under the Apache 2.0 licence |
 | `few-squares/` | every start with at most four black squares ends on the highway: article, programs, tests |
 | `tools/fold.py` | the checking program (Python, standard library only) |
 | `tools/highway.py` | proves that a start ends on the highway, from a file in the [common format](https://github.com/oliverboersma/langtons-ant-4x4/blob/main/certificates/FORMAT.md) |
@@ -144,6 +155,7 @@ coordinates, the finder's name and a link.
 
 Each start belongs to the people who found it. They are named in
 `data/boards.json` and on the dashboard. The code and the pictures drawn here
-are free to use under the [BSD Zero Clause License](LICENSE).
+are free to use under the [BSD Zero Clause License](LICENSE). The Lean library in
+`lean/` has its own licence, Apache 2.0.
 
 Kept by Bartosz Naskręcki, built with [Claude Code](https://claude.com/claude-code).

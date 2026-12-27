@@ -1,0 +1,197 @@
+{
+  "file": "Unread",
+  "field": "Highways",
+  "results": [
+    {
+      "id": "unread-prefix",
+      "kind": "theorem",
+      "title": "A change away from a finite walk",
+      "role": "This tells us the entire board just before a newly painted square is first read.",
+      "statement": [
+        "Let $s$ be any state, $D$ any set of squares and $n$ any natural number. Suppose that for each $i<n$ the position at time $i$ from $s$ lies outside $D$. Flip precisely the colours in $D$ before starting. After $n$ steps the two positions and headings coincide and the two black sets differ on exactly $D$."
+      ],
+      "proof": [
+        "Use induction on $n$. With zero steps the specified change is exactly the initial difference.",
+        "Assume the result after $n$ steps and suppose the next departure lies outside $D$. The reading there is the same in both runs. The ants therefore turn and move identically. Both flip the same square, so the colour difference remains $D$."
+      ],
+      "uses": {
+        "state": "The pose and black set determine the entire state.",
+        "step": "Only the square of departure changes colour."
+      },
+      "lean": [
+        {
+          "name": "iterate_step_symmDiff",
+          "text": "For any state s, set D and number of steps n, if the position is outside D at each time i < n, then after those n steps changing D in advance has preserved position and heading and changed the final colours exactly on D.",
+          "steps": [
+            {
+              "from": "induction n with",
+              "to": "| zero => rfl",
+              "claim": "At zero steps the two boards differ precisely on D and the pose is unchanged."
+            },
+            {
+              "from": "| succ n ih =>",
+              "to": "rw [Function.iterate_succ_apply', ih (fun i hi => h i (Nat.lt_succ_of_lt hi)),",
+              "claim": "For a walk of n + 1 steps, apply the induction hypothesis to the first n departures."
+            },
+            {
+              "from": "step_symmDiff (h n (Nat.lt_succ_self _)), Function.iterate_succ_apply']",
+              "claim": "The departure at n also avoids D, so the last move carries the same colour difference forward."
+            }
+          ]
+        },
+        {
+          "name": "step_symmDiff",
+          "text": "For a state s whose position is outside D, flipping all colours on D commutes with the next step from s.",
+          "steps": [
+            {
+              "from": "let t := {s with black := s.black ∆ D}",
+              "to": "simp [t, Set.mem_symmDiff, h]",
+              "claim": "At the ant’s position outside D the original colour and the colour after changing D agree."
+            },
+            {
+              "from": "have hd : t.turned = s.turned := by",
+              "to": "· exact (t.turned_of_notMem (mt ha.mp hr)).trans (s.turned_of_notMem hr).symm",
+              "claim": "A black reading gives both ants the left turn, and a white reading gives both the right turn."
+            },
+            {
+              "from": "change step t = _",
+              "to": "· exact hd",
+              "claim": "The new positions agree because the unit displacements agree. The new headings agree too."
+            },
+            {
+              "from": "· change (s.black ∆ D) ∆ {s.pos} = (s.black ∆ {s.pos}) ∆ D",
+              "to": "exact symmDiff_right_comm _ _ _",
+              "claim": "Flipping D and the departure square in either order gives the same black set."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "turn-agreement",
+      "kind": "theorem",
+      "title": "It suffices to check one walk",
+      "role": "An agreement test can refer just to the squares visited from the first state. It allows arbitrary initial sets of black squares.",
+      "statement": [
+        "Take states $s$ and $t$ with the same initial position and heading. Suppose the initial colours agree at every square reached from $s$ at times $i<N$, for a natural number $N$. Then the two readings at every natural time $n<N$ agree.",
+        "If that initial agreement holds at the positions of $s$ for all natural times $i$, the readings agree at every natural time $n$."
+      ],
+      "proof": [
+        "Let $D$ be the set where the two initial colourings differ. The walk from $s$ avoids $D$ during the stated prefix. Apply [[unread-prefix]] at time $n$ to get the same position and the same difference set. The current square is also outside $D$, so the readings coincide.",
+        "For any particular time $n$ in the infinite walk take $N=n+1$."
+      ],
+      "uses": {
+        "unread-prefix": "The two starting boards differ by the symmetric difference of their black sets.",
+        "turns": "A reading at n uses the departure square after n steps."
+      },
+      "lean": [
+        {
+          "name": "readsBlack_congr_of_lt",
+          "text": "For every pair of states s and t with the same position and heading, and every N, if the initial colours agree at all positions of s at times i < N, then for every natural n < N the two readings agree.",
+          "steps": [
+            {
+              "from": "have ha (i : ℕ) (hi : i < N) : (step^[i] s).pos ∉ s.black ∆ t.black := by",
+              "to": "simp [Set.mem_symmDiff, h i hi]",
+              "claim": "Agreement excludes all the first N departure squares from the symmetric difference D of the two initial black sets."
+            },
+            {
+              "from": "have ht : t = {s with black := s.black ∆ (s.black ∆ t.black)} := by",
+              "to": "exact State.ext hp hh (by simp)",
+              "claim": "The pose is common, and toggling D in the first initial state gives the second initial state."
+            },
+            {
+              "from": "have hi := iterate_step_symmDiff (n := n) (fun i hl => ha i (hl.trans hn))",
+              "claim": "Use the finite walk lemma through the first n moves. Every earlier departure was among the first N."
+            },
+            {
+              "from": "unfold ReadsBlack",
+              "to": "simp [Set.mem_symmDiff, h n hn]",
+              "claim": "Both positions at n agree and lie outside D since n is less than N. Their black membership agrees."
+            }
+          ]
+        },
+        {
+          "name": "readsBlack_congr",
+          "text": "For states s and t with a common initial position and heading, if the boards initially agree at every position visited from s, their readings agree at every natural time n.",
+          "steps": [
+            {
+              "from": "readsBlack_congr_of_lt hp hh (fun i _ => h i) (Nat.lt_succ_self _)",
+              "claim": "Given n, use the prefix of length n + 1 so that the comparison includes the read at n."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "unread-square",
+      "kind": "lemma",
+      "title": "Painting one square in advance",
+      "role": "A distant black square has no effect before its first read. This includes a square that was already black.",
+      "statement": [
+        "Let $s$ be any state, $z$ any square and $N$ a natural number. If the walk from $s$ avoids $z$ at each time $i<N$, then for each $n<N$ the reading at $n$ is unchanged by painting $z$ black initially.",
+        "If the walk avoids $z$ at every natural time $i$, the conclusion holds for every natural $n$."
+      ],
+      "proof": [
+        "Insertion into the black set leaves the colours on all other squares untouched. Apply [[turn-agreement]] along the original walk. In the infinite case, compare time $n$ within the first $n+1$ reads."
+      ],
+      "uses": {
+        "turn-agreement": "Untouched squares have the same initial colour in both states."
+      },
+      "lean": [
+        {
+          "name": "readsBlack_insert_of_lt",
+          "text": "For any state s, square z and natural time horizon N, suppose z is never occupied from s at a time i < N. Painting z black initially preserves the read at every natural time n < N.",
+          "steps": [
+            {
+              "from": "readsBlack_congr_of_lt (s := s) (t := {s with black := insert z s.black})",
+              "to": "rfl rfl (fun i hi => by simp [h i hi]) hn",
+              "claim": "Position and heading agree. Since each earlier position differs from z, membership in the enlarged initial set agrees at every tested position."
+            }
+          ]
+        },
+        {
+          "name": "readsBlack_insert_of_unread",
+          "text": "For any state s and square z never visited from s, painting z black initially preserves the reading at each natural time n.",
+          "steps": [
+            {
+              "from": "readsBlack_insert_of_lt (N := n + 1) (fun i _ => h i) (Nat.lt_succ_self _)",
+              "claim": "Use the first n + 1 readings to compare the colour at n."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "preserve-highway",
+      "kind": "theorem",
+      "title": "A square beyond the whole path",
+      "role": "In a proof by cases on the location of one extra black square, this handles all squares the ant never visits at once.",
+      "statement": [
+        "For any state $s$ whose turns eventually agree with the known highway, and any square $z$ that the walk from $s$ never visits, the walk from the same state with $z$ painted black also ends on that highway."
+      ],
+      "proof": [
+        "Keep the time $T$ at which agreement starts for $s$. By [[unread-square]] adding $z$ preserves every reading. At each offset $i$ the new walk therefore makes the required turn at time $T+i$."
+      ],
+      "uses": {
+        "known-highway": "A single alignment time certifies the whole turn sequence from there on.",
+        "unread-square": "The extra black square is never read, so every turn is the same."
+      },
+      "lean": [
+        {
+          "name": "EndsOnHighway.insert_of_unread",
+          "text": "For every state s that ends on the known highway, and every square z avoided by this walk for all time, inserting z into the initial black set leaves a state that ends on the known highway.",
+          "steps": [
+            {
+              "from": "obtain ⟨T, hT⟩ := hs",
+              "claim": "Choose the matching time T of the original walk."
+            },
+            {
+              "from": "exact ⟨T, fun i => (readsBlack_insert_of_unread h _).trans (hT i)⟩",
+              "claim": "At each T + i compare the new reading with the original one, then with the corresponding reading on the known highway."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

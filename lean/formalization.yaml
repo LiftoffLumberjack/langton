@@ -1,0 +1,123 @@
+version: "v0.4"
+
+project:
+  name: "LangtonAnt"
+  description: >-
+    A Lean library on Langton's ant, on top of Mathlib: the ant on the infinite grid with any set of black squares, its
+    symmetries, its reverse walk, a way to compute walks inside the kernel, and two kinds of finite certificates, one for
+    a highway of any period and one for a growing spiral. Main theorems: for every n from 9 up some start with exactly n
+    black squares never builds a highway of any period, so the highway conjecture is false; from no start does the ant stay
+    in a bounded area; every step can be undone and no state comes back; on the empty grid the known highway begins at
+    step 9977 and not earlier.
+  authors: ["Bartosz Naskręcki"]
+  license: "Apache-2.0"
+  responsible_maintainers: ["Bartosz Naskręcki"]
+
+repository:
+  role: substantive-development
+
+classification:
+  arxiv: ["cs.DM", "math.DS"]
+  msc2020: ["37B15", "68Q80", "68V20"]
+
+sources:
+  - title: "Langton's ant need not build a highway"
+    authors: ["Benjamin Gundersen"]
+    location: "https://hexagonmath.org/abs/2612.04270v1"
+    relationship: background
+    note: "The first finite start without a highway, with 741 black squares, and its Lean proof. The library uses other starts."
+    author_endorsement: not-contacted
+  - title: "A start with nine black squares without a highway"
+    authors: ["Bartosz Naskręcki"]
+    location: "https://github.com/nasqret/langton/blob/00fe70d37c6fded5838f0c858be9eaf37288a2ab/data/certificates/9.json"
+    relationship: formalizes
+    note: "exists_not_eventuallyPeriodic for n = 9. An earlier Lean proof for this start is by Henrique Balieiro (langton-ant-10-squares, Naskrecki9.lean, 26 December 2026)."
+    author_endorsement: participated
+  - title: "Starts with ten and eleven black squares without a highway"
+    authors: ["offroad-ant"]
+    location: "https://github.com/gtjmpaamgdgtpdj/langton-ant-97/tree/5bd8609806adae34366b9140258bb1c825d2e5fa/ten"
+    relationship: independently-proves
+    note: "exists_not_eventuallyPeriodic for n = 10 and n = 11. The squares are from there, the proof is not."
+    author_endorsement: not-contacted
+  - title: "A start with twelve black squares without a highway"
+    authors: ["Peiyuan Cai"]
+    location: "https://github.com/Peiyuan-Cai/langton-ant-spiral-12/blob/39e149170ce509d43ac79f6d2d5a4767aa42a531/lean/Counterexample.lean"
+    relationship: independently-proves
+    note: "exists_not_eventuallyPeriodic for n = 12. The squares are from there, the proof is not."
+    author_endorsement: not-contacted
+  - title: "Every number of black squares from 12 on"
+    authors: ["Bartosz Naskręcki"]
+    location: "https://nasqret.github.io/langton/sizes/proof/"
+    relationship: formalizes
+    note: "exists_not_eventuallyPeriodic for n above 12: run the start with twelve squares backwards. Found together with OpenAI's Codex."
+    author_endorsement: participated
+  - title: "Recurrence properties of Lorentz lattice gas cellular automata"
+    authors: ["Leonid A. Bunimovich", "Serge E. Troubetzkoy"]
+    location: "https://doi.org/10.1007/BF01049035"
+    relationship: independently-proves
+    note: "infinite_range_pos and step_periodicPts. An earlier Lean proof that the ant visits infinitely many squares is by Aether-254 (langtonsant, LangtonsAnt.lean, 21 November 2026)."
+    author_endorsement: not-contacted
+  - title: "The industrious ant"
+    authors: ["David Gale"]
+    location: "https://doi.org/10.1007/BF03024194"
+    relationship: independently-proves
+    note: "step_bijective: an early explicit proof that every step can be undone (Mathematical entertainments, The Mathematical Intelligencer 15, no. 2, 1993, page 55)."
+    author_endorsement: not-contacted
+  - title: "One black square, in Lean"
+    authors: ["Hao Ke"]
+    location: "https://github.com/kehao95/langtons-ant-core/blob/e999076d7820bb7ce29bef71c57ea79d301da340/one_black/lean/OneBlack/Highway.lean"
+    relationship: independently-proves
+    note: "readsBlack_empty_add and exists_pos_empty_add: an earlier Lean proof that the highway of the empty grid stands from step 9977 on, 24 August 2026."
+    author_endorsement: not-contacted
+  - title: "Every start in the 4 × 4 square, in Lean"
+    authors: ["Oliver Boersma"]
+    location: "https://github.com/oliverboersma/langtons-ant-4x4/blob/261c2344b4dd4ed98356aca328f33837568f8cf9/PROOF.md"
+    relationship: independently-proves
+    note: "empty_onset for the period 104: a finite certificate for the exact step, 10 December 2026."
+    author_endorsement: not-contacted
+
+related_formalizations: []
+
+status:
+  scope: >-
+    Seven theorems are stated in Challenge.lean and fully proved, with no hypotheses beyond those shown there. Not proved:
+    that nine is the least number of black squares, or that every start with one to eight black squares ends on a highway.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  # only the standard ones: propext, Quot.sound, Classical.choice
+  axioms: []
+
+automation:
+  methods:
+    - method: agent
+      models: ["Claude Opus 5.6", "OpenAI Codex (GPT-6)"]
+      framework: "Claude Code, OpenAI Codex"
+      tool_setup: >-
+        Agents wrote all Lean files, the texts of the reading page and the reviews. Lean 4.37.1 with Mathlib v4.37.1, built
+        on a cluster. Every file was reviewed by a second agent with the rubrics of Tau Ceti.
+      prompting_notes: >-
+        The human asked for a reusable library with all important results on the ant and for a page that shows each proof
+        beside its Lean code.
+  notes: "Long finite walks are computed by the kernel (decide +kernel). There is no native_decide."
+
+fidelity:
+  divergences: >-
+    Conventions: (1) a start has the ant on (0, 0), facing north. (2) The headings 0, 1, 2, 3 in ZMod 4 are north, east,
+    south and west. (3) Steps are counted from 0. (4) "Never builds a highway" means that the turns never become periodic,
+    for any period.
+
+review:
+  status: "unchecked"
+  reviewers: []
+  notes: "Checked by Lean and reviewed by AI agents. No person has reviewed the statements yet."
+
+alignment:
+  namespace: "LangtonAnt"
+  statements:
+    - {source: "README, what is proved", lean: "LangtonAnt.exists_not_eventuallyPeriodic", module: "Challenge", status: "proved"}
+    - {source: "README, what is proved", lean: "LangtonAnt.infinite_range_pos", module: "Challenge", status: "proved"}
+    - {source: "README, what is proved", lean: "LangtonAnt.step_bijective", module: "Challenge", status: "proved"}
+    - {source: "README, what is proved", lean: "LangtonAnt.step_periodicPts", module: "Challenge", status: "proved"}
+    - {source: "README, what is proved", lean: "LangtonAnt.readsBlack_empty_add", module: "Challenge", status: "proved"}
+    - {source: "README, what is proved", lean: "LangtonAnt.empty_onset", module: "Challenge", status: "proved"}
+    - {source: "README, what is proved", lean: "LangtonAnt.exists_pos_empty_add", module: "Challenge", status: "proved"}

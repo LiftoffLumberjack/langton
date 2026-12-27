@@ -1,0 +1,279 @@
+{
+  "file": "Growth",
+  "field": "Highways",
+  "results": [
+    {
+      "id": "crossed-lines",
+      "kind": "lemma",
+      "title": "Two black squares on each line between the endpoints",
+      "role": "Look only at the two ends of a walk. A column separating the two positions must carry black squares on at least one of the two boards.",
+      "statement": [
+        "Start with finitely many black squares and take any number $n$ of steps. On each column strictly between the initial and final positions, add the numbers of black squares at times 0 and $n$. This sum is at least two. The same holds for each intervening row. A square black at both times counts twice.",
+        "Write $B_i$ for the black count at time $i$. For either coordinate, if the net change is $D$, then $2|D| ≤ B_0+B_n+2$."
+      ],
+      "proof": [
+        "Fix a column $x=c$. Count its black squares with alternating signs $w=(-1)^y$, working modulo four. Give the ant a value 0 west of the column and 2 east of it. On the column give it $(1-d)w$, numbering headings north, east, south, west by $d=0,1,2,3$.",
+        "With outgoing heading $e$, the value at arrival, expressed at the departure square on the column, is $(3-e)w$. For a vertical move the sign changes. For a horizontal one the ant ends on the appropriate side. From off the column the value stays the same, even on a move onto it.",
+        "On a white square $e=d+1$, so the value increases by $w$. On black $e=d-1$, so it decreases by $w$ modulo four. This is precisely the change in signed black count. Their difference stays fixed.",
+        "On opposite sides the values differ by two in either order. The two signed counts must therefore differ by two. With at most one black square in total they could differ only by 0, 1 or $-1$.",
+        "For nonzero $D$ there are $|D|-1$ intervening columns. Sum over them, counting each square at most once per board. The distance bound also holds when $D=0$. Rotating the view a quarter turn gives the same count for rows."
+      ],
+      "uses": {
+        "grid": "The four headings are residues modulo four.",
+        "step": "Departure changes the colour on exactly one square.",
+        "finite-black": "Each of the black sets being counted is finite."
+      },
+      "lean": [
+        {
+          "name": "strict_cut",
+          "text": "For a walk of n steps with finite black support, each row or column strictly between the two positions contains at least two black squares counted over the two endpoint boards.",
+          "steps": [
+            {
+              "from": "private theorem strict_cut {row : Bool} {c : ℤ} {s : State} (hs : s.black.Finite) (n : ℕ)",
+              "to": "have hi := ink_walk row c hs n",
+              "claim": "Apply the signed count invariant to the walk."
+            },
+            {
+              "from": "have hsides : signal row c (step^[n] s) - signal row c s = 2 := by",
+              "to": "simp [signal, pose, hh, not_lt_of_ge hh.le, h', show (-2 : ZMod 4) = 2 by decide]",
+              "claim": "The endpoints lie on opposite sides, so the change of signal is two in either direction."
+            },
+            {
+              "from": "rw [← hsides]",
+              "to": "exact sub_eq_sub_iff_add_eq_add.mpr ((sub_eq_sub_iff_add_eq_add.mp hi).trans (add_comm _ _))",
+              "claim": "The signed counts have the same difference, forcing two black squares in the sum."
+            }
+          ]
+        },
+        {
+          "name": "two_witnesses",
+          "text": "If the two signed counts on a line differ by two modulo four, their ordinary counts add to at least two.",
+          "steps": [
+            {
+              "from": "private theorem two_witnesses {row : Bool} {c : ℤ} {A B : Finset Square}",
+              "to": "all_goals first | omega | (rw [ha, hb] at h; exact absurd h (by decide))",
+              "claim": "If the two signed counts on a line differ by two modulo four, their ordinary counts add to at least two."
+            }
+          ]
+        },
+        {
+          "name": "ink_walk",
+          "text": "From a finite black set the same difference is unchanged after any number of steps.",
+          "steps": [
+            {
+              "from": "private theorem ink_walk (row : Bool) (c : ℤ) {s : State} (hs : s.black.Finite) (n : ℕ) :",
+              "to": "(ink_step row c (finite_black_iterate hs n) _).trans ih",
+              "claim": "From a finite black set the same difference is unchanged after any number of steps."
+            }
+          ]
+        },
+        {
+          "name": "ink_step",
+          "text": "For one move with finite black sets, signed black count minus signal is unchanged.",
+          "steps": [
+            {
+              "from": "private theorem ink_step (row : Bool) (c : ℤ) {s : State} (hs : s.black.Finite)",
+              "to": "by_cases hb : s.pos ∈ s.black",
+              "claim": "Compare the signed count minus the signal before and after the move."
+            },
+            {
+              "from": "· have eq : hs.toFinset = insert s.pos ht.toFinset := by",
+              "to": "rw [eq, Finset.sum_insert hn, ← (signal_step row c s).1 hb]",
+              "claim": "Leaving a black square removes its weight from both terms."
+            },
+            {
+              "from": "· have eq : ht.toFinset = insert s.pos hs.toFinset := by",
+              "to": "(signal_step row c s).2 hb]",
+              "claim": "Leaving a white square adds the same weight to both terms."
+            }
+          ]
+        },
+        {
+          "name": "signal_step",
+          "text": "In either view the signal loses the weight of the departed square on black and gains it on white.",
+          "steps": [
+            {
+              "from": "private theorem signal_step (row : Bool) (c : ℤ) (s : State) :",
+              "to": "· simp [h, h.ne]",
+              "claim": "In the rotated or ordinary coordinates, an approach from the west leaves the signal unchanged."
+            },
+            {
+              "from": "· have twice := stripe_twice (view row s.pos).2",
+              "to": "_ = _ := by rw [twice, show (2 * 2 : ZMod 4) = 0 by decide, add_zero]",
+              "claim": "On the column a left turn subtracts one weight, since four times the weight vanishes."
+            },
+            {
+              "from": "· intro hw",
+              "to": "· simp [h, not_lt_of_ge h.le, h.ne']",
+              "claim": "A right turn adds one weight. An approach from the east also preserves the signal."
+            }
+          ]
+        },
+        {
+          "name": "pose",
+          "text": "The pose has value 0 on the left of the column, 2 on the right and a value depending on heading and height on the column.",
+          "steps": [
+            {
+              "from": "private def pose (c : ℤ) (z : Square) (d : ZMod 4) : ZMod 4 :=",
+              "to": "if z.1 < c then 0 else if c < z.1 then 2 else (1 - d) * stripe z.2",
+              "claim": "The pose has value 0 on the left of the column, 2 on the right and a value depending on heading and height on the column."
+            }
+          ]
+        },
+        {
+          "name": "stripe",
+          "text": "Give even heights weight 1 and odd heights weight −1 modulo four.",
+          "steps": [
+            {
+              "from": "private def stripe (y : ℤ) : ZMod 4 := if y % 2 = 0 then 1 else -1",
+              "claim": "Give even heights weight 1 and odd heights weight −1 modulo four."
+            }
+          ]
+        },
+        {
+          "name": "view",
+          "text": "When counting rows, rotate the grid clockwise so that a row becomes a column.",
+          "steps": [
+            {
+              "from": "private def view (row : Bool) (z : Square) : Square :=",
+              "to": "if row then (z.2, -z.1) else z",
+              "claim": "When counting rows, rotate the grid clockwise so that a row becomes a column."
+            }
+          ]
+        },
+        {
+          "name": "arrival",
+          "text": "Seen from the departure square, arrival with heading d changes the on-column coefficient from 1 − d to 3 − d.",
+          "steps": [
+            {
+              "from": "private theorem arrival (c : ℤ) (z : Square) (d : ZMod 4) :",
+              "to": "rcases four d with rfl | rfl | rfl | rfl",
+              "claim": "Consider the four outgoing headings."
+            },
+            {
+              "from": "· rw [north, pose, Prod.fst_add, Prod.snd_add]",
+              "to": "simp only [sub_self, zero_mul, add_zero, show (3 - 1 : ZMod 4) = 2 by decide,",
+              "claim": "North reverses the sign and east gives the value two on arrival from the line."
+            },
+            {
+              "from": "· rw [south, pose, Prod.fst_add, Prod.snd_add]",
+              "to": "simp only [sub_self, zero_mul, add_zero, show (1 - 3 : ZMod 4) = 2 by decide,",
+              "claim": "South also reverses the sign and west gives zero on arrival from the line."
+            }
+          ]
+        },
+        {
+          "name": "walk_bound",
+          "text": "For any finite black start and time n, twice the absolute change in either coordinate is at most the sum of the two black counts plus two.",
+          "steps": [
+            {
+              "from": "private theorem walk_bound (row : Bool) {s : State} (hs : s.black.Finite) (n : ℕ) :",
+              "to": "have hc : 2 * C.card ≤ hs.toFinset.card + (finite_black_iterate hs n).toFinset.card := by",
+              "claim": "Take the integer coordinates strictly between the endpoints."
+            },
+            {
+              "from": "calc",
+              "to": "exact Nat.add_le_add (total_width _ _ _) (total_width _ _ _)",
+              "claim": "Add the lower bounds. Each black square on each board lies on at most one of those lines."
+            },
+            {
+              "from": "rw [Set.ncard_eq_toFinset_card _ hs, Set.ncard_eq_toFinset_card _ (finite_black_iterate hs n)]",
+              "to": "omega",
+              "claim": "Convert the interval length to distance, allowing two for the omitted endpoint."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "growth",
+      "kind": "theorem",
+      "title": "How many black squares a highway gains",
+      "role": "Even a highway parallel to an axis must gain black squares. Its displacement gives a lower bound.",
+      "statement": [
+        "Suppose a state begins a highway of period $p$ and shift $v=(a,b)$, and initially has finitely many black squares. Write $B_i$ for the number after $i$ moves. There is a natural number $k$ such that $B_{i+p}=B_i+4k$ for every $i≥0$ and $4k ≥ 2\\max(|a|,|b|)$. In particular $k>0$."
+      ],
+      "proof": [
+        "By [[black-gain]] the gain $g=4k$ is the same at every phase. After $n$ [[whole-periods|full periods]] the displacement is $nv$ and there are $B_0+ng$ black squares.",
+        "For either coordinate $u$ of $v$, the bound for a finite walk gives $2n|u| ≤ 2B_0+ng+2$. If $g$ were smaller than $2|u|$, the gap would be at least one per period. Taking $n=2B_0+3$ would then give $n ≤ 2B_0+2$, a contradiction.",
+        "Use both coordinates with the same $g$. Their maximum in absolute value is positive because a highway has nonzero shift. Hence $k>0$."
+      ],
+      "uses": {
+        "black-gain": "A single integer k works for every phase of the highway.",
+        "crossed-lines": "The comparison of the two boards applies over as many periods as we choose.",
+        "translated-walk": "Every period adds the same nonzero displacement.",
+        "whole-periods": "After several whole periods the displacement is the sum of that many copies of the shift."
+      },
+      "credit": {
+        "who": "Atharva Jillhewar",
+        "year": "2026",
+        "link": "https://github.com/atharva12456/langtons-ant-highway/blob/913ec679ef1d6bb10d551791c17500c394a08d36/paper/main.tex#L741-L759",
+        "note": "The corollary on strand density gives this lower bound. The proof here compares the boards at the two ends of a walk."
+      },
+      "lean": [
+        {
+          "name": "Highway.black_gain_lower_bound",
+          "text": "On a highway from a finite black set, the common gain is a multiple of four at least twice the larger absolute shift coordinate.",
+          "steps": [
+            {
+              "from": "theorem Highway.black_gain_lower_bound {s : State} {p : ℕ} {v : Square}",
+              "to": "refine ⟨k, ?_, hk⟩",
+              "claim": "Choose the common period gain from the counting theorem."
+            },
+            {
+              "from": "have hx : 2 * v.1.natAbs ≤ 4 * k := axis_gain h hs hk false",
+              "to": "omega",
+              "claim": "Bound it separately on each axis and take the larger bound."
+            }
+          ]
+        },
+        {
+          "name": "axis_gain",
+          "text": "If a highway with finite initial support gains 4k black squares each period at every phase, this gain is at least twice the absolute displacement in the chosen coordinate.",
+          "steps": [
+            {
+              "from": "let n := 2 * s.black.ncard + 3",
+              "claim": "Take $n=2B_0+3$ periods, where $B_0$ counts the black squares at the start."
+            },
+            {
+              "from": "have move : (view row (step^[n * p] s).pos).1 - (view row s.pos).1 =",
+              "to": "simpa using h.pos_add_mul 0 n",
+              "claim": "From phase zero, $n$ complete periods add $n$ copies of the highway shift."
+            },
+            {
+              "from": "rw [hp]",
+              "to": "cases row <;> simp [view, nsmul_eq_mul]",
+              "claim": "Take the chosen coordinate of this displacement. Its value is $n$ times the corresponding coordinate of the shift."
+            },
+            {
+              "from": "have hw := walk_bound row hs (n * p)",
+              "to": "mul_left_comm (2 : ℕ) n] at hw",
+              "claim": "Use the bound for a finite walk and substitute the count after $n$ periods."
+            },
+            {
+              "from": "by_contra! hsmall",
+              "to": "omega",
+              "claim": "A shortfall of even one per period would force $n≤2B_0+2$, contradicting the choice of $n$."
+            }
+          ]
+        },
+        {
+          "name": "Highway.black_gain_pos",
+          "text": "On a highway from a finite black set, every phase gains the same strictly positive multiple of four.",
+          "steps": [
+            {
+              "from": "theorem Highway.black_gain_pos {s : State} {p : ℕ} {v : Square}",
+              "to": "refine ⟨k, ?_, hg⟩",
+              "claim": "Take the same k as in the lower bound."
+            },
+            {
+              "from": "by_contra! hzero",
+              "to": "exact Prod.ext (by change v.1 = 0; omega) (by change v.2 = 0; omega)",
+              "claim": "A zero gain would force both coordinates of the shift to vanish."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

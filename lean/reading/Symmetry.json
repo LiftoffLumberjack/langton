@@ -1,0 +1,412 @@
+{
+  "file": "Symmetry",
+  "field": "Dynamics",
+  "results": [
+    {
+      "id": "translation",
+      "kind": "theorem",
+      "title": "Shifting the entire picture",
+      "role": "Translation lets us study a walk independently of the choice of origin.",
+      "statement": [
+        "For any state $s$ and any grid vector $v$, add $v$ to the ant’s position and to every black square. Keep the same heading.",
+        "For every natural number $n$, translating before $n$ steps gives the same state as translating after $n$ steps. The ants read the same colour at time $n$.",
+        "The turns are eventually periodic in one walk exactly when they are in the other. The same equivalence holds for following the [[known-highway|empty-grid highway]]."
+      ],
+      "proof": [
+        "The ant stands on the corresponding square and reads the same colour. Hence the heading and displacement agree. Flipping the square under the ant commutes with translation, since translated squares coincide exactly when the original squares do.",
+        "Apply the one-step identity $n$ times. At time $n$ the full state is the translate of the original one, so the ant reads the same colour.",
+        "Each comparison between times $n$ and $n+p$ has the same answer in the two walks. Both walks also make the same comparisons with the empty-grid walk, with the same starting time."
+      ],
+      "uses": {
+        "step": "It suffices to compare one turn, one flip and one displacement.",
+        "turns": "A reading at time n is evaluated in the state after n steps.",
+        "eventually-periodic": "To test a period, compare colours at two times that are a period apart.",
+        "known-highway": "The empty-grid highway is specified by its sequence of turns."
+      },
+      "lean": [
+        {
+          "name": "step_translate",
+          "text": "For every vector v and state s, stepping from the translated state agrees with translating the result of a step from s.",
+          "steps": [
+            {
+              "from": "apply State.ext",
+              "claim": "Compare the position, the heading and the colour of each square."
+            },
+            {
+              "from": "· rw [step_pos, turned_translate]",
+              "to": "exact add_right_comm _ _ _",
+              "claim": "Adding v before adding the step displacement gives the same position as adding it afterwards."
+            },
+            {
+              "from": "· exact turned_translate v s",
+              "claim": "Both turns give the same heading."
+            },
+            {
+              "from": "· ext z",
+              "to": "black_translate v s s.pos",
+              "claim": "Any target square z is a translate of z − v. At the current position both boards have the same colour."
+            },
+            {
+              "from": "rw [mem_step_black, black_translate, black_translate, hb, mem_step_black]",
+              "to": "simp",
+              "claim": "The test for the square that flips is unchanged by translation. All final colours agree."
+            }
+          ]
+        },
+        {
+          "name": "State.translate",
+          "text": "Translate the position in s and every black square by v, preserving the heading.",
+          "steps": [
+            {
+              "from": "def State.translate (v : Square) (s : State) : State :=",
+              "to": "⟨s.pos + v, s.heading, (· + v) '' s.black⟩",
+              "claim": "Translate the position in s and every black square by v, preserving the heading."
+            }
+          ]
+        },
+        {
+          "name": "iterate_step_translate",
+          "text": "For every state $s$, grid vector $v$ and natural number $n$, translating by $v$ before $n$ steps gives the translation by $v$ of the state reached after $n$ steps.",
+          "steps": [
+            {
+              "from": "(show Function.Commute step (State.translate v) from step_translate v).iterate_left n s",
+              "claim": "Use the one-step identity $n$ times, once for each move."
+            }
+          ]
+        },
+        {
+          "name": "readsBlack_translate",
+          "text": "For any state s, vector v and natural number n, the ant reads black from the translation by v at time n if and only if it reads black from s at time n.",
+          "steps": [
+            {
+              "from": "rw [ReadsBlack, ReadsBlack, iterate_step_translate v s n]",
+              "claim": "The new reading is at the translated square in the translated state."
+            },
+            {
+              "from": "exact black_translate _ _ _",
+              "claim": "A square and its translate have the same colour."
+            }
+          ]
+        },
+        {
+          "name": "eventuallyPeriodic_translate",
+          "text": "The turns from the translation by $v$ of $s$ repeat from some time on if and only if the turns from $s$ do.",
+          "steps": [
+            {
+              "from": "simp only [EventuallyPeriodic, readsBlack_translate]",
+              "claim": "Replace the two readings in every period comparison by the original readings at those times."
+            }
+          ]
+        },
+        {
+          "name": "endsOnHighway_translate",
+          "text": "The walk from the translation by $v$ of $s$ eventually matches the turns of the usual highway if and only if the walk from $s$ does.",
+          "steps": [
+            {
+              "from": "simp only [EndsOnHighway, readsBlack_translate]",
+              "claim": "Leave the empty-grid walk fixed. Every reading of the other walk is unchanged, so the same alignment time works in both directions."
+            }
+          ]
+        },
+        {
+          "name": "black_translate",
+          "text": "For any displacement v, state s and square q, the colour at q + v after translation is the old colour at q.",
+          "steps": [
+            {
+              "from": "private theorem black_translate (v : Square) (s : State) (p : Square) :",
+              "to": "simp",
+              "claim": "For any displacement v, state s and square q, the colour at q + v after translation is the old colour at q."
+            }
+          ]
+        },
+        {
+          "name": "turned_translate",
+          "text": "For any v and s, translating the whole state by v gives the same heading after the turn.",
+          "steps": [
+            {
+              "from": "by_cases h : s.pos ∈ s.black",
+              "to": "· rw [State.turned_of_mem ((black_translate v s s.pos).mpr h), State.turned_of_mem h]",
+              "claim": "On black both ants turn left from the same heading."
+            },
+            {
+              "from": "· rw [State.turned_of_notMem (mt (black_translate v s s.pos).mp h), State.turned_of_notMem h]",
+              "claim": "On white both ants turn right from the same heading."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rotation",
+      "kind": "theorem",
+      "title": "A clockwise quarter turn",
+      "role": "The initial direction can be chosen freely once we rotate the rest of the board along with it.",
+      "statement": [
+        "For any state $s$, rotate the whole grid and the ant clockwise by a quarter turn. Each $(x,y)$ goes to $(y,-x)$ and the heading increases by one modulo four.",
+        "For each natural number $n$, rotating before $n$ steps gives the same state as rotating after those steps. The ants read the same colour at time $n$.",
+        "The turns are eventually periodic in one walk exactly when they are in the other. The same equivalence holds for following the [[known-highway|empty-grid highway]]."
+      ],
+      "proof": [
+        "Rotation preserves colours at corresponding positions. Turning increases or decreases the heading by one in both pictures, so the two new headings still differ by one. The unit displacement and the position therefore rotate together. The same correspondence carries the flip to the rotated square.",
+        "Repeat the one-step identity $n$ times. The final state is the rotation of the original state at time $n$, so the readings still agree.",
+        "The two walks make the same turns. A period working from any time on one walk also works from that time on the other. The same time aligns either walk with the empty-grid word."
+      ],
+      "uses": {
+        "step": "It suffices to compare one turn, one flip and one displacement.",
+        "turns": "A reading at time n is evaluated in the state after n steps.",
+        "eventually-periodic": "To test a period, compare colours at two times that are a period apart.",
+        "known-highway": "The empty-grid highway is specified by its sequence of turns."
+      },
+      "lean": [
+        {
+          "name": "step_rotate",
+          "text": "For every state s, stepping in the rotated state gives the clockwise rotation of the state after one step from s.",
+          "steps": [
+            {
+              "from": "apply State.ext",
+              "to": "simp [add_comm]",
+              "claim": "Rotating the position and then adding the rotated displacement is the same as rotating their sum."
+            },
+            {
+              "from": "· exact turned_rotate s",
+              "claim": "After either turn the two headings still differ by a clockwise quarter turn."
+            },
+            {
+              "from": "· ext z",
+              "to": "black_rotate s s.pos",
+              "claim": "Write any test square as the rotation of a square p by applying the inverse rotation first. The current colours agree in the rotated coordinates."
+            },
+            {
+              "from": "rw [mem_step_black, black_rotate, black_rotate, hb, mem_step_black]",
+              "to": "simp only [eq, ne_eq]",
+              "claim": "Only the old position changes colour. The rotation is one-to-one, so both sides flip the same square in rotated coordinates."
+            }
+          ]
+        },
+        {
+          "name": "State.rotate",
+          "text": "Turn the state s clockwise through a right angle about the origin.",
+          "steps": [
+            {
+              "from": "def State.rotate (s : State) : State :=",
+              "to": "⟨(s.pos.2, -s.pos.1), s.heading + 1, (fun p : Square => (p.2, -p.1)) '' s.black⟩",
+              "claim": "Turn the state s clockwise through a right angle about the origin."
+            }
+          ]
+        },
+        {
+          "name": "iterate_step_rotate",
+          "text": "For any state $s$ and natural number $n$, rotating the whole state clockwise by a quarter turn before $n$ steps gives the rotation of the state after $n$ steps.",
+          "steps": [
+            {
+              "from": "(show Function.Commute step State.rotate from step_rotate).iterate_left n s",
+              "claim": "Use the one-step identity $n$ times, once for each move."
+            }
+          ]
+        },
+        {
+          "name": "readsBlack_rotate",
+          "text": "For any state s and natural number n, the ant reads black from the clockwise rotation of s at time n if and only if it reads black from s at time n.",
+          "steps": [
+            {
+              "from": "rw [ReadsBlack, ReadsBlack, iterate_step_rotate s n]",
+              "claim": "The new reading is at the rotated square on the rotated board."
+            },
+            {
+              "from": "exact black_rotate _ _",
+              "claim": "The rotation preserves the colour at corresponding squares."
+            }
+          ]
+        },
+        {
+          "name": "eventuallyPeriodic_rotate",
+          "text": "The turns from the clockwise quarter turn of $s$ repeat from some time on if and only if the turns from $s$ do.",
+          "steps": [
+            {
+              "from": "simp only [EventuallyPeriodic, readsBlack_rotate]",
+              "claim": "Replace the two readings in every period comparison by the original readings at those times."
+            }
+          ]
+        },
+        {
+          "name": "endsOnHighway_rotate",
+          "text": "The walk from the clockwise quarter turn of $s$ eventually matches the turns of the usual highway if and only if the walk from $s$ does.",
+          "steps": [
+            {
+              "from": "simp only [EndsOnHighway, readsBlack_rotate]",
+              "claim": "Leave the empty-grid walk fixed. Every reading of the other walk is unchanged, so the same alignment time works in both directions."
+            }
+          ]
+        },
+        {
+          "name": "black_rotate",
+          "text": "For a state s and square q, the rotated square is black in the rotated state exactly if q was black in s.",
+          "steps": [
+            {
+              "from": "private theorem black_rotate (s : State) (p : Square) :",
+              "to": "simp [Set.mem_image, Prod.ext_iff, and_comm]",
+              "claim": "For a state s and square q, the rotated square is black in the rotated state exactly if q was black in s."
+            }
+          ]
+        },
+        {
+          "name": "turned_rotate",
+          "text": "For any state s, the heading after turning in the rotated state is one more modulo four than the usual turned heading.",
+          "steps": [
+            {
+              "from": "by_cases h : s.pos ∈ s.black",
+              "to": "change s.heading + 1 - 1 = _",
+              "claim": "On black, subtract one from both headings."
+            },
+            {
+              "from": "· rw [State.turned_of_notMem (mt (black_rotate s s.pos).mp h), State.turned_of_notMem h]",
+              "claim": "On white, add one to both headings."
+            }
+          ]
+        },
+        {
+          "name": "unit_rotate",
+          "text": "For every heading d, the displacement for d + 1 equals the clockwise rotation of the displacement for d.",
+          "steps": [
+            {
+              "from": "private theorem unit_rotate : ∀ d : ZMod 4, unit (d + 1) = ((unit d).2, -(unit d).1) := by",
+              "to": "decide",
+              "claim": "For every heading d, the displacement for d + 1 equals the clockwise rotation of the displacement for d."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reflection",
+      "kind": "theorem",
+      "title": "A mirror exchanges the turns",
+      "role": "A mirror interchanges left and right. Swapping the colours gives the turn the mirror image needs. A board with finitely many black squares then has finitely many white squares.",
+      "statement": [
+        "For any state $s$, send $(x,y)$ to $(-x,y)$, negate the heading modulo four and swap black with white on the whole grid.",
+        "For every natural number $n$, applying this operation before $n$ steps gives the same state as applying it after the steps. At time $n$ the new walk reads black exactly when the original walk reads white.",
+        "The turns are eventually periodic in one walk exactly when they are in the other."
+      ],
+      "proof": [
+        "Reflection swaps the senses of a turn. Complementary colours supply precisely that change. Reflecting the chosen direction thus gives the direction chosen by the other ant.",
+        "Reflection carries each move to its mirror image. Flipping opposite colours keeps them opposite. Repeating the argument shows that the two ants read opposite colours at every time.",
+        "Equal colours at two times become equal colours after the swap. Unequal colours stay unequal. The same positive periods therefore work from the same times. This comparison alone says nothing about matching the particular empty-grid word."
+      ],
+      "uses": {
+        "step": "It suffices to compare one turn, one flip and one displacement.",
+        "turns": "A reading at time n is evaluated in the state after n steps.",
+        "eventually-periodic": "To test a period, compare colours at two times that are a period apart."
+      },
+      "lean": [
+        {
+          "name": "step_reflect",
+          "text": "For every state s, reflection with colour exchange commutes with one step.",
+          "steps": [
+            {
+              "from": "apply State.ext",
+              "to": "simp [add_comm]",
+              "claim": "Negating the horizontal coordinate carries the old position plus its displacement to the sum of their mirror images."
+            },
+            {
+              "from": "· exact turned_reflect s",
+              "claim": "The two new headings are negatives of each other."
+            },
+            {
+              "from": "· ext z",
+              "to": "black_reflect s s.pos",
+              "claim": "Every test square comes from a reflected square p. The colour at the mirrored ant is the complement of the original colour."
+            },
+            {
+              "from": "rw [mem_step_black, black_reflect, black_reflect, hb, mem_step_black]",
+              "to": "by_cases h : p = s.pos <;> simp [h]",
+              "claim": "At the departure square both sides toggle. Away from this square both leave the colour fixed. The resulting boards are complementary after reflection."
+            }
+          ]
+        },
+        {
+          "name": "State.reflect",
+          "text": "Reflect state s in the vertical axis and exchange black and white throughout the grid.",
+          "steps": [
+            {
+              "from": "def State.reflect (s : State) : State :=",
+              "to": "⟨(-s.pos.1, s.pos.2), -s.heading, ((fun p : Square => (-p.1, p.2)) '' s.black)ᶜ⟩",
+              "claim": "Reflect state s in the vertical axis and exchange black and white throughout the grid."
+            }
+          ]
+        },
+        {
+          "name": "iterate_step_reflect",
+          "text": "For every state $s$ and natural number $n$, reflecting and swapping colours before $n$ steps gives the reflection with exchanged colours of the state after $n$ steps.",
+          "steps": [
+            {
+              "from": "(show Function.Commute step State.reflect from step_reflect).iterate_left n s",
+              "claim": "Use the one-step identity $n$ times, once for each move."
+            }
+          ]
+        },
+        {
+          "name": "readsBlack_reflect",
+          "text": "For every state s and natural number n, the reflected ant with exchanged colours reads black at time n if and only if the original ant reads white at time n.",
+          "steps": [
+            {
+              "from": "rw [ReadsBlack, ReadsBlack, iterate_step_reflect s n]",
+              "claim": "Read at the mirror image of the original position, on the board with exchanged colours."
+            },
+            {
+              "from": "exact black_reflect _ _",
+              "claim": "The reflected square is black exactly when the original square is white."
+            }
+          ]
+        },
+        {
+          "name": "eventuallyPeriodic_reflect",
+          "text": "The turns from the reflection of $s$ with the colours exchanged repeat from some time on if and only if the turns from $s$ do.",
+          "steps": [
+            {
+              "from": "simp only [EventuallyPeriodic, readsBlack_reflect, not_iff_not]",
+              "claim": "Two colours agree exactly when their opposites agree. This works at every time and for each proposed positive period."
+            }
+          ]
+        },
+        {
+          "name": "black_reflect",
+          "text": "For every state s and square q, the reflected square is black in the reflected and recoloured state exactly if q was white in s.",
+          "steps": [
+            {
+              "from": "private theorem black_reflect (s : State) (p : Square) :",
+              "to": "simp [Set.mem_image, Prod.ext_iff]",
+              "claim": "For every state s and square q, the reflected square is black in the reflected and recoloured state exactly if q was white in s."
+            }
+          ]
+        },
+        {
+          "name": "turned_reflect",
+          "text": "For every state s, the heading after turning in the reflected and recoloured state is the negative of the ordinary turned heading modulo four.",
+          "steps": [
+            {
+              "from": "by_cases h : s.pos ∈ s.black",
+              "to": "change -s.heading + 1 = _",
+              "claim": "On black the original ant turns left and its reflected partner turns right on white."
+            },
+            {
+              "from": "· rw [State.turned_of_mem ((black_reflect s s.pos).mpr h), State.turned_of_notMem h]",
+              "to": "change -s.heading - 1 = _",
+              "claim": "On white the original ant turns right and the reflected partner turns left on black."
+            }
+          ]
+        },
+        {
+          "name": "unit_reflect",
+          "text": "For every heading d, the displacement for −d equals the reflection of the displacement for d.",
+          "steps": [
+            {
+              "from": "private theorem unit_reflect : ∀ d : ZMod 4, unit (-d) = (-(unit d).1, (unit d).2) := by",
+              "to": "decide",
+              "claim": "For every heading d, the displacement for −d equals the reflection of the displacement for d."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

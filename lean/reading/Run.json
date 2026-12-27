@@ -1,0 +1,481 @@
+{
+  "file": "Run",
+  "field": "Computation",
+  "results": [
+    {
+      "id": "board",
+      "kind": "definition",
+      "title": "One bit per square",
+      "role": "A single natural number describes a finite set of black squares. The walk can travel as far as it needs to.",
+      "statement": [
+        "Number all grid squares bijectively by the natural numbers. On a board $b$, square $q$ is black exactly when the binary digit of $b$ with the label of $q$ is one. All leading zero bits are white."
+      ],
+      "uses": {
+        "grid": "Each lattice square receives one bit position."
+      },
+      "lean": [
+        {
+          "name": "Board",
+          "text": "A board stores the finite set of black squares as a natural number. Its binary digits are indexed by the squares of the entire grid.",
+          "steps": [
+            {
+              "from": "structure Board where",
+              "to": "bits : ℕ",
+              "claim": "A board stores the finite set of black squares as a natural number. Its binary digits are indexed by the squares of the entire grid."
+            }
+          ]
+        },
+        {
+          "name": "Board.mem",
+          "text": "Read the bit of board b at the index of square q. A set bit represents black.",
+          "steps": [
+            {
+              "from": "def mem (b : Board) (q : Square) : Bool := Nat.testBit b.bits (Denumerable.eqv Square q)",
+              "claim": "Read the bit of board b at the index of square q. A set bit represents black."
+            }
+          ]
+        },
+        {
+          "name": "Board.toSet",
+          "text": "The set represented by a board b consists of the squares whose bits are set in b.",
+          "steps": [
+            {
+              "from": "def toSet (b : Board) : Set Square := {q | b.mem q}",
+              "claim": "The set represented by a board b consists of the squares whose bits are set in b."
+            }
+          ]
+        },
+        {
+          "name": "Board.mem_toSet",
+          "text": "For every board b and square q, q lies in the represented set exactly when b gives a true reading at q.",
+          "steps": [
+            {
+              "from": "@[simp] theorem mem_toSet {b : Board} {q : Square} : q ∈ b.toSet ↔ b.mem q = true := Iff.rfl",
+              "claim": "Membership in the represented set is defined by this Boolean test."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "board-list",
+      "kind": "lemma",
+      "title": "Encoding and listing the black squares",
+      "role": "This connects the finite lists in examples to the sets in the grid rule.",
+      "statement": [
+        "For every finite list of squares $xs$, encoding it and then reading the black set gives exactly the squares in $xs$. Order and repetitions do not change this set.",
+        "For every board $b$ and square $q$, the list decoded from $b$ contains $q$ if and only if $q$ is black on $b$."
+      ],
+      "proof": [
+        "For encoding, begin with zero. Each new entry sets its own bit without disturbing the other set bits. Induction on the list gives the first assertion.",
+        "For decoding, visit indices up to and including $\\lfloor\\log_2 b\\rfloor$ when $b>0$. Each retained bit gives a black square. Conversely, if bit $i$ is set then $2^i ≤ b$, so it occurs in this interval. If $b=0$, the sole bit tested is zero and the list is empty."
+      ],
+      "uses": {
+        "board": "The labels give a bijection between squares and bit positions."
+      },
+      "lean": [
+        {
+          "name": "Board.toSet_ofList",
+          "text": "For any list xs of squares, the set of black squares on the encoded board consists exactly of the entries of xs, regardless of their order and multiplicity.",
+          "steps": [
+            {
+              "from": "ext q",
+              "to": "simp only [Set.mem_ofPred_eq, mem_toSet, mem, ofList]",
+              "claim": "Fix an arbitrary square q. The question is whether its bit is set precisely when q occurs in the list."
+            },
+            {
+              "from": "| nil => simp",
+              "claim": "The empty list gives the zero board, whose bits are all unset."
+            },
+            {
+              "from": "rw [List.foldr_cons, Nat.testBit_or, Bool.or_eq_true, ih, Nat.one_shiftLeft,",
+              "to": "exact or_comm.trans (or_congr_left eq_comm)",
+              "claim": "Bitwise or sets the bit at q if it was set by the tail or if q = z, since the square labels are injective. This is precisely membership in the longer list."
+            }
+          ]
+        },
+        {
+          "name": "Board.ofList",
+          "text": "Encode a list xs by setting the bit of each listed square on an initially white board. A second occurrence sets the same bit again.",
+          "steps": [
+            {
+              "from": "def ofList (xs : List Square) : Board :=",
+              "to": "⟨xs.foldr (fun q b => b ||| (1 <<< Denumerable.eqv Square q)) 0⟩",
+              "claim": "Encode a list xs by setting the bit of each listed square on an initially white board. A second occurrence sets the same bit again."
+            }
+          ]
+        },
+        {
+          "name": "Board.mem_toList",
+          "text": "A square q occurs in the decoded list for a board b precisely when q is black on b.",
+          "steps": [
+            {
+              "from": "simp only [toList, List.mem_map, List.mem_filter, List.mem_range, mem_toSet, mem]",
+              "claim": "Membership of the list gives a bit index in the tested interval, with the bit set and its inverse label equal to q."
+            },
+            {
+              "from": "· rintro ⟨i, ⟨_, hi⟩, rfl⟩",
+              "to": "simpa using hi",
+              "claim": "For a listed square, take its witnessing index i. Inverting and then applying the labelling bijection recovers i, whose bit was tested and found set."
+            },
+            {
+              "from": "refine ⟨Denumerable.eqv Square q, ⟨?_, h⟩, (Denumerable.eqv Square).symm_apply_apply _⟩",
+              "claim": "Choose the index of q itself. Its bit is set and its inverse label is q. It remains to justify the upper bound on this index."
+            },
+            {
+              "from": "by_contra! hle",
+              "claim": "Suppose this index is at least the integer base two logarithm of b plus one."
+            },
+            {
+              "from": "have hz := Nat.testBit_lt_two_pow",
+              "to": "(Nat.pow_le_pow_right Nat.zero_lt_two hle))",
+              "claim": "Then two to the power of this index exceeds b, so the bit there is zero. This also covers b = 0."
+            },
+            {
+              "from": "simp [h] at hz",
+              "claim": "This contradicts the given set bit. The chosen index is in range."
+            }
+          ]
+        },
+        {
+          "name": "Board.toList",
+          "text": "List the black squares of b by considering the bit positions from zero through the integer part of the base two logarithm of b. Retain the set bits and recover their squares. When b is zero the sole bit tested is zero.",
+          "steps": [
+            {
+              "from": "def toList (b : Board) : List Square :=",
+              "to": "((List.range (b.bits.log2 + 1)).filter b.bits.testBit).map (Denumerable.eqv Square).symm",
+              "claim": "List the black squares of b by considering the bit positions from zero through the integer part of the base two logarithm of b. Retain the set bits and recover their squares. When b is zero the sole bit tested is zero."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "board-flip",
+      "kind": "lemma",
+      "title": "Changing a single bit",
+      "role": "A bit operation implements the colour change in one step.",
+      "statement": [
+        "For every board $b$ and square $q$, flipping the bit at $q$ replaces its black set by the symmetric difference with the singleton $\\{q\\}$."
+      ],
+      "proof": [
+        "Exclusive or with a mask that has just one set bit toggles that bit. Distinct squares have distinct labels, so every other bit stays unchanged."
+      ],
+      "uses": {
+        "board": "The mask has a one exactly at the label of the chosen square."
+      },
+      "lean": [
+        {
+          "name": "Board.toSet_flip",
+          "text": "For every board b and square q the set after flipping q is the symmetric difference of the original black set with the singleton containing q.",
+          "steps": [
+            {
+              "from": "ext z",
+              "to": "simp only [mem, flip]",
+              "claim": "Fix a square z. Test membership by its bit and expand the symmetric difference on the grid."
+            },
+            {
+              "from": "rw [Nat.one_shiftLeft, Nat.testBit_xor, Nat.testBit_two_pow]",
+              "claim": "Exclusive or changes the value at z only if the mask for q contains its index. The labelling is injective, so this happens just when q = z."
+            },
+            {
+              "from": "· simp [mem]",
+              "claim": "At q, exclusive or with one flips the bit. The singleton also toggles membership of q."
+            },
+            {
+              "from": "· have hn := (Denumerable.eqv Square).injective.ne h",
+              "to": "simp [mem, hn, h.symm]",
+              "claim": "Elsewhere the mask is zero and z is outside the singleton. Both descriptions retain its old colour."
+            }
+          ]
+        },
+        {
+          "name": "Board.flip",
+          "text": "On board b, toggle just the bit corresponding to square q using exclusive or with a single set bit.",
+          "steps": [
+            {
+              "from": "def flip (b : Board) (q : Square) : Board := ⟨b.bits ^^^ (1 <<< Denumerable.eqv Square q)⟩",
+              "claim": "On board b, toggle just the bit corresponding to square q using exclusive or with a single set bit."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "run",
+      "kind": "definition",
+      "title": "A finite board on the infinite plane",
+      "role": "The computed state keeps the whole current colouring even when the ant walks outside the initial region.",
+      "statement": [
+        "The computation stores the position, the heading modulo four and a board. Interpret the board as its black set and keep the other two fields.",
+        "Given a list of initially black squares, start at the origin facing north. Decoding gives the ordinary start with exactly the listed squares black."
+      ],
+      "uses": {
+        "state": "The interpretation produces an ordinary grid state.",
+        "start": "The two initial positions and headings coincide.",
+        "board": "The board stores the colours.",
+        "board-list": "Encoding a list recovers precisely its members."
+      },
+      "lean": [
+        {
+          "name": "Run",
+          "text": "A computable state combines the position and heading before the turn with a finite board of black squares.",
+          "steps": [
+            {
+              "from": "structure Run where",
+              "to": "black : Board",
+              "claim": "A computable state combines the position and heading before the turn with a finite board of black squares."
+            }
+          ]
+        },
+        {
+          "name": "Run.state",
+          "text": "Interpret the computed configuration s as a grid state by retaining the position and heading and replacing the bit board with its set of black squares.",
+          "steps": [
+            {
+              "from": "def state (s : Run) : State := ⟨s.pos, s.heading, s.black.toSet⟩",
+              "claim": "Interpret the computed configuration s as a grid state by retaining the position and heading and replacing the bit board with its set of black squares."
+            }
+          ]
+        },
+        {
+          "name": "Run.start",
+          "text": "For a list xs of black squares, place the ant at the origin looking north and encode xs as a board.",
+          "steps": [
+            {
+              "from": "def start (xs : List Square) : Run := ⟨(0, 0), 0, Board.ofList xs⟩",
+              "claim": "For a list xs of black squares, place the ant at the origin looking north and encode xs as a board."
+            }
+          ]
+        },
+        {
+          "name": "Run.state_start",
+          "text": "For every list xs, decoding the computed starting state gives the usual start with black set equal to the squares occurring in xs.",
+          "steps": [
+            {
+              "from": "simp [state, start, LangtonAnt.start]",
+              "claim": "Both starts use the origin and heading zero. Encoding the list and decoding the board recovers the set of its entries."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "run-black-count",
+      "kind": "lemma",
+      "title": "Counting the black squares of a computed state",
+      "role": "The number of distinct squares in a board list is the number of black squares on the grid.",
+      "statement": [
+        "Take any computed state $r$ and list the black squares on its board. The black set of the state it represents is finite. Its size is exactly the number of distinct entries in the list."
+      ],
+      "proof": [
+        "By [[board-list]], a square belongs to the decoded black set exactly when it occurs in the list. Keep one copy of each entry. This gives a finite set with precisely the same members, so its size is the desired count."
+      ],
+      "uses": {
+        "board-list": "Listing a board recovers every black square and no white ones.",
+        "run": "Interpreting the computed state gives the black set to be counted."
+      },
+      "lean": [
+        {
+          "name": "Run.ncard_black_state",
+          "text": "For every computed state $r$, the size of its black set equals the number of distinct squares in its board list.",
+          "steps": [
+            {
+              "from": "have he : r.state.black = ↑r.black.toList.toFinset := by",
+              "to": "rfl",
+              "claim": "Check membership one square at a time. Removing repetitions leaves the same membership test as the board."
+            },
+            {
+              "from": "rw [he, Set.ncard_coe_finset]",
+              "claim": "Count the elements of this finite set."
+            }
+          ]
+        },
+        {
+          "name": "Run.finite_black_state",
+          "text": "Every computed state represents a grid state with finitely many black squares.",
+          "steps": [
+            {
+              "from": "apply Set.Finite.subset r.black.toList.toFinset.finite_toSet",
+              "to": "intro z hz",
+              "claim": "It suffices to show that each black square occurs among the distinct entries of the list."
+            },
+            {
+              "from": "rw [Finset.mem_coe, List.mem_toFinset, Board.mem_toList]",
+              "to": "exact hz",
+              "claim": "The test for membership in the list is exactly the test for a black square."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "run-step",
+      "kind": "lemma",
+      "title": "A computed step agrees with the rule",
+      "role": "The direction of the move depends on the colour before the flip.",
+      "statement": [
+        "For every computed state $s$, the Boolean reading is true exactly when the square under the ant is black. Taking one computed step and decoding gives the same state as taking one ordinary step from the decoded $s$."
+      ],
+      "proof": [
+        "The colour test reads the bit of the present square. Both rules turn left if it is set and right otherwise. They flip the same square by [[board-flip]]. The new heading and hence the new position also agree."
+      ],
+      "uses": {
+        "run": "Decoding gives a grid state.",
+        "step": "The old colour determines the mathematical turn and the new position.",
+        "board-flip": "The computed update toggles the old square."
+      },
+      "lean": [
+        {
+          "name": "Run.state_step",
+          "text": "For every computed state s, taking a computed step and decoding gives the same state as decoding s and taking one grid step.",
+          "steps": [
+            {
+              "from": "· exact (s.state.turned_of_mem ((read_iff s).mp ‹_›)).symm",
+              "claim": "A true reading means the ant stands on black. Both headings decrease by one."
+            },
+            {
+              "from": "· exact (s.state.turned_of_notMem (mt (read_iff s).mpr ‹_›)).symm",
+              "claim": "Otherwise the ant stands on white. Both headings increase by one."
+            },
+            {
+              "from": "simp only [step, state, LangtonAnt.step, Board.toSet_flip]",
+              "claim": "Expand the two step rules and decode the flip as a symmetric difference at the old position."
+            },
+            {
+              "from": "rw [hd]",
+              "to": "rfl",
+              "claim": "Replace the computed heading by the grid heading. The new positions use the same unit vector, and all three fields now agree."
+            }
+          ]
+        },
+        {
+          "name": "Run.read_iff",
+          "text": "For any computed state s, the colour test returns true exactly when the position of s belongs to the black set of the corresponding grid state.",
+          "steps": [
+            {
+              "from": "theorem read_iff (s : Run) : s.read = true ↔ s.pos ∈ s.state.black := Iff.rfl",
+              "claim": "Decoding the board defines membership by the very bit that the colour test reads."
+            }
+          ]
+        },
+        {
+          "name": "Run.read",
+          "text": "At the position of s, test whether the current square is black. This read leaves the configuration unchanged.",
+          "steps": [
+            {
+              "from": "def read (s : Run) : Bool := s.black.mem s.pos",
+              "claim": "At the position of s, test whether the current square is black. This read leaves the configuration unchanged."
+            }
+          ]
+        },
+        {
+          "name": "Run.step",
+          "text": "From s turn left on a black reading and right on a white one. Toggle the square being left and move one square in the new heading.",
+          "steps": [
+            {
+              "from": "def step (s : Run) : Run :=",
+              "to": "⟨s.pos + unit d, d, s.black.flip s.pos⟩",
+              "claim": "From s turn left on a black reading and right on a white one. Toggle the square being left and move one square in the new heading."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "run-walk",
+      "kind": "theorem",
+      "title": "Agreement after any finite walk",
+      "role": "A finite calculation now gives a result for the ant on the infinite grid.",
+      "statement": [
+        "For any computed state $s$ and any natural number $n$, decoding the result of walking $n$ steps gives the same position, heading and black set as taking $n$ ordinary steps from the decoded $s$."
+      ],
+      "proof": [
+        "Use induction on $n$. Zero steps leave both states unchanged. If the decoded states agree after $n$ steps, one further step preserves agreement by [[run-step]]."
+      ],
+      "uses": {
+        "run-step": "The one-step result provides the induction step."
+      },
+      "lean": [
+        {
+          "name": "Run.state_walk",
+          "text": "For every computed state s and natural number n, decoding after walking n steps gives exactly the state reached by iterating the mathematical step n times from the decoded s.",
+          "steps": [
+            {
+              "from": "| zero => rfl",
+              "claim": "At zero steps the computed configuration and the grid state both remain as they were."
+            },
+            {
+              "from": "rw [walk_succ, state_step, ih, Function.iterate_succ_apply']",
+              "claim": "Decode the last computed step using the one-step theorem. By the induction hypothesis its input is the n-th grid state. One grid step gives the state after n + 1 steps."
+            }
+          ]
+        },
+        {
+          "name": "Run.walk",
+          "text": "Starting with s, a walk of length zero leaves s unchanged. Extend a walk by one step by applying the computed step to its last configuration.",
+          "steps": [
+            {
+              "from": "def walk (s : Run) : ℕ → Run",
+              "to": "| n + 1 => (walk s n).step",
+              "claim": "Starting with s, a walk of length zero leaves s unchanged. Extend a walk by one step by applying the computed step to its last configuration."
+            }
+          ]
+        },
+        {
+          "name": "Run.walk_zero",
+          "text": "For every computed state s, a walk of zero steps returns s.",
+          "steps": [
+            {
+              "from": "@[simp] theorem walk_zero (s : Run) : s.walk 0 = s := rfl",
+              "claim": "This is the initial clause of the recursion."
+            }
+          ]
+        },
+        {
+          "name": "Run.walk_succ",
+          "text": "For every computed state s and natural number n, walking n + 1 steps is walking n steps from s and then taking one more step.",
+          "steps": [
+            {
+              "from": "theorem walk_succ (s : Run) (n : ℕ) : s.walk (n + 1) = (s.walk n).step := rfl",
+              "claim": "The successor clause of the recursion appends that last step."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "run-read",
+      "kind": "theorem",
+      "title": "Reading the next turn",
+      "role": "A verified calculation of the board also tells us what the ant will do next.",
+      "statement": [
+        "For any computed state $s$ and any natural number $n$, the colour test after $n$ computed steps is true exactly when the grid walk from the decoded $s$ reads black at time $n$."
+      ],
+      "proof": [
+        "After $n$ steps the decoded walk agrees with the grid state by [[run-walk]]. The test reads the bit at that same position, which is exactly the colour the ant will use for its next turn."
+      ],
+      "uses": {
+        "run-step": "The Boolean query is membership of the current square in the black set.",
+        "run-walk": "The entire state at time n can be read from the computed walk.",
+        "turns": "A reading at time n is taken before the next step."
+      },
+      "lean": [
+        {
+          "name": "Run.read_walk",
+          "text": "For every computed state s and natural number n, the read after walking n steps returns true precisely when the grid walk from the decoded s reads black at time n.",
+          "steps": [
+            {
+              "from": "rw [read_iff, ReadsBlack, ← state_walk]",
+              "claim": "Replace the computed read with membership in the decoded black set. The walk theorem identifies the grid state at time n with that decoded state."
+            },
+            {
+              "from": "rfl",
+              "claim": "The decoded position is the computed position, so both sides test the same square in the same set."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

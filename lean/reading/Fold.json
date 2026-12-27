@@ -1,0 +1,294 @@
+{
+  "file": "Fold",
+  "field": "Spirals",
+  "results": [
+    {
+      "id": "fold",
+      "kind": "definition",
+      "title": "Folding the grid inward",
+      "role": "A longer lap can have several readings corresponding to a single reading on the previous lap. A fold gives each new square an old square.",
+      "statement": [
+        "Choose two half-open integer bands, one for each coordinate. For cuts $L,U$ send $x<L$ to $x+4$, send $x ≥ U$ to $x-4$ and leave the other coordinates fixed. Apply this prescription separately on the two axes. The width test requires $L+4 ≤ U$ on both axes.",
+        "For every fold $f$ and every square $z$ with both coordinates in their respective bands, folding $z$ leaves it unchanged."
+      ],
+      "uses": {
+        "grid": "Folding acts on the two integer coordinates of each square."
+      },
+      "credit": {
+        "who": "Benjamin Gundersen",
+        "year": "2026",
+        "link": "https://hexagonmath.org/abs/2612.04270v1",
+        "note": "Folding one lap onto its predecessor is the central induction in this construction. The double lap used here follows offroad-ant."
+      },
+      "lean": [
+        {
+          "name": "Fold",
+          "text": "A fold has lower and upper cuts for each coordinate of the grid.",
+          "steps": [
+            {
+              "from": "structure Fold where",
+              "to": "yHi : ℤ",
+              "claim": "A fold has lower and upper cuts for each coordinate of the grid."
+            }
+          ]
+        },
+        {
+          "name": "Fold.axis",
+          "text": "For lower cut lo, upper cut hi and coordinate x, add four below lo, subtract four at or above hi, and fix x in the middle band.",
+          "steps": [
+            {
+              "from": "def axis (lo hi x : ℤ) : ℤ :=",
+              "to": "if x < lo then x + 4 else if hi ≤ x then x - 4 else x",
+              "claim": "For lower cut lo, upper cut hi and coordinate x, add four below lo, subtract four at or above hi, and fix x in the middle band."
+            }
+          ]
+        },
+        {
+          "name": "Fold.apply",
+          "text": "For a fold f and square z, fold each coordinate of z using its own pair of cuts.",
+          "steps": [
+            {
+              "from": "def apply (f : Fold) (z : Square) : Square :=",
+              "to": "(axis f.xLo f.xHi z.1, axis f.yLo f.yHi z.2)",
+              "claim": "For a fold f and square z, fold each coordinate of z using its own pair of cuts."
+            }
+          ]
+        },
+        {
+          "name": "Fold.valid",
+          "text": "A fold f passes the width test if and only if both its middle bands have width at least four.",
+          "steps": [
+            {
+              "from": "def valid (f : Fold) : Bool :=",
+              "to": "decide (f.xLo + 4 ≤ f.xHi ∧ f.yLo + 4 ≤ f.yHi)",
+              "claim": "A fold f passes the width test if and only if both its middle bands have width at least four."
+            }
+          ]
+        },
+        {
+          "name": "Fold.apply_eq_self",
+          "text": "For any fold f and square z whose coordinates lie in their respective half-open bands, applying f to z fixes z.",
+          "steps": [
+            {
+              "from": "apply Prod.ext <;> simp only [apply, axis] <;> split <;> omega",
+              "claim": "Both coordinates belong to their middle intervals. Neither of the shifting branches applies."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "track",
+      "kind": "definition",
+      "title": "Where a letter can be read",
+      "role": "A track records a family of squares on which one letter of a repeated word is read. It can describe several copies of a letter on one wall.",
+      "statement": [
+        "For a track $l$, let $a,b$ be its initial lower and upper endpoints and $u,v$ their velocities per double lap. At double lap $m ≥ 0$, a square $z$ belongs to the track precisely if $a+mu ≤ z ≤ b+mv$ coordinate by coordinate and each coordinate of $z$ agrees modulo four with both corresponding coordinates of $a$ and $b$."
+      ],
+      "uses": {
+        "grid": "Bounds and congruences are imposed on each of the two integer coordinates."
+      },
+      "lean": [
+        {
+          "name": "Fold.Track",
+          "text": "A track records lower and upper grid endpoints at time zero and their two displacements per double lap.",
+          "steps": [
+            {
+              "from": "structure Track where",
+              "to": "rateHi : Square",
+              "claim": "A track records lower and upper grid endpoints at time zero and their two displacements per double lap."
+            }
+          ]
+        },
+        {
+          "name": "Fold.Track.contains",
+          "text": "At double lap m a track l accepts a square z if it lies inclusively between the moving endpoints and agrees modulo four with both initial endpoints in each coordinate.",
+          "steps": [
+            {
+              "from": "decide ((l.fromLo.1 + (m : ℤ) * l.rateLo.1 ≤ z.1 ∧ (z.1 - l.fromLo.1) % 4 = 0) ∧",
+              "to": "(z.1 ≤ l.fromHi.1 + (m : ℤ) * l.rateHi.1 ∧ (z.1 - l.fromHi.1) % 4 = 0) ∧",
+              "claim": "Test the horizontal bounds at m and congruence with both original horizontal endpoints."
+            },
+            {
+              "from": "(l.fromLo.2 + (m : ℤ) * l.rateLo.2 ≤ z.2 ∧ (z.2 - l.fromLo.2) % 4 = 0) ∧",
+              "to": "(z.2 ≤ l.fromHi.2 + (m : ℤ) * l.rateHi.2 ∧ (z.2 - l.fromHi.2) % 4 = 0))",
+              "claim": "Impose the same two tests on the vertical coordinate."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "track-rule",
+      "kind": "definition",
+      "title": "Allowed endpoint motion",
+      "role": "This finite test says how a lower cut and an upper cut can move while remaining compatible with the same fold.",
+      "statement": [
+        "For a track $l$ and fold $f$, first require both bands to have width at least four. In either coordinate let $L,U$ be the two cuts. For a lower endpoint $a$ the required speed is $-4$ for $a<L+4$, zero for $L+4 ≤ a<U$, and $4$ for $a ≥ U$.",
+        "For an upper endpoint $b$ the required speed is $-4$ for $b<L$, zero for $L ≤ b<U-4$, and $4$ for $b ≥ U-4$. The check tests all four endpoints."
+      ],
+      "uses": {
+        "fold": "The band cuts determine the permitted speeds.",
+        "track": "Each of the four scalar endpoints has an initial value and a speed."
+      },
+      "lean": [
+        {
+          "name": "Fold.Track.check",
+          "text": "For a track l and fold f, the check accepts the band widths together with the four prescribed coordinate speeds.",
+          "steps": [
+            {
+              "from": "let low := fun (lo hi a v : ℤ) =>",
+              "to": "(v = -4 ∧ a < lo + 4) ∨ (v = 0 ∧ lo + 4 ≤ a ∧ a < hi) ∨ (v = 4 ∧ hi ≤ a)",
+              "claim": "The lower boundary may sit still only from L + 4 through U − 1. Outside this interval it must travel by four in the indicated direction."
+            },
+            {
+              "from": "let high := fun (lo hi a v : ℤ) =>",
+              "to": "(v = -4 ∧ a < lo) ∨ (v = 0 ∧ lo ≤ a ∧ a < hi - 4) ∨ (v = 4 ∧ hi - 4 ≤ a)",
+              "claim": "The upper boundary may sit still only from L through U − 5. Outside that interval it must move by four."
+            },
+            {
+              "from": "f.valid && decide (low f.xLo f.xHi l.fromLo.1 l.rateLo.1 ∧",
+              "to": "high f.yLo f.yHi l.fromHi.2 l.rateHi.2)",
+              "claim": "Apply both endpoint rules on each axis and include the two width tests."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "track-next",
+      "kind": "theorem",
+      "title": "One fold accounts for all visits to a track",
+      "role": "One check at the initial endpoints proves the comparison for every later double lap. It includes both boundaries.",
+      "statement": [
+        "For a track $l$ and fold $f$, assume the endpoint test passes. For every natural number $m$ and square $z$, membership of $z$ on double lap $m+1$ equals membership of $f(z)$ on double lap $m$."
+      ],
+      "proof": [
+        "Work in one coordinate with cuts $L,U$. A fold adds four, subtracts four or leaves the coordinate fixed, and always preserves its residue modulo four.",
+        "Consider a lower endpoint initially at $a<L+4$ and moving left by four. At lap $m$ it is at $A=a-4m$. For $z<L$, the condition $A ≤ z+4$ is exactly $A-4 ≤ z$. In the band or beyond the right edge, both tests hold for eligible residues since $A-4<L$ and the folded coordinate is at least $L$.",
+        "If the lower endpoint stays fixed it is at least four from the lower cut, so the low folded strip cannot cross it. If it moves right, both tests require the coordinate to reach the upper cut, where folding subtracts four. The upper endpoint argument uses the opposite inequalities. Apply the two tests separately on each axis."
+      ],
+      "uses": {
+        "fold": "Folding changes a coordinate by a multiple of four.",
+        "track": "Four bounds and their residue tests determine membership.",
+        "track-rule": "Boundary velocities ensure that folding respects the inclusive tests."
+      },
+      "lean": [
+        {
+          "name": "Fold.Track.contains_succ",
+          "text": "For a track l passing the check with fold f, every natural number m and every square z, membership at m + 1 equals membership of the folded square at m.",
+          "steps": [
+            {
+              "from": "simp only [check, valid, Bool.and_eq_true, decide_eq_true_eq] at h",
+              "to": "obtain ⟨⟨hx, hy⟩, lx, ly, ux, uy⟩ := h",
+              "claim": "Separate the two width tests and the rules for the two lower and two upper endpoints."
+            },
+            {
+              "from": "apply Bool.eq_iff_iff.mpr",
+              "to": "simp only [contains, decide_eq_true_eq]",
+              "claim": "Compare truth values by expanding membership into four bound and residue tests."
+            },
+            {
+              "from": "simp only [apply, low_cut lx hx, low_cut ly hy,",
+              "to": "high_cut ux hx, high_cut uy hy]",
+              "claim": "Use the lower and upper cut equivalences on each axis. Their conjunction identifies the two memberships."
+            }
+          ]
+        },
+        {
+          "name": "Fold.Track.low_cut",
+          "text": "For a band of width at least four, any lower endpoint satisfying the slow, fixed or advancing rule, any lap m and any coordinate z, the lower test at m + 1 agrees with the lower test at m after folding z.",
+          "steps": [
+            {
+              "from": "rcases h with ⟨rfl, _⟩ | ⟨rfl, _, _⟩ | ⟨rfl, _⟩ <;>",
+              "to": "split <;> omega",
+              "claim": "For each allowed lower speed and each of the three fold branches, shift the lower bound by exactly the corresponding four squares or zero. Congruence is preserved."
+            }
+          ]
+        },
+        {
+          "name": "Fold.Track.high_cut",
+          "text": "For a band of width at least four, any allowed upper endpoint, any lap m and any coordinate z, the upper test at m + 1 agrees with the upper test at m after folding z.",
+          "steps": [
+            {
+              "from": "rcases h with ⟨rfl, _⟩ | ⟨rfl, _, _⟩ | ⟨rfl, _⟩ <;>",
+              "to": "split <;> omega",
+              "claim": "Check the three upper speeds on the three fold branches. The strict upper edge of the fixed band is what sets the upper seam."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wall-track",
+      "kind": "theorem",
+      "title": "The copies along one wall",
+      "role": "The arithmetic rectangle for a row of copies describes exactly the required positions.",
+      "statement": [
+        "Take grid points $p,v,d,z$ and natural numbers $a,k,m$. Both coordinates of $v$ must be divisible by four. Let $d$ be a vector of length four along a grid axis, in either direction, or the zero vector.",
+        "The wall track determined by $p,v,d,a,k$ accepts $z$ at double lap $m$ if and only if $z=p+mv+id$ for a natural index $i$ with $0 ≤ i ≤ a+km$."
+      ],
+      "proof": [
+        "The initial point of the row at time $m$ is $p+mv$. The last is obtained by adding $(a+km)d$. Place the smaller and larger coordinates in the two endpoints, accounting for the sign of $d$.",
+        "A multiple of four in the velocity leaves all residues fixed. If the copies progress along an axis, divide the signed distance from the first point by four to recover their index. The endpoint bounds put it in range and every such index works. With zero displacement both endpoints agree and index zero suffices."
+      ],
+      "uses": {
+        "track": "Each coordinate test uses a step of four and includes both endpoints."
+      },
+      "lean": [
+        {
+          "name": "Fold.Track.contains_along",
+          "text": "For positions p, v, d on the grid, natural numbers a, k, m and square z, suppose the components of v are divisible by four and d is zero or an axial step of length four. Then z is accepted by the wall track precisely when it equals the translate with some natural index i between zero and a + k m inclusive.",
+          "steps": [
+            {
+              "from": "have hx : ((m : ℤ) * v.1) % 4 = 0 := by rw [Int.mul_emod, hv.1]; simp",
+              "to": "rw [Int.natCast_mul, Int.mul_comm]",
+              "claim": "The displacement after m laps is zero modulo four in each coordinate. Use m times k to describe the growth in the final copy index."
+            },
+            {
+              "from": "obtain ⟨r, hr⟩ : ∃ t : ℤ, (m : ℤ) * v.1 = t * 4 := ⟨((m : ℤ) * v.1) / 4, by omega⟩",
+              "to": "obtain ⟨s, hs⟩ : ∃ t : ℤ, (m : ℤ) * v.2 = t * 4 := ⟨((m : ℤ) * v.2) / 4, by omega⟩",
+              "claim": "Write both components of the displacement as four times integers r and s."
+            },
+            {
+              "from": "rcases hd with rfl | rfl | rfl | rfl | rfl <;>",
+              "to": "Int.mul_neg, Int.mul_zero, Int.mul_add, ← Int.mul_assoc, hmk, Int.add_zero, hr, hs]",
+              "claim": "Separate the four axial directions and the stationary case. Substitute the corresponding lower and upper bounds."
+            },
+            {
+              "from": "exact ⟨((z.1 - p.1 - r * 4) / 4).toNat, by omega, by omega⟩",
+              "claim": "Eastward, divide the excess of the horizontal coordinate over the initial horizontal position of this lap by four."
+            },
+            {
+              "from": "exact ⟨((p.1 + r * 4 - z.1) / 4).toNat, by omega, by omega⟩",
+              "claim": "Westward, reverse that subtraction so the index is nonnegative."
+            },
+            {
+              "from": "exact ⟨((z.2 - p.2 - s * 4) / 4).toNat, by omega, by omega⟩",
+              "claim": "Northward, use the excess of the vertical coordinate over the lower endpoint."
+            },
+            {
+              "from": "exact ⟨((p.2 + s * 4 - z.2) / 4).toNat, by omega, by omega⟩",
+              "claim": "Southward, use the distance below the first vertical position."
+            },
+            {
+              "from": "exact ⟨0, by omega, by omega⟩",
+              "claim": "For zero displacement take index zero. Every allowed index gives the same square."
+            }
+          ]
+        },
+        {
+          "name": "Fold.Track.along",
+          "text": "For an initial point p, velocity v, wall displacement d and natural numbers a and k, form the moving bounds for the copies with indices from zero through a + k m at double lap m.",
+          "steps": [
+            {
+              "from": "def along (p v d : Square) (a k : ℕ) : Track :=",
+              "to": "⟨bound p a lo, bound p a hi, bound v k lo, bound v k hi⟩",
+              "claim": "For an initial point p, velocity v, wall displacement d and natural numbers a and k, form the moving bounds for the copies with indices from zero through a + k m at double lap m."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

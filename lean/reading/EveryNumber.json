@@ -1,0 +1,381 @@
+{
+  "file": "EveryNumber",
+  "field": "Spirals",
+  "results": [
+    {
+      "id": "every",
+      "kind": "theorem",
+      "title": "From nine black squares upwards",
+      "role": "For every number of black squares from nine on there is a start that never builds a highway.",
+      "statement": [
+        "For every integer $n ≥ 9$ there is a set of exactly $n$ black squares on the otherwise white grid such that the ant, starting at the origin facing north, has no eventually periodic sequence of turns.",
+        "So the ant never builds a highway, of any period, by [[period]]. The theorem leaves open whether fewer than nine black squares are enough."
+      ],
+      "proof": [
+        "For $n=9,10,11$ use the starts with [[nine|nine]], [[ten|ten]] and [[eleven|eleven]] black squares. For $n ≥ 12$ take the [[twelve|twelve-square start]] and walk backwards. After $804$ moves the backward walk follows a highway. It gains twelve black squares in each block of $104$ moves.",
+        "Each move changes the number of black squares by one. The count grows without bound, so it must reach $n$. Choose a time when it does.",
+        "Turn the ant round to run forwards. After finitely many moves it reaches the twelve-square start. Any eventual period would survive that delay. A rotation and a translation put the ant at the origin facing north and preserve every turn."
+      ],
+      "uses": {
+        "nine": "An explicit example with nine black squares.",
+        "ten": "An explicit example with ten black squares.",
+        "eleven": "An explicit example with eleven black squares.",
+        "twelve": "The infinite family is based on this fourth example.",
+        "sizes-from-twelve": "Run the twelve-square example backwards to obtain every larger number of black squares.",
+        "period": "If the turns never settle into a repeating pattern, no highway of any period can form."
+      },
+      "credit": {
+        "who": "Benjamin Gundersen, Bartosz Naskręcki, offroad-ant and Peiyuan Cai",
+        "year": "2026",
+        "link": "https://hexagonmath.org/abs/2612.04270v1",
+        "note": "Benjamin Gundersen found the first finite start without a highway, with 741 black squares, in December 2026. The nine-square start is due to Bartosz Naskręcki. offroad-ant supplied ten and eleven. The theorem from twelve upwards uses Peiyuan Cai’s example. The texts of the four starts name earlier Lean proofs."
+      },
+      "lean": [
+        {
+          "name": "exists_not_eventuallyPeriodic",
+          "text": "For each natural number n at least nine there is a finite set B with exactly n elements whose standard start has no eventual period in its reads.",
+          "steps": [
+            {
+              "from": "rcases show n = 9 ∨ n = 10 ∨ n = 11 ∨ 12 ≤ n by omega with rfl | rfl | rfl | ht",
+              "claim": "Split the requested number into three exceptional cases and the range starting at twelve."
+            },
+            {
+              "from": "· exact ⟨Examples.nine, Examples.card_nine",
+              "to": "· exact ⟨Examples.eleven, Examples.card_eleven",
+              "claim": "Use each set with its count and the proof that its turns have no eventual period."
+            },
+            {
+              "from": "· exact exists_not_eventuallyPeriodic_of_twelve_le n ht",
+              "claim": "Apply the backward construction to the remaining values."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sizes-from-twelve",
+      "kind": "theorem",
+      "title": "A start of every size from twelve on",
+      "role": "Each predecessor of one nonperiodic walk inherits the same future after a finite delay.",
+      "statement": [
+        "For every natural number $n ≥ 12$ there is a start with exactly $n$ black squares whose turns never become periodic. The ant starts at the origin facing north."
+      ],
+      "proof": [
+        "Begin with [[twelve|the twelve black squares]]. Put the ant one square south of the origin facing south. At this [[run-black-count|computed start]], the black set is finite and has size twelve. Run until the count reaches $n$. The [[back-count|counting argument]] gives such a time. Reverse the pose there. All colours stay the same.",
+        "If the reverse walk took $t$ moves, the next $t$ forward moves return the ant to the original twelve-square start. A period that held from some time on would also hold on that tail.",
+        "Use up to three [[rotation|quarter turns]] to face north. Then [[translation|move the grid and the ant together]] to put the ant at the origin. Both operations preserve every turn and the number of black squares."
+      ],
+      "uses": {
+        "unit-count": "The number of black squares cannot skip the desired value.",
+        "reverse": "Reversing the pose preserves the black set.",
+        "reverse-step": "Reversal changes forward steps into backward steps.",
+        "finite-black": "Every finite piece of the reverse walk still has finitely many black squares.",
+        "eventually-periodic": "A finite delay does not affect whether the turns eventually repeat.",
+        "twelve": "The twelve-square start rules out any period on the common tail.",
+        "back-count": "Counting along the reverse highway gives the exact number of black squares we need.",
+        "rotation": "Rotations preserve the turn word and the size of the black set.",
+        "translation": "Translation restores the starting point and preserves both the reads and the number of black squares.",
+        "run-black-count": "The square list of the reversed start gives a finite black set."
+      },
+      "credit": {
+        "who": "Bartosz Naskręcki",
+        "year": "2026",
+        "link": "https://github.com/nasqret/langton/blob/d24c0c17d19e1cb929a0db6283c4a046dbf55e21/sizes/proof/Join.lean#L66-L68",
+        "note": "The earlier proof covers every size from twelve upwards. It uses the twelve-square start of Peiyuan Cai. The library proves a count identity at every phase and restores the standard pose."
+      },
+      "lean": [
+        {
+          "name": "exists_not_eventuallyPeriodic_of_twelve_le",
+          "text": "For each natural n at least twelve there is a finite set B of exactly n squares for which the ant from the standard pose never settles into periodic turns.",
+          "steps": [
+            {
+              "from": "obtain ⟨t, ht⟩ := reaches n hn",
+              "to": "simp [launch, Examples.twelve]",
+              "claim": "Choose the desired time and identify the initial reversed state with the twelve-square start under reversal."
+            },
+            {
+              "from": "rw [← ht]",
+              "to": "· exact finite_black_iterate (Run.finite_black_state launch) t",
+              "claim": "Reverse the pose at time $t$. The black set is finite and has the required size. It remains to restore the usual pose."
+            },
+            {
+              "from": "· rw [he, ← eventuallyPeriodic_iterate t, undoes]",
+              "to": "exact Examples.twelve_not_eventuallyPeriodic",
+              "claim": "Discard the finite prefix. It ends at the original twelve-square state, so a period would contradict its certificate."
+            }
+          ]
+        },
+        {
+          "name": "undoes",
+          "text": "For any state s and natural time t, reverse s, walk t steps, reverse again and walk another t steps. The state is s.",
+          "steps": [
+            {
+              "from": "induction t with",
+              "to": "| zero => exact s.reverse_reverse",
+              "claim": "With zero moves the two reversals simply cancel."
+            },
+            {
+              "from": "| succ t ih =>",
+              "to": "step_reverse_step, ih]",
+              "claim": "Cancel a step on each side of the middle reversal. The remaining composition is the shorter identity."
+            }
+          ]
+        },
+        {
+          "name": "normalise",
+          "text": "Take any state with finitely many black squares whose turns have no eventual period. There is a start at the origin facing north with the same number of black squares and no eventual period.",
+          "steps": [
+            {
+              "from": "obtain ⟨t, hh, ht, hc, hp'⟩ := turn_to_zero s hs hp",
+              "to": "have hb : a.black.Finite := ht.image f",
+              "claim": "Choose the north-facing representative, then translate by minus its position. Translation is injective on the black squares."
+            },
+            {
+              "from": "refine ⟨hb.toFinset, ?_, ?_⟩",
+              "to": "· rw [← Set.ncard_eq_toFinset_card a.black hb, he, Set.ncard_image_of_injective _ hi, hc]",
+              "claim": "A translation gives a one-to-one match between the old and new black squares. Their counts are equal."
+            },
+            {
+              "from": "· have hs' : start (↑hb.toFinset : Set Square) = a := by",
+              "to": "exact hp'",
+              "claim": "Check the position, heading and black squares against the usual start. Translation preserves eventual periodicity, so the new walk still has no eventual period."
+            }
+          ]
+        },
+        {
+          "name": "turn_to_zero",
+          "text": "A walk with finitely many black squares at the start and no eventual period can be rotated to face north. The count stays the same and the turns still have no eventual period.",
+          "steps": [
+            {
+              "from": "obtain ⟨h1, he1, hp1⟩ := turn_board s hs hp",
+              "to": "decide",
+              "claim": "Produce three rotated alternatives and check the four possible headings."
+            },
+            {
+              "from": "rcases hh s.heading with h | h | h | h",
+              "to": "· exact ⟨s.rotate.rotate.rotate, h, h3, he3.trans (he2.trans he1), hp3⟩",
+              "claim": "Use the rotation with heading zero and compose the cardinality identities."
+            }
+          ]
+        },
+        {
+          "name": "turn_board",
+          "text": "A quarter turn preserves the number of black squares in any finite start. If the original turns have no eventual period, neither do the new turns.",
+          "steps": [
+            {
+              "from": "let rot := fun p : Square",
+              "to": "refine ⟨hs.image _",
+              "claim": "A quarter turn sends distinct squares to distinct squares. The new black set is finite and has the same size."
+            },
+            {
+              "from": "exact mt (eventuallyPeriodic_rotate s).mp hp",
+              "claim": "A period after rotation would give the same period before rotation."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "back-count",
+      "kind": "lemma",
+      "title": "Why the backward walk reaches every count from twelve on",
+      "role": "The backwards walk travels regularly even though the forward walk from the same black set has no final period.",
+      "statement": [
+        "Put the ant one square south of the origin facing south with the same twelve black squares. This walk has exactly $n$ black squares at some time for every $n ≥ 12$."
+      ],
+      "proof": [
+        "Run $804$ steps. The [[highway|finite highway check]] then certifies a translation by $(-2,2)$ after every $104$ moves. The half-plane $y-x ≥ 17$ is closed under the shift since $y-x$ increases by four.",
+        "Read the [[run-black-count|number of black squares]] at the ends of the first block. It rises from $124$ to $136$. At each move the ant sees the same colour as it will $104$ moves later. By the [[finite-black|rule for one step]], sliding both ends forward by one changes both counts in the same way. Their difference stays $12$.",
+        "At time $804+104n$ the number of black squares is at least $n$. Follow the count through the first crossing of $n$. Because each move changes it by exactly one, it must equal $n$ at that crossing."
+      ],
+      "uses": {
+        "unit-count": "Between two consecutive moves the count cannot jump over an integer.",
+        "highway": "A finite board comparison with the closed half-plane gives an infinite translated walk.",
+        "run-walk": "Convert the finite calculation into the true state at entry.",
+        "finite-black": "A read of black removes one square. A read of white adds one.",
+        "run-black-count": "The list of black squares gives the exact count in the mathematical state."
+      },
+      "lean": [
+        {
+          "name": "reaches",
+          "text": "For each natural n at least twelve, the reversed walk has exactly n black squares at some time.",
+          "steps": [
+            {
+              "from": "private theorem reaches (n : ℕ) (hn : 12 ≤ n) :",
+              "to": "exact le_trans (by decide +kernel) hn",
+              "claim": "Count the twelve black squares at the start. The crossing argument applies to every larger number, and twelve itself."
+            }
+          ]
+        },
+        {
+          "name": "reach_above",
+          "text": "Suppose a finite initial black set grows by 12 in every 104 moves counted from any phase at or after 804. Then the number of black squares reaches every natural number at least as large as its initial value.",
+          "steps": [
+            {
+              "from": "have large : ∀ k : ℕ, k ≤ (step^[k * 104 + 804] b).black.ncard := by",
+              "to": "hi (k * 104)]",
+              "claim": "Induct on the number of periods. The number of black squares after k periods is at least k."
+            },
+            {
+              "from": "suffices cross : ∀ m : ℕ, n ≤ (step^[m] b).black.ncard →",
+              "to": "exact ⟨0, Nat.le_antisymm hn h⟩",
+              "claim": "It suffices to find a time by which the count has reached or passed the target. At time zero use the two bounds on the initial count."
+            },
+            {
+              "from": "| succ m ih =>",
+              "to": "(finite_black_iterate hb m)",
+              "claim": "If the previous count has already reached the target, use induction. Otherwise one flip can only land exactly on it."
+            }
+          ]
+        },
+        {
+          "name": "reverse_growth",
+          "text": "At every time from step 804 on, the next 104 steps add exactly twelve black squares in total.",
+          "steps": [
+            {
+              "from": "have h0 : (step^[104] later.state).black.ncard = later.state.black.ncard + 12 := by",
+              "to": "have hi := count_104 later.state (Run.finite_black_state _) highway_reverse.readsBlack h0 i",
+              "claim": "Read the two counts from the lists of black squares. Use the repeating turns to keep the same difference at every later time."
+            },
+            {
+              "from": "unfold later at hi",
+              "to": "rwa [add_right_comm i 804 104]",
+              "claim": "Restore the 804 earlier moves in the times measured from launch."
+            }
+          ]
+        },
+        {
+          "name": "count_104",
+          "text": "Suppose the start has finitely many black squares and each read agrees with the one 104 steps later. If the first 104 steps add twelve black squares in total, the same holds for every block of 104 steps.",
+          "steps": [
+            {
+              "from": "induction i with",
+              "to": "exact h0",
+              "claim": "At the initial phase this is precisely the supplied count comparison."
+            },
+            {
+              "from": "| succ i ih =>",
+              "to": "have hs₂ := finite_black_iterate hs (i + 104)",
+              "claim": "Focus on one read and the matching read 104 later. Both supports are finite."
+            },
+            {
+              "from": "by_cases hi : ReadsBlack s i",
+              "to": "have hb := ncard_step_black_of_notMem hs₂ (fun hr => hi ((h i).mp hr))",
+              "claim": "The ant sees the same colour twice, 104 steps apart. Both counts fall by one or both rise by one. Their difference stays twelve."
+            }
+          ]
+        },
+        {
+          "name": "highway_reverse",
+          "text": "The reversed walk after 804 moves follows a highway with period 104 and displacement (−2,2).",
+          "steps": [
+            {
+              "from": "apply Highway.of_check _ reverse_check",
+              "to": "omega",
+              "claim": "Apply the finite highway criterion. Adding the translation increases the diagonal index by four, so all future translates stay in the half-plane."
+            }
+          ]
+        },
+        {
+          "name": "reverse_check",
+          "text": "Lean checks the period and shift on the half-plane after 804 moves.",
+          "steps": [
+            {
+              "from": "private theorem reverse_check : later.checkHighway 104 (-2, 2) halfPlane = true := by",
+              "to": "decide +kernel",
+              "claim": "Compute the pose and the relevant colours at the start and end of the 104 moves."
+            }
+          ]
+        },
+        {
+          "name": "reverse_count",
+          "text": "There are 124 black squares after 804 moves and 136 after the next 104.",
+          "steps": [
+            {
+              "from": "private theorem reverse_count :",
+              "to": "decide +kernel",
+              "claim": "Count the different entries on the two lists of black squares."
+            }
+          ]
+        },
+        {
+          "name": "launch",
+          "text": "Use the twelve listed squares, putting the reversed ant immediately south of the origin and pointing south.",
+          "steps": [
+            {
+              "from": "private def launch : Run :=",
+              "to": "(2, 0), (2, 11), (3, -10), (4, 10), (9, -2), (9, 4), (11, -1)]⟩",
+              "claim": "Use the twelve listed squares, putting the reversed ant immediately south of the origin and pointing south."
+            }
+          ]
+        },
+        {
+          "name": "halfPlane",
+          "text": "Keep the squares for which the second coordinate minus the first is at least 17.",
+          "steps": [
+            {
+              "from": "private def halfPlane (z : Square) : Bool := decide (17 ≤ z.2 - z.1)",
+              "claim": "Keep the squares for which the second coordinate minus the first is at least 17."
+            }
+          ]
+        },
+        {
+          "name": "later",
+          "text": "The executable state after 804 moves of the reversed walk from the specified start.",
+          "steps": [
+            {
+              "from": "private def later : Run := launch.walk 804",
+              "claim": "The executable state after 804 moves of the reversed walk from the specified start."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "unit-count",
+      "kind": "theorem",
+      "title": "Undoing a move changes the count by one",
+      "role": "In either direction in time, each move changes the number of black squares by one.",
+      "statement": [
+        "Take any state with finitely many black squares. Its unique predecessor has exactly one more or exactly one fewer black square."
+      ],
+      "proof": [
+        "To [[reverse|undo a move]], put the ant one square behind its current position and turn it round. Take one ordinary step and reverse the pose again. The two reversals leave all colours alone. Apply the [[finite-black|counting rule]] to the middle step. A black square turns white or a white square turns black."
+      ],
+      "uses": {
+        "step": "One step flips the square the ant leaves.",
+        "reverse": "Undo a step by reversing the pose, stepping and reversing once more.",
+        "bijective": "The inverse acts on all states.",
+        "finite-black": "The two colours give the two possible changes in the count."
+      },
+      "lean": [
+        {
+          "name": "card_stepEquiv_symm_black",
+          "text": "For every state with a finite black set, its unique predecessor has either one fewer or one more black square.",
+          "steps": [
+            {
+              "from": "rw [stepEquiv_symm_apply]",
+              "claim": "Undo a move by reversing the pose, taking a step and reversing once more."
+            },
+            {
+              "from": "by_cases hx : s.reverse.pos ∈ s.reverse.black",
+              "to": "· exact Or.inr (ncard_step_black_of_notMem",
+              "claim": "Use the black and white cases of the forward counting rule at the reversed pose."
+            }
+          ]
+        },
+        {
+          "name": "count_step_unit",
+          "text": "With finitely many black squares, a forward step changes the count by exactly one.",
+          "steps": [
+            {
+              "from": "have hv : (step u).black.Finite",
+              "to": "exact h",
+              "claim": "Apply the result for an inverse move to the next state. Its predecessor is the state we started from."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

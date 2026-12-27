@@ -563,11 +563,11 @@
   {
    "question": "Is there a start without a highway for every number of black squares above the smallest known?",
    "answer": "Yes.",
-   "text": "Every number from 12 up works, offroad-ant’s starts add 10 and 11, and a start found for this page adds 9.",
-   "when": "2026-12-24",
+   "text": "Every number from 9 up works. From 12 up by a walk backwards, offroad-ant’s starts add 10 and 11, and a start found for this page adds 9. One theorem of the Lean library has it all.",
+   "when": "2026-12-27",
    "link": [
     "Proof",
-    "sizes/proof/"
+    "lean/#p=library,every"
    ]
   },
   {

@@ -1,0 +1,32 @@
+# goes to .github/workflows/lean.yml of the public repository
+name: Lean library
+on:
+  push:
+    paths: ["lean/**", ".github/workflows/lean.yml"]
+  pull_request:
+    paths: ["lean/**"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      LEAN_NUM_THREADS: 2   # each of the four boards needs about 6 GB while the kernel computes
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: lean
+          use-mathlib-cache: true
+      - name: The file with the statements, and the script that writes certificates
+        run: |
+          (cd lean && lake build Challenge Solution)
+          python3 -B lean/scripts/test_spiral.py
+      - name: No sorry, only the standard axioms, every text fits its lines
+        working-directory: lean
+        run: |
+          lake env lean reader/Deps.lean > new.jsonl
+          diff <(sort new.jsonl) <(sort reader/deps.jsonl)
+          python3 reader/build.py --strict

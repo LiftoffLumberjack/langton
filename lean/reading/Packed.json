@@ -1,0 +1,394 @@
+{
+  "file": "Packed",
+  "field": "Computation",
+  "results": [
+    {
+      "id": "packed",
+      "kind": "definition",
+      "title": "A walk in one integer",
+      "role": "A long initial walk can use one integer for the pose and the colours. Two checks tell us when we may trust the answer.",
+      "statement": [
+        "Choose the south-west corner $o$ of a square frame of side 128. Number its cells from 0 to 16383, going east along each row and taking rows from south to north. For a natural number $s$, the bottom two bits give the heading and the next fourteen give the cell number $i$. Bit $16+i$ is the colour at cell $i$, with 1 for black. Decoding gives a [[run|state of the ant]] with every square outside the frame white. Bits above the frame play no part in decoding.",
+        "The fit test asks whether the origin and every square in a list are inside the frame. If they are, the starting word for this list sets the bits of these squares and places the ant at the origin facing north. If the test fails, the word can stand for another board."
+      ],
+      "uses": {
+        "grid": "The two lowest bits encode one of the four headings.",
+        "run": "Decoding returns a pose and a finite board."
+      },
+      "lean": [
+        {
+          "name": "Packed",
+          "text": "A packed configuration is a natural number.",
+          "steps": [
+            {
+              "from": "def Packed := ℕ",
+              "claim": "A packed configuration is a natural number."
+            }
+          ]
+        },
+        {
+          "name": "Packed.cell",
+          "text": "For a corner o and a natural number i, take the square at column i modulo 128 and row ⌊i/128⌋, relative to o.",
+          "steps": [
+            {
+              "from": "def cell (o : Square) (i : ℕ) : Square :=",
+              "to": "(o.1 + (i % 128 : ℕ), o.2 + (i / 128 : ℕ))",
+              "claim": "For a corner o and a natural number i, take the square at column i modulo 128 and row ⌊i/128⌋, relative to o."
+            }
+          ]
+        },
+        {
+          "name": "Packed.slot",
+          "text": "The index of a square in the frame is its column plus 128 times its row, with both counted from zero.",
+          "steps": [
+            {
+              "from": "def slot (o q : Square) : ℕ :=",
+              "to": "(q.1 - o.1).toNat + 128 * (q.2 - o.2).toNat",
+              "claim": "The index of a square in the frame is its column plus 128 times its row, with both counted from zero."
+            }
+          ]
+        },
+        {
+          "name": "Packed.index",
+          "text": "Remove the high bits and the two heading bits to recover the square number.",
+          "steps": [
+            {
+              "from": "def index (s : Packed) : ℕ :=",
+              "to": "(w % 65536) / 4",
+              "claim": "Remove the high bits and the two heading bits to recover the square number."
+            }
+          ]
+        },
+        {
+          "name": "Packed.read",
+          "text": "Test bit 16 + i in the word, where i is the current square number.",
+          "steps": [
+            {
+              "from": "def read (s : Packed) : Bool :=",
+              "to": "(w >>> 16).testBit s.index",
+              "claim": "Test bit 16 + i in the word, where i is the current square number."
+            }
+          ]
+        },
+        {
+          "name": "Packed.toRun",
+          "text": "Decode the position, heading and black set of any packed state with corner o.",
+          "steps": [
+            {
+              "from": "def toRun (s : Packed) (o : Square) : Run :=",
+              "to": "⟨cell o s.index, ((w % 4 : ℕ) : ZMod 4), Board.ofList xs⟩",
+              "claim": "Decode the position, heading and black set of any packed state with corner o."
+            }
+          ]
+        },
+        {
+          "name": "Packed.blackSlots",
+          "text": "List the indices below 16384 whose bits in b are set. Skip rows with no set bits.",
+          "steps": [
+            {
+              "from": "def blackSlots (b : ℕ) : List ℕ :=",
+              "to": "((List.range 128).filter row.testBit).map (fun x => r * 128 + x)",
+              "claim": "List the indices below 16384 whose bits in b are set. Skip rows with no set bits."
+            }
+          ]
+        },
+        {
+          "name": "Packed.start",
+          "text": "Set the bits of the listed squares and record the origin with heading north.",
+          "steps": [
+            {
+              "from": "def start (o : Square) (xs : List Square) : Packed :=",
+              "to": "(b <<< 16) + 4 * slot o (0, 0)",
+              "claim": "Set the bits of the listed squares and record the origin with heading north."
+            }
+          ]
+        },
+        {
+          "name": "Packed.fits",
+          "text": "Test that the origin and all listed black squares are in the frame with corner o.",
+          "steps": [
+            {
+              "from": "def fits (o : Square) (xs : List Square) : Bool :=",
+              "to": "o.2 ≤ q.2 ∧ q.2 < o.2 + 128)",
+              "claim": "Test that the origin and all listed black squares are in the frame with corner o."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "packed-start",
+      "kind": "theorem",
+      "title": "The initial word keeps every black square",
+      "role": "The first check rules out losing any of the input when we choose a frame.",
+      "statement": [
+        "For any corner $o$ and list $X$ of squares, suppose the fit test succeeds. Decoding the initial word with corner $o$ gives exactly the run started on $X$. Repetitions in the list are allowed."
+      ],
+      "proof": [
+        "Within the frame, the column and row recover the cell number and conversely. This gives the origin with heading north.",
+        "The list sets bits by taking unions. A bit is set precisely when some listed square has that number. The fit test puts each such square in the frame, so decoding recovers it. Every black square in the decoding comes from such a bit."
+      ],
+      "uses": {
+        "packed": "The fit test makes the numbering reversible on every square we need.",
+        "run": "The target is the usual start from a list of black squares.",
+        "board-list": "Membership in the board ignores repeated entries."
+      },
+      "lean": [
+        {
+          "name": "Packed.toRun_start",
+          "text": "If the origin and all listed squares fit, decoding the packed start gives exactly the ordinary start.",
+          "steps": [
+            {
+              "from": "theorem toRun_start {o : Square} {xs : List Square} (h : fits o xs = true) :",
+              "to": "rw [unpack _ _ _ _ h0 (by decide), e0, Nat.cast_zero]",
+              "claim": "The origin fits. Unpack its index and heading."
+            },
+            {
+              "from": "unfold Run.start",
+              "to": "rw [mem_decode, Board.toSet_ofList, Set.mem_ofPred_eq]",
+              "claim": "It remains to show that exactly the listed squares are black."
+            },
+            {
+              "from": "constructor",
+              "to": "exact hz",
+              "claim": "Every set bit in the frame gives a square in the list."
+            },
+            {
+              "from": "· intro hq",
+              "to": "exact ⟨_, h1, (ink_bit o xs _).mpr ⟨q, hq, rfl⟩, e1⟩",
+              "claim": "Every square in the list sets a bit inside the frame and is recovered."
+            }
+          ]
+        },
+        {
+          "name": "Packed.ink_bit",
+          "text": "Bit i is set by the initial list exactly when some member has index i.",
+          "steps": [
+            {
+              "from": "private theorem ink_bit (o : Square) (xs : List Square) (i : ℕ) :",
+              "to": "· exact .inl ⟨z, hz, he⟩",
+              "claim": "Bit i is set by the initial list exactly when some member has index i."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "packed-valid",
+      "kind": "lemma",
+      "title": "One final check covers every earlier time",
+      "role": "An invalid position leaves a permanent sign of failure in the computation.",
+      "statement": [
+        "The guard accepts a position only in rows and columns 1 through 126. A guarded step from an invalid position returns zero. From a valid one it turns, flips the colour and moves. For any starting word $s$ and natural numbers $i ≤ n$, if the word after $n$ such steps passes the guard, so does the word after $i$ steps."
+      ],
+      "proof": [
+        "The guard bit multiplies the whole answer. Failure therefore gives zero, whose position is the south-west corner. That corner fails the guard as well.",
+        "Thus a valid word after a step requires a valid word before the step. Apply this implication backwards from $n$ to $i$."
+      ],
+      "uses": {
+        "packed": "The mask is indexed by the square number in the low sixteen bits."
+      },
+      "lean": [
+        {
+          "name": "Packed.valid_of_le",
+          "text": "For any word s and times i ≤ n, validity after n steps implies validity after i steps.",
+          "steps": [
+            {
+              "from": "theorem valid_of_le {s : Packed} {i n : ℕ} (h : (s.walk n).valid = true) (hle : i ≤ n) :",
+              "to": "| zero => rwa [Nat.eq_zero_of_le_zero hle]",
+              "claim": "At time zero there is no earlier time to check."
+            },
+            {
+              "from": "| succ n ih =>",
+              "to": "· exact ih (prior _ h) (Nat.le_of_lt_succ hl)",
+              "claim": "At the endpoint use the hypothesis. For an earlier index, go back one step and apply induction."
+            }
+          ]
+        },
+        {
+          "name": "Packed.prior",
+          "text": "Validity after one guarded step implies validity before it.",
+          "steps": [
+            {
+              "from": "private theorem prior (s : Packed) (h : s.step.valid = true) : s.valid = true := by",
+              "to": "exact (by decide +kernel : valid (0 : ℕ) ≠ true) h",
+              "claim": "Validity after one guarded step implies validity before it."
+            }
+          ]
+        },
+        {
+          "name": "Packed.valid",
+          "text": "Test whether the position has a margin of at least one square on all four sides.",
+          "steps": [
+            {
+              "from": "def valid (s : Packed) : Bool := ((interior >>> s.index) % 2) == 1",
+              "claim": "Test whether the position has a margin of at least one square on all four sides."
+            }
+          ]
+        },
+        {
+          "name": "Packed.interior",
+          "text": "Form 126 copies of a row with columns 1 through 126 marked, starting at row 1.",
+          "steps": [
+            {
+              "from": "def interior : ℕ :=",
+              "to": "(row * rows) <<< 128",
+              "claim": "Form 126 copies of a row with columns 1 through 126 marked, starting at row 1."
+            }
+          ]
+        },
+        {
+          "name": "Packed.step",
+          "text": "Apply one guarded turn, flip and move. A failed guard sends the word to zero.",
+          "steps": [
+            {
+              "from": "def step (s : Packed) : Packed :=",
+              "to": "let b := w >>> 16",
+              "claim": "Split the word into the position, heading and colour bits."
+            },
+            {
+              "from": "let d := (p % 4 + 1 + 2 * ((b >>> i) % 2)) % 4",
+              "to": "let pose := 4 * i + ((table >>> (12 * d)) % 4096) - 512",
+              "claim": "Find the new heading and use its table entry to encode the new pose."
+            },
+            {
+              "from": "((interior >>> i) % 2) * (((b ^^^ (1 <<< i)) <<< 16) + pose)",
+              "claim": "Toggle the bit under the ant. The guard keeps the whole word or replaces it with zero."
+            }
+          ]
+        },
+        {
+          "name": "Packed.walk",
+          "text": "Start from s and take n guarded steps.",
+          "steps": [
+            {
+              "from": "def walk (s : Packed) : ℕ → Packed",
+              "to": "| n + 1 => (walk s n).step",
+              "claim": "Start from s and take n guarded steps."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "packed-walk",
+      "kind": "theorem",
+      "title": "Recovering the walk on the whole grid",
+      "role": "A successful computation gives the complete configuration. One can continue on the unbounded grid from there.",
+      "statement": [
+        "Take any packed word $s$, corner $o$ and number $n$ of steps. Suppose the word after $n$ guarded steps is valid. Decoding it with $o$ gives exactly the result of taking $n$ ordinary steps from the decoding of $s$ with $o$. The colour read at time $n$ also agrees."
+      ],
+      "proof": [
+        "Work backwards from the last guard to see that every step starts in the interior. Here a horizontal move stays in the same row and a vertical move changes the square number by exactly 128.",
+        "If the old heading is $a$ and the colour bit is $b$, the new heading is $d=(a+1+2b)$ modulo four. This turns right on white and left on black. For new headings north, east, south and west, the four table entries after subtracting 512 are $512,5,-510,-1$. Each is four times the change in cell number plus $d$. The margin keeps the result inside the sixteen pose bits.",
+        "Changing one colour bit flips exactly the square left behind. Thus decoding commutes with one step. Induction gives the complete walk, and testing the bit at the final position gives the read. A failed guard makes no prediction about the unbounded walk."
+      ],
+      "uses": {
+        "packed": "Decoding recovers the pose and all the black squares.",
+        "packed-valid": "The one-step argument needs the guard at every earlier position.",
+        "run-walk": "The other side takes ordinary steps without a frame.",
+        "run-read": "The final colour comes from the current square of the decoded run.",
+        "board-flip": "The changed bit must toggle exactly one square."
+      },
+      "lean": [
+        {
+          "name": "Packed.toRun_walk",
+          "text": "For any word s, corner o and time n, if the final word is valid, decoding after n steps gives the ordinary n-step walk from the decoded word.",
+          "steps": [
+            {
+              "from": "theorem toRun_walk (s : Packed) (o : Square) (n : ℕ) (h : (s.walk n).valid = true) :",
+              "to": "| zero => rfl",
+              "claim": "Decoding before any step gives the same run on both sides."
+            },
+            {
+              "from": "| succ n ih =>",
+              "to": "rw [walk, Run.walk_succ, toRun_step _ _ hv, ih hv]",
+              "claim": "The previous word is valid, so decode the last step and use induction on the preceding walk."
+            }
+          ]
+        },
+        {
+          "name": "Packed.read_walk",
+          "text": "Under the same final guard, the packed read at n agrees with the ordinary read at n.",
+          "steps": [
+            {
+              "from": "theorem read_walk (s : Packed) (o : Square) (n : ℕ) (h : (s.walk n).valid = true) :",
+              "to": "rw [read_eq _ o, toRun_walk _ _ _ h]",
+              "claim": "Under the same final guard, the packed read at n agrees with the ordinary read at n."
+            }
+          ]
+        },
+        {
+          "name": "Packed.toRun_step",
+          "text": "Decoding one step from a valid word gives one ordinary step of the decoded state.",
+          "steps": [
+            {
+              "from": "private theorem toRun_step (s : Packed) (o : Square) (h : s.valid = true) :",
+              "to": "have hd : d < 4 := Nat.mod_lt _ (by decide)",
+              "claim": "Extract the colour bit and compute the new heading."
+            },
+            {
+              "from": "have hc : (d : ZMod 4) =",
+              "to": "exact next_heading ⟨p % 4, by omega⟩ ⟨t, by unfold t; omega⟩",
+              "claim": "Check that the eight heading and colour cases give the required turns."
+            },
+            {
+              "from": "have ho : (interior >>> i) % 2 = 1 := (beq_iff_eq.mp h)",
+              "to": "obtain ⟨j, hj, he, hjp⟩ := move o i d (guard_ok s h) hd",
+              "claim": "Use the interior margin to find the next square."
+            },
+            {
+              "from": "change toRun (((interior >>> i) % 2) *",
+              "to": "rfl",
+              "claim": "Remove the successful guard and decode the pose and the flipped colour."
+            }
+          ]
+        },
+        {
+          "name": "Packed.move",
+          "text": "From an interior square, each of the four table entries gives the correct neighbouring square and heading.",
+          "steps": [
+            {
+              "from": "private theorem move (o : Square) (i d : ℕ)",
+              "to": "simp only [cell, Prod.ext_iff, Prod.fst_add, Prod.snd_add] <;> omega",
+              "claim": "From an interior square, each of the four table entries gives the correct neighbouring square and heading."
+            }
+          ]
+        },
+        {
+          "name": "Packed.decode_flip",
+          "text": "Changing bit i for an index below 16384 changes just the colour at its square.",
+          "steps": [
+            {
+              "from": "private theorem decode_flip (o : Square) (b i : ℕ) (hi : i < 16384) :",
+              "to": "· rw [Nat.testBit_xor, Nat.one_shiftLeft, Nat.testBit_two_pow, decide_eq_false hj]",
+              "claim": "Changing bit i for an index below 16384 changes just the colour at its square."
+            }
+          ]
+        },
+        {
+          "name": "Packed.read_eq",
+          "text": "Reading a packed word agrees with reading its decoding at any corner.",
+          "steps": [
+            {
+              "from": "private theorem read_eq (s : Packed) (o : Square) : s.read = (s.toRun o).read := by",
+              "to": "exact (at_cell o (w >>> 16) s.index (index_lt s)).symm",
+              "claim": "Reading a packed word agrees with reading its decoding at any corner."
+            }
+          ]
+        },
+        {
+          "name": "Packed.guard_ok",
+          "text": "Validity places both coordinates strictly between 0 and 127 in the frame.",
+          "steps": [
+            {
+              "from": "private theorem guard_ok (s : Packed) (h : s.valid = true) :",
+              "to": "exact ⟨hx0, hx1, by omega, by omega⟩",
+              "claim": "Validity places both coordinates strictly between 0 and 127 in the frame."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

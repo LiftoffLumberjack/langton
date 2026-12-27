@@ -381,8 +381,8 @@ def library(kind):
     if not library_folder():
         return ""
     return {"door": '<a href="lean/">Lean library</a>',
-            "note": '<p class="row"><a class="go" href="lean/">Read the main proofs beside their Lean code</a></p>',
-            "tool": f'<li>{link("lean/", "LangtonAnt, a Lean library")}<span>Definitions, facts and complete proofs about the ant that you can use in your own Lean project, with a page that explains each proof line by line.</span></li>'}[kind]
+            "note": '<p class="row"><a class="go" href="lean/">Read the main proofs beside their Lean code</a> <a href="https://github.com/nasqret/langton/blob/main/lean/CONTRIBUTING.md">How to contribute: every contribution passes a thorough review first</a></p>',
+            "tool": f'<li>{link("lean/", "LangtonAnt, a Lean library")}<span>Definitions, facts and complete proofs about the ant that you can use in your own Lean project, with a page that explains each proof step by step. Contributions are accepted only after a thorough review.</span></li>'}[kind]
 
 
 def theorem_link():
@@ -592,7 +592,7 @@ def front(boards, people):
         by = " ".join(x for x in (names(r["by"], people), e(r.get("also", ""))) if x)
         date = f'<time datetime="{r["when"]}">{day(r["when"] + "T12:00:00Z", year=False)}</time>' if "when" in r else ""
         return f'<li>{date}<a href="{e(r["link"])}">{e(r["says"].replace("{best}", str(best["count"])))}</a><small>{by}</small></li>'
-    new, main = ('<ul class="lines">' + "".join(row(r) for r in part) + "</ul>" for part in (data["new"][:6], data["main"]))
+    new, main = ('<ul class="lines">' + "".join(row(r) for r in part) + "</ul>" for part in (data["new"][:7], data["main"]))
     asks = '<ul class="wonder">' + "".join(f'<li><a href="#open-{e(q["id"])}">{e(q["question"])}</a></li>' for q in asked(boards)["open"]) + "</ul>"
     tools = '<ul class="kit">' + library("tool") + "".join(f'<li>{link(t["url"], t["name"])}<span>{e(t["says"])}</span></li>' for t in data["tools"]) + "</ul>"
     return {"new": new, "main": main, "asked": asks, "tools": tools}

@@ -1,0 +1,210 @@
+{
+  "file": "Unbounded",
+  "field": "Dynamics",
+  "results": [
+    {
+      "id": "corner",
+      "kind": "lemma",
+      "title": "What a corner forces",
+      "role": "Look at the sum of the two coordinates on three successive squares. At a local maximum there are only two ways through.",
+      "statement": [
+        "For any state $s$, suppose the coordinate sum one step later is at least the sum in $s$ and at least the sum two steps later. The square at that middle time is black before the turn if and only if the heading there is vertical."
+      ],
+      "proof": [
+        "A move changes the sum by one in absolute value. To reach the maximum the ant arrives from the south or the west. It must leave to the west or the south.",
+        "An ant coming from the south faces north. Only a left turn takes it west, so it must read black. An ant coming from the west faces east. Only a right turn takes it south, so it must read white."
+      ],
+      "uses": {
+        "grid": "The four displacements give the two possible arrivals and two possible departures.",
+        "step": "Black gives a left turn and white a right turn."
+      },
+      "lean": [
+        {
+          "name": "corner_black",
+          "text": "For any state s, suppose the coordinate sum after one step is at least the initial sum and at least the sum after two steps. The first arrival square is black when read if and only if the incoming heading is vertical.",
+          "steps": [
+            {
+              "from": "have up : 0 ≤ (unit (step s).heading).1 + (unit (step s).heading).2 := by",
+              "to": "rw [step_heading]",
+              "claim": "The entering move has nonnegative coordinate sum and must point north or east."
+            },
+            {
+              "from": "have down : (unit (step s).turned).1 + (unit (step s).turned).2 ≤ 0 := by",
+              "to": "simp only [Prod.fst_add, Prod.snd_add] at hout",
+              "claim": "The leaving move has nonpositive coordinate sum and must point south or west."
+            },
+            {
+              "from": "have left : ∀ d : ZMod 4, 0 ≤ (unit d).1 + (unit d).2 →",
+              "to": "(unit (d + 1)).1 + (unit (d + 1)).2 ≤ 0 → (d.val : ZMod 2) ≠ 0 := by decide",
+              "claim": "Check the four possible headings. A left turn satisfying both constraints starts on the vertical axis and a right turn starts on the horizontal axis."
+            },
+            {
+              "from": "constructor",
+              "to": "exact left _ up down",
+              "claim": "On black the ant turns left. Its incoming heading must be vertical."
+            },
+            {
+              "from": "· intro hv",
+              "to": "exact right _ up down hv",
+              "claim": "For a vertical arrival, a white reading would force a right turn, contradicting the direction constraints."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "no-recurrent-corner",
+      "kind": "lemma",
+      "title": "A highest corner cannot keep returning",
+      "role": "At such a corner the same square would have to be the same colour on every sufficiently late visit.",
+      "statement": [
+        "Fix a state $s$, a square $q$ and an integer $N ≥ 0$. Suppose that at every time $n ≥ N$ the sum of the coordinates is at most that of $q$. It is impossible that for every natural number $m$ there is a visit to $q$ at some $n ≥ m$."
+      ],
+      "proof": [
+        "A visit at time $i ≥ N+1$ has a preceding and a following position satisfying the bound. The incoming axis determines the colour at $q$ by [[corner]], and all visits have the same axis by [[parity]].",
+        "The move at $i$ flips $q$. Until its next visit the colour stays changed. Any next visit would have the wrong colour. Thus there cannot be arbitrarily late visits."
+      ],
+      "uses": {
+        "corner": "At a maximum the colour is forced by the incoming axis.",
+        "parity": "All visits to this square have headings of the same parity.",
+        "step": "The old position is the only square flipped in a step."
+      },
+      "lean": [
+        {
+          "name": "no_recurrent_corner",
+          "text": "Given a state s, a square q and a time N, suppose the coordinate sum from N on is bounded by the sum at q. If the walk visits q arbitrarily late these assumptions yield a contradiction.",
+          "steps": [
+            {
+              "from": "have forced (n : ℕ) (hn : N + 1 ≤ n) (hp : (step^[n] s).pos = q) :",
+              "to": "exact hc (bound n (by omega)) (bound (n + 2) (by omega))",
+              "claim": "At a visit to q after N, both adjacent times lie in the bounded part of the walk. Apply the corner criterion."
+            },
+            {
+              "from": "obtain ⟨i, hi, hq⟩ := returns (N + 1)",
+              "claim": "Choose a visit i at or after N + 1."
+            },
+            {
+              "from": "have different (j : ℕ) (hj : i + 1 ≤ j) :",
+              "to": "exact pos_mem_step_black",
+              "claim": "Show by induction that at every time from i + 1 on, q has the opposite colour to its colour at i. The first flip gives the base case."
+            },
+            {
+              "from": "| succ j hj ih =>",
+              "to": "exact iff_not_self h.symm",
+              "claim": "Assume this difference at j. A visit at j would require the original colour by the corner criterion and the fixed heading axis. Hence the ant is elsewhere."
+            },
+            {
+              "from": "rw [Function.iterate_succ_apply', mem_step_black_of_ne ne.symm]",
+              "to": "exact ih",
+              "claim": "A step taken elsewhere preserves the colour at q. This completes the induction."
+            },
+            {
+              "from": "obtain ⟨j, hj, he⟩ := returns (i + 1)",
+              "to": "exact iff_not_self hc.symm",
+              "claim": "An arbitrarily late return would now require a colour both equal and opposite to the one at i."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "unbounded",
+      "kind": "theorem",
+      "title": "The ant visits infinitely many squares",
+      "role": "No finite box can contain a whole tail of the walk. The theorem leaves open how often the ant may return to a particular square.",
+      "statement": [
+        "For every initial state $s$, even if it has infinitely many black squares, the set of positions reached after $n$ steps as $n$ ranges over the natural numbers is infinite."
+      ],
+      "proof": [
+        "Suppose the range were finite. Among finite sets containing the walk from some time onwards, choose one of smallest cardinality. Call it $S$ and let $N$ be a time after which the walk stays in $S$.",
+        "Choose a square $q$ of $S$ maximizing the sum of its coordinates. It must occur arbitrarily late. Otherwise removing it leaves a smaller set containing an entire tail.",
+        "Every position from $N$ onwards has coordinate sum bounded by that of $q$. Arbitrarily late visits to $q$ now contradict [[no-recurrent-corner]]."
+      ],
+      "uses": {
+        "no-recurrent-corner": "A recurrent maximum of the coordinate sum is impossible."
+      },
+      "credit": {
+        "who": "Leonid Bunimovich and Serge Troubetzkoy",
+        "year": "1992",
+        "link": "https://doi.org/10.1007/BF01049035",
+        "note": "The unboundedness result is attributed to these authors by Gale, Propp, Sutherland and Troubetzkoy in Further Travels with My Ant. The proof here uses a corner argument and allows any initial colouring. An earlier Lean proof is by Aether-254."
+      },
+      "lean": [
+        {
+          "name": "infinite_range_pos",
+          "text": "For every state s, the set of all positions at natural times on its walk is infinite.",
+          "steps": [
+            {
+              "from": "classical",
+              "to": "∃ M : ℕ, ∀ n ≥ M, (step^[n] s).pos ∈ S",
+              "claim": "Assume the set of visited squares is finite. Consider sizes k of finite sets that contain all positions from some point on."
+            },
+            {
+              "from": "have hex : ∃ k, cover k := by",
+              "to": "exact hf.mem_toFinset.mpr ⟨n, rfl⟩",
+              "claim": "The finite range itself is one such set, starting at time zero."
+            },
+            {
+              "from": "obtain ⟨S, hS, N, hN⟩ := Nat.find_spec hex",
+              "to": "obtain ⟨q, hq, hm⟩ := S.exists_max_image (fun z => z.1 + z.2) ⟨_, hN N le_rfl⟩",
+              "claim": "Choose a cover S of minimum size. It contains the position at its threshold N, so one can maximize the coordinate sum on S at a square q."
+            },
+            {
+              "from": "apply no_recurrent_corner s q N (fun n hn => hm _ (hN n hn))",
+              "to": "by_contra! h",
+              "claim": "The corner lemma gives a contradiction once q recurs arbitrarily late. Suppose instead that q is absent from some time m on."
+            },
+            {
+              "from": "have less : (S.erase q).card < Nat.find hex := by",
+              "to": "exact Finset.card_erase_lt_of_mem hq",
+              "claim": "Removing q reduces the cardinality because q belongs to S."
+            },
+            {
+              "from": "apply Nat.find_min hex less",
+              "to": "exact ⟨h n (le_of_max_le_right hn), hN n (le_of_max_le_left hn)⟩",
+              "claim": "The smaller set still contains every position at times at least max(N,m). This contradicts the choice of S."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "no-periodic-state",
+      "kind": "theorem",
+      "title": "The entire state never repeats",
+      "role": "The turns can repeat forever on a highway although the full state cannot repeat.",
+      "statement": [
+        "No state $s$ and positive natural number $k$ satisfy $F^k(s)=s$, where $F$ denotes one step."
+      ],
+      "proof": [
+        "If such a $k$ existed, the position at any time $n$ would be the position at time $n$ modulo $k$. The first $k$ positions would contain the entire walk, contradicting [[unbounded]]."
+      ],
+      "uses": {
+        "unbounded": "A periodic state would give only finitely many distinct positions."
+      },
+      "lean": [
+        {
+          "name": "step_periodicPts",
+          "text": "The set of states that return to themselves after some positive number of steps is empty.",
+          "steps": [
+            {
+              "from": "apply Set.eq_empty_iff_forall_notMem.mpr",
+              "to": "obtain ⟨k, hk, hp⟩ := Function.mem_periodicPts.mp hs",
+              "claim": "Suppose some state returns to itself after k steps with k positive."
+            },
+            {
+              "from": "apply infinite_range_pos s",
+              "to": "refine ((Set.finite_Iio k).image (fun n => (step^[n] s).pos)).subset ?_",
+              "claim": "Its positions in the first k steps form a finite set. It suffices to show they contain every later position."
+            },
+            {
+              "from": "rintro _ ⟨n, rfl⟩",
+              "to": "exact ⟨n % k, Nat.mod_lt _ hk, congrArg State.pos (hp.iterate_mod_apply n)⟩",
+              "claim": "For any n, reduce n modulo k. Iterating full periods leaves the state unchanged, and the remainder is less than k."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

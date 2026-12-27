@@ -1,0 +1,28 @@
+name = "LangtonAnt"
+version = "0.1.0"
+description = "Langton's ant in Lean: highways, spirals, and starts that never build a highway"
+keywords = ["cellular automata", "dynamical systems", "Langton's ant"]
+homepage = "https://nasqret.github.io/langton/lean/"
+license = "Apache-2.0"
+defaultTargets = ["LangtonAnt"]
+
+[leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+pp.unicode.fun = true
+weak.linter.mathlibStandardSet = true
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.37.1"
+
+[[lean_lib]]
+name = "LangtonAnt"
+
+# The statements for a reader who wants to check only them, and the file that leads to their proofs.
+[[lean_lib]]
+name = "Challenge"
+
+[[lean_lib]]
+name = "Solution"
