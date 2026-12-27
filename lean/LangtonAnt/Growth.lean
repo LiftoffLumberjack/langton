@@ -23,10 +23,10 @@ For a highway with finite black support, apply the bound over many periods.
 The initial ink contributes at most a fixed number of differences. This gives
 strict growth even if one of the two displacement coordinates vanishes.
 
-Atharva Jillhewar proves the same lower bound in the corollary *Strand-density bound*,
-`atharva12456/langtons-ant-highway`, `paper/main.tex`, lines 741–759 of revision
-`913ec679ef1d6bb10d551791c17500c394a08d36` (15 July 2026). Here we use only a
-comparison of the two endpoint boards.
+Atharva Jillhewar proves this bound in the corollary *Strand-density bound* (15 July 2026).
+[Source, lines 741–759](https://github.com/atharva12456/langtons-ant-highway/blob/913ec679ef1d6bb10d551791c17500c394a08d36/paper/main.tex#L741-L759)
+Claude Code and OpenAI Codex wrote the Lean files and reading texts for this library.
+A second AI agent reviewed each file.
 -/
 
 public section
@@ -84,14 +84,14 @@ private theorem arrival (c : ℤ) (z : Square) (d : ZMod 4) :
   · rw [east, pose, Prod.fst_add, Prod.snd_add]
     simp only [sub_self, zero_mul, add_zero, show (3 - 1 : ZMod 4) = 2 by decide,
       two_mul, stripe_twice]
-    split_ifs <;> first | rfl | omega
+    split_ifs <;> first | rfl | omega  -- Moving east.
   · rw [south, pose, Prod.fst_add, Prod.snd_add]
     simp [stripe_down, show (1 - 2 : ZMod 4) = -1 by decide,
       show (3 - 2 : ZMod 4) = 1 by decide]
   · rw [west, pose, Prod.fst_add, Prod.snd_add]
     simp only [sub_self, zero_mul, add_zero, show (1 - 3 : ZMod 4) = 2 by decide,
       two_mul, stripe_twice]
-    split_ifs <;> first | rfl | omega
+    split_ifs <;> first | rfl | omega  -- Moving west.
 
 private def weight (row : Bool) (c : ℤ) (z : Square) : ZMod 4 :=
   if (view row z).1 = c then stripe (view row z).2 else 0

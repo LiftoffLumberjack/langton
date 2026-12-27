@@ -21,7 +21,7 @@ One file `NAME.json` for each file `LangtonAnt/NAME.lean`. `reader/build.py` joi
      "name": "infinite_range_pos",
      "text": "One sentence on what exactly the Lean statement says.",
      "steps": [
-      {"from": "obtain ⟨z, hz⟩", "to": "exact hz.2", "claim": "What these lines prove, as mathematics."}
+      {"from": "have hex : ∃ k, cover k := by", "to": "exact hf.mem_toFinset.mpr ⟨n, rfl⟩", "claim": "What these lines prove, as mathematics."}
      ]
     }
    ]

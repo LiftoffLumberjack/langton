@@ -12,6 +12,18 @@ Before you start on something larger, write in the [open thread](https://github.
 
 A result that follows directly from what is already in the library does not need a file of its own. One more start with a long computation is better kept in your own repository. The library helps you to prove it there.
 
+## Adding a file
+
+1. Put `public import LangtonAnt.YourFile` into `LangtonAnt.lean`.
+2. Write `reading/YourFile.json` and add `YourFile` to `files` in `reader/site.json`.
+3. Build, renew the list of declarations, and check the page:
+
+```sh
+lake build LangtonAnt
+lake env lean reader/Deps.lean > reader/deps.jsonl
+python3 reader/build.py --strict
+```
+
 ## What the review looks at
 
 1. **The statement.** It says in Lean exactly what the words say. It is as general as is natural, and no assumption is hidden in a definition.

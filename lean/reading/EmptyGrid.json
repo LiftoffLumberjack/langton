@@ -276,14 +276,17 @@
             },
             {
               "from": "· rw [hv', displacement_eq (e := e.rotate) hh (fun i => by rw [hr, readsBlack_rotate]),",
+              "to": "iterate_step_rotate]",
               "claim": "One clockwise quarter turn sends $(-2,-2)$ to $(-2,2)$."
             },
             {
               "from": "· rw [hv', displacement_eq (e := e.rotate.rotate) hh",
+              "to": "iterate_step_rotate, iterate_step_rotate]",
               "claim": "Two clockwise quarter turns send $(-2,-2)$ to $(2,2)$."
             },
             {
               "from": "· rw [hv', displacement_eq (e := e.rotate.rotate.rotate) hh",
+              "to": "iterate_step_rotate, iterate_step_rotate, iterate_step_rotate]",
               "claim": "Three clockwise quarter turns send $(-2,-2)$ to $(2,-2)$. All four cases give the required lengths."
             }
           ]

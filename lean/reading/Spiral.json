@@ -368,11 +368,11 @@
             },
             {
               "from": "· have noHit (u : Square) (hu : decide (3 ≤ depth d u) = true) :",
-              "to": "exact ⟨fun hm => ⟨decide_eq_true (front _ hm), Or.inl hm⟩,",
+              "to": "fun hm => hm.2.resolve_right (noHit _ hm.1)⟩",
               "claim": "Below depth seven no later copy contributes to the first list. Its order is just that of the initial copy."
             },
             {
-              "from": "fun hm => hm.2.resolve_right (noHit _ hm.1)⟩",
+              "from": "· have far (e) (he : e ∈ t) : z ≠ p + e.1 := by",
               "to": "rw [hit_succ, or_iff_right (far e he)]",
               "claim": "Farther forward the first copy cannot visit the square. Retain the lists from the remaining copies."
             }
