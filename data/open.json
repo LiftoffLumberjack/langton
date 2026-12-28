@@ -364,12 +364,16 @@
   {
    "id": "shapes",
    "question": "Which shapes can a spiral take?",
-   "known": "Squares, rectangles, an L, a T, a plus, a staircase. As they grow, all of these look more and more like a square. blueprint202609 gives a reason, on paper: if the walls are the known ones, a lap goes round once and every corner moves out two squares per lap, then exactly four sides keep growing, one in each direction and all at the same pace. In 2022 T. Kato and Y. Horihata saw a slanted spiral for an ant with an extra rule, and wanted to know if the ordinary ant can do it too.",
+   "known": "Squares, rectangles, an L, a T, a plus, a staircase. As they grow, all of these look more and more like a square. blueprint202609 gives a reason, on paper: if the walls are the known ones, a lap goes round once and every corner moves out two squares per lap, then exactly four sides keep growing, one in each direction and all at the same pace. A triangle would need corners sharper than a right angle, and none is known. Kenichi Osaki tried 8.8 billion starts for four such corners, and none lasted. In 2022 T. Kato and Y. Horihata saw a slanted spiral for an ant with an extra rule, and wanted to know if the ordinary ant can do it too.",
    "settle": "A spiral that keeps another shape, or a proof that every one tends to a square.",
    "links": [
     [
      "Outlines by Muller",
      "https://syntaxdavi.github.io/langtons-ant-spirals/"
+    ],
+    [
+     "The search for sharp corners, by Kenichi Osaki",
+     "https://github.com/To-marigi/langton-slanted-walls/tree/bb772689860d22cda87522fae003d0fe4ca2c6a5"
     ],
     [
      "An L, a T and a plus, in Lean",
@@ -396,7 +400,7 @@
   {
    "id": "walls",
    "question": "Is there a spiral with another kind of wall?",
-   "known": "In every known spiral the ant runs along the wall on a highway of its own: 4 squares in 32 steps, 4.6 times as fast as the highway of 104 steps. But the ant can rebuild infinitely many other walls lap after lap. The simplest is a single black line. Our programs had found five, and Aether-254 has now found six more and two whole families. A spiral also needs corners that are rebuilt, and for none of these other walls is a corner known that points outwards. blueprint202609 conjectures that no spiral has another wall.",
+   "known": "In every known spiral the ant runs along the wall on a highway of its own: 4 squares in 32 steps, 4.6 times as fast as the highway of 104 steps. But the ant can rebuild infinitely many other walls lap after lap. The simplest is a single black line. Our programs had found five, and Aether-254 has now found six more and two whole families. All of these run along a row or a column. One that runs at a slant was known from SyntaxDavi's paper, and Kenichi Osaki has found three more. Up to 64 steps there are no others that repeat the same turns on every lap, by a computer search. A spiral also needs corners that are rebuilt, and for none of these other walls is a corner known that points outwards. blueprint202609 conjectures that no spiral has another wall.",
    "settle": "A finite start whose spiral has another wall.",
    "links": [
     [
@@ -410,6 +414,10 @@
     [
      "The search for corners, by Aether-254",
      "https://github.com/Aether-254/langtonsant/tree/main/research/spiral-walls"
+    ],
+    [
+     "Slanted walls, by Kenichi Osaki",
+     "https://github.com/To-marigi/langton-slanted-walls/tree/bb772689860d22cda87522fae003d0fe4ca2c6a5"
     ],
     [
      "Twelve walls, with a check",
