@@ -1,6 +1,56 @@
 {
  "leads": [
   {
+   "url": "https://github.com/oliverboersma/langtons-ant-4x4",
+   "title": "oliverboersma/langtons-ant-4x4",
+   "source": "GitHub repositories",
+   "seen": "2026-12-28T00:16:33Z",
+   "status": "new",
+   "best": 12,
+   "changed": "2026-12-27T23:57:19Z"
+  },
+  {
+   "url": "https://github.com/nasqret/langton/issues/1#issuecomment-8133737904",
+   "title": "Answer by oliverboersma in our repository",
+   "source": "GitHub issues and answers to us",
+   "seen": "2026-12-28T00:16:33Z",
+   "status": "new",
+   "best": null
+  },
+  {
+   "url": "https://github.com/nasqret/langton/issues/1#issuecomment-8133718312",
+   "title": "Answer by LiftoffLumberjack in our repository",
+   "source": "GitHub issues and answers to us",
+   "seen": "2026-12-28T00:16:33Z",
+   "status": "new",
+   "best": null
+  },
+  {
+   "url": "https://github.com/nasqret/langton/issues/1#issuecomment-8133641835",
+   "title": "Answer by To-marigi in our repository",
+   "source": "GitHub issues and answers to us",
+   "seen": "2026-12-28T00:16:33Z",
+   "status": "new",
+   "best": null
+  },
+  {
+   "url": "https://github.com/nasqret/langton/issues/1#issuecomment-8133441189",
+   "title": "Answer by To-marigi in our repository",
+   "source": "GitHub issues and answers to us",
+   "seen": "2026-12-28T00:16:33Z",
+   "status": "new",
+   "best": null,
+   "mentions": 5
+  },
+  {
+   "url": "https://github.com/nasqret/langton/issues/1#issuecomment-8133361636",
+   "title": "Answer by To-marigi in our repository",
+   "source": "GitHub issues and answers to us",
+   "seen": "2026-12-28T00:16:33Z",
+   "status": "new",
+   "best": null
+  },
+  {
    "url": "https://github.com/To-marigi/langton-slanted-walls",
    "title": "To-marigi/langton-slanted-walls",
    "source": "GitHub repositories",
@@ -32,15 +82,6 @@
    "status": "new",
    "best": 9,
    "changed": "2026-12-27T21:51:59Z"
-  },
-  {
-   "url": "https://github.com/oliverboersma/langtons-ant-4x4",
-   "title": "oliverboersma/langtons-ant-4x4",
-   "source": "GitHub repositories",
-   "seen": "2026-12-27T22:22:37Z",
-   "status": "new",
-   "best": 12,
-   "changed": "2026-12-27T21:57:55Z"
   },
   {
    "url": "https://github.com/nasqret/langton/issues/1#issuecomment-8131368549",
